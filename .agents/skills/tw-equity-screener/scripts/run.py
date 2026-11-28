@@ -96,6 +96,20 @@ def shares_of(day, code):
     return None
 
 
+def panel_codes(codes, root):
+    """The codes the price panel keeps: `codes` (the master), every forward.csv code, and every code in the
+    universe.csv of a forward.csv week. Forward stats price those last two, and they may have left the master."""
+    keep = set(codes)
+    forward_path = hs.screens_dir(root) / "forward.csv"
+    rows = hs.read_csv(forward_path) if forward_path.exists() else []
+    keep.update(r["code"] for r in rows)
+    for week in {r["week"] for r in rows}:
+        path = hs.screens_dir(root) / week / "universe.csv"
+        if path.exists():
+            keep.update(r["code"] for r in hs.read_csv(path))
+    return keep
+
+
 def listed_row(r, list_name, deep, latest):
     """A shortlist row. `latest` is the code's latest revenue row; its 備註 note is kept for the Step 2 review."""
     proxy = sl.buy_proxy(deep)
@@ -180,12 +194,13 @@ def run(args, fetcher, finmind, build, today):
     # Step 2: the daily tables, newest first. A date before asof that neither board traded is a closure the calendar
     # still lists (a typhoon day): it is skipped and never cached, and the next older date takes its place.
     print(f"daily tables: {len(past)} dates, {len(missing)} not cached", flush=True)
+    keep = panel_codes({s.code for s in master}, root)
     days, closed = {}, []
     for i, d in enumerate(reversed([d for d in dates if d <= asof]), 1):
         if len(days) == PANEL_DATES:
             break
         try:
-            days[d] = ex.fetch_day(fetcher, d, len(days) < FLOW_DATES)
+            days[d] = ex.trim_day(ex.fetch_day(fetcher, d, len(days) < FLOW_DATES), keep)
         except NoDataError:
             if d == asof or ex.traded(fetcher, d):
                 raise

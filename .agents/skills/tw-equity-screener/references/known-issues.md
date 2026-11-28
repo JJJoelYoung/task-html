@@ -14,7 +14,6 @@ Open defects and gaps in `tw-equity-screener`, kept here so they can be schedule
 | I4 | before about 2027-11 (week 52) | Forward stats turn into a rolling window of about 56 weeks. |
 | D1 | before about 2027-05 (week 26) | The persistence-group review in methodology section 10 needs a way to measure it. |
 | M12 | before relying on BUY conversion (about week 4) | It double-counts names and rewrites past conversions. |
-| M5 | during the first live run | Memory use is close to 2 GB. |
 
 ## Index
 
@@ -26,7 +25,6 @@ Open defects and gaps in `tw-equity-screener`, kept here so they can be schedule
 | M2 | universe events | Emerging-to-listed moves (most IPOs) count as transfers. | cheap polish | yes |
 | M3 | portal | Rendering an older week points the portal and README back to it. | cheap polish | no |
 | M4 | history | A rerun deletes review.json and the research files. | cheap polish | no |
-| M5 | memory | The price panel holds about 1.8 GB. | watch | no |
 | M6 | factors | Price factors use unadjusted closes. | methodology | yes |
 | M7 | watch track | Long-suspended old stocks show as new listings. | normal | yes |
 | M8 | network | Connection resets during `read()` are not retried. | cheap polish | no |
@@ -84,12 +82,6 @@ Open defects and gaps in `tw-equity-screener`, kept here so they can be schedule
 - **Where:** `scripts/history.py` `write_week`, which replaces the whole week folder. SKILL.md tells the user to move these files aside first.
 - **Effect:** `review.json`, `sector_research.md`, and `research_{code}.md` are lost. The research files are the most token-expensive output of the workflow.
 - **Fix:** copy the files that `run.py` does not compute from the old folder into the staging folder before the swap. Then drop the warning from SKILL.md.
-
-### M5. The price panel uses about 1.8 GB of memory
-
-- **Where:** `scripts/exchange.py` `fetch_day`, and `scripts/run.py` Step 2, which keeps every day.
-- **Effect:** each day keeps about 15,200 quote rows, warrants included. The probe measured about 6.8 MB a day, or about 1.8 GB over 270 dates. A machine short on memory may fail the backfill.
-- **Fix:** keep only master codes and the TAIEX in each day. Do this if the first live run nears 2 GB.
 
 ### M6. Price factors use unadjusted closes
 

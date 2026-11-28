@@ -176,6 +176,14 @@ def fetch_day(fetcher, date, with_flows):
     return day
 
 
+def trim_day(day, keep):
+    """A fetch_day output whose quotes, flows, and holdings keep only the codes in `keep`. Warrants make up most of
+    the quote rows, and a 270-date panel of whole tables takes about 1.8 GB."""
+    def cut(table):
+        return None if table is None else {c: v for c, v in table.items() if c in keep}
+    return dict(day, quotes=cut(day["quotes"]), flows=cut(day["flows"]), holdings=cut(day["holdings"]))
+
+
 def fetch_valuation(fetcher, date):
     """PER, PBR, and yield for both boards, from tables dated exactly `date`."""
     ymd = date.replace("-", "")

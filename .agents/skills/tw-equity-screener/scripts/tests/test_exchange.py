@@ -10,7 +10,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from cache import Fetcher, NoDataError  # noqa: E402
 from exchange import (fetch_day, fetch_valuation, num, parse_qfiis, parse_t86, parse_taiex,  # noqa: E402
-                      parse_tpex_insti, parse_tpex_quotes, parse_twse_quotes, parse_valuation, resolve_asof, traded)
+                      parse_tpex_insti, parse_tpex_quotes, parse_twse_quotes, parse_valuation, resolve_asof, traded,
+                      trim_day)
 from helpers import fixture, fx  # noqa: E402
 
 FIXTURE_BY_SOURCE = {
@@ -181,6 +182,23 @@ class FetchDay(unittest.TestCase):
         day = fetch_day(f, "2026-11-20", with_flows=False)
         self.assertEqual((day["flows"], day["holdings"]), (None, None))
         self.assertEqual(sorted(source for source, _, _ in f.calls), ["tpex_quotes", "twse_quotes"])
+
+
+class TrimDay(unittest.TestCase):     # warrants once made the 270-date panel about 1.8 GB
+    def test_trim_day_keeps_only_listed_codes(self):
+        day = fetch_day(FixtureFetcher(), "2026-11-20", with_flows=True)
+        trimmed = trim_day(day, {"2330", "6488", "9999"})
+        self.assertEqual(set(trimmed["quotes"]), {"2330", "6488"})
+        self.assertEqual(set(trimmed["flows"]), set(day["flows"]) & {"2330", "6488"})
+        self.assertEqual(set(trimmed["holdings"]), set(day["holdings"]) & {"2330", "6488"})
+        self.assertEqual(trimmed["quotes"]["2330"], day["quotes"]["2330"])
+        self.assertEqual((trimmed["taiex"], trimmed["managed"]), (day["taiex"], day["managed"]))
+        self.assertGreater(len(day["quotes"]), 2)
+
+    def test_trim_day_without_flows_keeps_none(self):
+        day = fetch_day(FixtureFetcher(), "2026-11-20", with_flows=False)
+        trimmed = trim_day(day, {"2330"})
+        self.assertEqual((set(trimmed["quotes"]), trimmed["flows"], trimmed["holdings"]), ({"2330"}, None, None))
 
 
 class Valuation(unittest.TestCase):

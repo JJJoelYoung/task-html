@@ -345,6 +345,28 @@ class Guards(unittest.TestCase):
         self.assertFalse(screens_dir(self.root).exists())
 
 
+class PanelCodes(unittest.TestCase):    # the price panel keeps only the codes a run reads
+    def test_master_alone_without_forward_rows(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(run.panel_codes({"2330"}, Path(tmp)), {"2330"})
+
+    def test_forward_codes_and_their_weeks_universe_are_kept(self):
+        """A forward row prices its own code, and universe_ret prices its week's L1 stocks; either may have left
+        the master since."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            common = {"name": "n", "market": "twse", "board": "main", "industry": "塑膠工業",
+                      "listing_date": "2000-01-03", "track": "full", "history_days": 270, "reason": None,
+                      "flags": [], "tags": []}
+            write_week(root, "2026-w41", {"universe.csv": [dict(common, key=f"{c}@2000-01-03", code=c, status=st)
+                                                           for c, st in (("1312", "ranked"), ("1316", "ranked"))]},
+                       "2026-10-09")
+            (screens_dir(root) / "forward.csv").write_text(
+                "week,asof,list,code,close\n2026-w41,2026-10-09,actionable,1312,10\n"
+                "2026-w44,2026-10-30,actionable,9998,10\n", encoding="utf-8")
+            self.assertEqual(run.panel_codes({"2330"}, root), {"2330", "1312", "1316", "9998"})
+
+
 class Pipeline(unittest.TestCase):
     """Week 46 with a backfill, then week 47 from the cache; one shared repo and cache."""
 
@@ -531,6 +553,30 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(json.loads((folder / "diff.json").read_text(encoding="utf-8"))["exited"],
                          [{"code": "1312", "list": "actionable", "reason": "excluded_price"}])
         self.assertIn("2026-w48", {r["week"] for r in read_csv(screens_dir(root) / "forward.csv")})
+
+    def test_panel_drops_codes_outside_the_master(self):     # warrants once made the panel about 1.8 GB
+        class WarrantWorld(World):
+            def twse_quotes(self, d):
+                j = super().twse_quotes(d)
+                if j.get("stat") == "OK":
+                    j["tables"][1]["data"].append(["030001", "權證", "1,000", "1", "1,000", *["1.00"] * 4])
+                return j
+
+        panels, real = [], run.fa.Panel
+
+        def capture(**kw):
+            panels.append(real(**kw))
+            return panels[-1]
+
+        root = Path(tempfile.mkdtemp(dir=self.tmp.name))
+        fetcher = MemoryFetcher(WarrantWorld(), Path(tempfile.mkdtemp(dir=self.tmp.name)))
+        with mock.patch.object(run.fa, "Panel", side_effect=capture):
+            code, out = run_main(["--backfill", "--root", str(root)], fetcher, "2026-11-21")
+        self.assertEqual(code, 0, out)
+        quoted = set().union(*(set(day["quotes"]) for day in panels[0].days.values()))
+        self.assertIn("2330", quoted)
+        self.assertNotIn("030001", quoted)
+        self.assertIn("funnel: L0 18, L0_full 15, L0_watch 3, L1 12, L2 9, L3 9, L4 5, L5 5, L6 3", out)
 
     def test_hysteresis_keeps_last_weeks_names(self):
         root = Path(tempfile.mkdtemp(dir=self.tmp.name))
