@@ -267,7 +267,8 @@ def run(args, fetcher, finmind, build, today):
     cur_tags = {s.code: tags.get(s.code, set()) for s in master}
     events["status_changes"] = hs.status_changes(hs.tags_from_universe(prev["universe"]) if prev else None, cur_tags)
     events["reconciliation"] = un.reconcile(master, set(day["quotes"]), info)
-    reports = hs.report_index(root)
+    report_hist = hs.report_history(root)
+    reports = hs.latest_reports(report_hist)
     diff = hs.diff(prev, {"shortlist": shortlist, "scores": scores, "universe": universe}, reports)
     errors = hs.check_invariants(len(master), statuses, len(prev["universe"]) if prev else None, events)
     if errors:
@@ -286,7 +287,7 @@ def run(args, fetcher, finmind, build, today):
     funnel = {"counts": counts, "statuses": statuses, "sectors": sectors, "regime": regime, "closed_dates": closed,
               "params": dict(score.PARAMS, shortlist=dict(SHORTLIST, tier_a_proxy=sl.TIER_A_PROXY)),
               "forward": {"stats": hs.forward_stats(tracked, look.close_at, look.taiex_at, look.universe_ret),
-                          "buy_conversion": hs.buy_conversion(tracked, reports)}}
+                          "buy_conversion": hs.buy_conversion(tracked, report_hist)}}
     folder = hs.write_week(root, week, {"universe.csv": universe, "scores.csv": scores, "events.json": events,
                                         "funnel.json": funnel, "shortlist.json": shortlist, "watch.json": watch,
                                         "diff.json": diff}, asof)

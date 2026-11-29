@@ -15,7 +15,7 @@ from statistics import median
 
 from snapshots import EXCLUDE_TAGS, FLAG_TAGS
 
-METHODOLOGY_VERSION = "1.0"
+METHODOLOGY_VERSION = "1.1"
 STAMP = ("asof", "week", "methodology_version")
 WEEK_RE = re.compile(r"^\d{4}-w\d{2}$")
 TEXT_COLUMNS = {"asof", "week", "methodology_version", "key", "code", "name", "market", "board", "industry",
@@ -222,21 +222,28 @@ def _kpi(html, name):
     return text or None
 
 
-def report_index(repo_root):
-    """The newest dated tw-equity-report page per code, with its rating and action."""
+def report_history(repo_root):
+    """Every dated tw-equity-report page per code, oldest first, with its rating and action."""
     out = {}
     for p in sorted((Path(repo_root) / "reports" / "equity").glob("*.html")):
         m = REPORT_RE.match(p.name)
         if not m:
             continue
         code, ymd = m.groups()
-        d = f"{ymd[:4]}-{ymd[4:6]}-{ymd[6:]}"
-        if code in out and out[code]["date"] >= d:
-            continue
         html = p.read_text(encoding="utf-8")
-        out[code] = {"path": f"reports/equity/{p.name}", "date": d, "rating": _kpi(html, "rating"),
-                     "action": _kpi(html, "action")}
-    return out
+        out.setdefault(code, []).append({"path": f"reports/equity/{p.name}", "date": f"{ymd[:4]}-{ymd[4:6]}-{ymd[6:]}",
+                                         "rating": _kpi(html, "rating"), "action": _kpi(html, "action")})
+    return {code: sorted(reps, key=lambda r: r["date"]) for code, reps in out.items()}
+
+
+def latest_reports(history):
+    """The newest report per code from report_history; on a tie, the first by file name."""
+    return {code: max(reps, key=lambda r: r["date"]) for code, reps in history.items()}
+
+
+def report_index(repo_root):
+    """The newest dated tw-equity-report page per code, with its rating and action."""
+    return latest_reports(report_history(repo_root))
 
 
 def append_forward(path, week, asof, rows):
@@ -309,13 +316,33 @@ def forward_stats(rows, close_at, taiex_at, universe_ret):
     return out
 
 
-def buy_conversion(rows, reports):
-    """Tier A names later covered by a report: how many the report rated 買進 with an action other than 左側觀察."""
+def _stays(rows):
+    """{code: the asof of each Tier A stay}, oldest first. A stay is a run of consecutive recorded weeks in Tier A."""
+    weeks = sorted({(r["week"], r["asof"]) for r in rows})
+    tier_a = {(r["week"], r["asof"], r["code"]) for r in rows if r["list"] == "tier_a"}
+    out = {}
+    for code in sorted({c for _, _, c in tier_a}):
+        inside = False
+        for week, asof in weeks:
+            now = (week, asof, code) in tier_a
+            if now and not inside:
+                out.setdefault(code, []).append(asof)
+            inside = now
+    return out
+
+
+def buy_conversion(rows, history):
+    """Tier A stays later covered by a report: how many the report rated 買進 with an action other than 左側觀察.
+
+    Each stay counts once and takes the first report dated on or after its first asof and before the code's next
+    stay, so a later report never rewrites it. history is report_history's {code: reports, oldest first}."""
     eligible = converted = 0
-    for r in rows:
-        rep = reports.get(r["code"])
-        if r["list"] != "tier_a" or not rep or rep["date"] < r["asof"]:
-            continue
-        eligible += 1
-        converted += rep.get("rating") == "買進" and rep.get("action") != "左側觀察"
+    for code, starts in _stays(rows).items():
+        for start, end in zip(starts, starts[1:] + [None]):
+            rep = next((r for r in history.get(code, []) if r["date"] >= start and (end is None or r["date"] < end)),
+                       None)
+            if rep is None:
+                continue
+            eligible += 1
+            converted += rep.get("rating") == "買進" and rep.get("action") != "左側觀察"
     return {"eligible": eligible, "converted": converted, "rate": converted / eligible * 100 if eligible else None}

@@ -164,7 +164,7 @@ Per industry, over its members that pass L2:
   - `median_excess_taiex`, and `median_excess_ew` against the equal-weight L1 universe of the cohort's week;
   - `turnover`, the mean weekly share of names replaced.
 - **Forward pricing**: a close missing on the horizon date falls back to the latest earlier close. A cohort whose TAIEX close at either end lies outside the 270-date panel is skipped, so the 52-week row covers only cohorts inside it. Returns exclude costs and dividends.
-- **BUY conversion**, the primary metric: among the Tier A names with a `tw-equity-report` dated on or after their week's `asof`, the share rated 買進 with an action other than 左側觀察.
+- **BUY conversion**, the primary metric: the share of covered Tier A stays whose report rated 買進 with an action other than 左側觀察. A stay is a run of consecutive recorded weeks in Tier A, so a name counts once per stay, however long. Its report is the first `tw-equity-report` dated on or after the stay's first `asof` and before the same code's next stay; a later report never rewrites it. A stay with no such report is not counted.
 
 ## 10. Change control and adoption bar
 
@@ -178,3 +178,4 @@ Per industry, over its members that pass L2:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-11-24 | First version, from the research document of 2026-11-23 (sections 4 and 5). |
+| 1.1 | 2026-11-29 | BUY conversion counts each Tier A stay once and keeps its first report (known issue M12). Version 1.0 counted every (week, code) row and used only each code's newest report. |

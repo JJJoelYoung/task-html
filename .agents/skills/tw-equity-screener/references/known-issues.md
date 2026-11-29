@@ -13,7 +13,6 @@ Open defects and gaps in `tw-equity-screener`, kept here so they can be schedule
 | --- | --- | --- |
 | I4 | before about 2027-11 (week 52) | Forward stats turn into a rolling window of about 56 weeks. |
 | D1 | before about 2027-05 (week 26) | The persistence-group review in methodology section 10 needs a way to measure it. |
-| M12 | before relying on BUY conversion (about week 4) | It double-counts names and rewrites past conversions. |
 
 ## Index
 
@@ -31,7 +30,6 @@ Open defects and gaps in `tw-equity-screener`, kept here so they can be schedule
 | M9 | MOPS | A failed refresh exits 3 even when a cached copy exists. | normal | no |
 | M10 | imports | The report scripts can shadow screener modules. | low | no |
 | M11 | page | The Tier A row omits the BUY proxy inputs. | normal | no |
-| M12 | forward stats | `buy_conversion` double-counts and rewrites the past. | deadline | yes |
 | M13 | page | The L2 note omits two of its rules. | low | no |
 | M14 | run timing | A Friday-afternoon run keeps exiting 3. | normal | no |
 | M15 | point in time | The MOPS refresh keys on asof, so later data leaks into past weeks. | normal | yes |
@@ -118,12 +116,6 @@ Open defects and gaps in `tw-equity-screener`, kept here so they can be schedule
 - **Where:** `scripts/render.py` `sec_tier_a`.
 - **Effect:** the page shows the BUY proxy but not its inputs: NTM EPS, the 5-year PER P50, and the close. The reader cannot check the number before spending a `/tw-equity-report` run, and the spec 4.9 handoff asks for them.
 - **Fix:** add the three columns from the `shortlist.json` deep metrics.
-
-### M12. buy_conversion double-counts and rewrites the past
-
-- **Where:** `scripts/history.py` `buy_conversion`.
-- **Effect:** it counts (week, code) rows and uses only the newest report for each code. A name that stays in Tier A for five weeks counts five times. A later 中立 report also rewrites the earlier conversions. This skews the primary validation metric.
-- **Fix:** count distinct codes per cohort, and match each one to the first report dated on or after its Tier A week's asof.
 
 ### M13. The L2 note omits two of its rules
 

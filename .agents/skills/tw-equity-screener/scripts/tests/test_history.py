@@ -5,11 +5,13 @@ import json
 import sys
 import tempfile
 import unittest
+from datetime import date, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from history import (append_forward, buy_conversion, check_invariants, diff, forward_stats, previous_week,  # noqa: E402
-                     read_week, report_index, status_changes, tags_from_universe, week_id, write_week)
+from history import (METHODOLOGY_VERSION, append_forward, buy_conversion, check_invariants, diff,  # noqa: E402
+                     forward_stats, previous_week, read_week, report_history, report_index, status_changes,
+                     tags_from_universe, week_id, write_week)
 
 REPORT = '<p>評等 <strong data-kpi="rating">{rating}</strong>（Buy）</p><span data-kpi="action">{action}</span>'
 
@@ -20,6 +22,17 @@ def bundle(actionable, scores, universe=None, left=(), streak=None):
             "scores": [{"code": c, "rank": r, "trend_ok": t, "composite": x} for c, r, t, x in scores],
             "universe": [{"code": c, "status": s} for c, s in (universe or [(c, "ranked") for c, *_ in scores])],
             "diff": {"streak": streak or {}}}
+
+
+def rep(d, rating, action):
+    return {"date": d, "rating": rating, "action": action}
+
+
+def tier_a_weeks(stays):
+    """forward.csv rows for weekly cohorts from 2026-10-02: {code: the week indexes it sat in Tier A}."""
+    weeks = sorted({i for idx in stays.values() for i in idx})
+    return [{"week": f"2026-w{40 + i}", "asof": (date(2026, 10, 2) + timedelta(weeks=i)).isoformat(), "list": "tier_a",
+             "code": code, "close": "1"} for i in weeks for code, idx in stays.items() if i in idx]
 
 
 class Weeks(unittest.TestCase):
@@ -36,11 +49,11 @@ class Weeks(unittest.TestCase):
             self.assertEqual(folder, root / "scripts" / "screens" / "2026-w47")
             self.assertEqual(sorted(p.name for p in folder.iterdir()), ["funnel.json", "universe.csv"])
             funnel = json.loads((folder / "funnel.json").read_text(encoding="utf-8"))
-            self.assertEqual(funnel, {"asof": "2026-11-20", "week": "2026-w47", "methodology_version": "1.0",
+            self.assertEqual(funnel, {"asof": "2026-11-20", "week": "2026-w47", "methodology_version": METHODOLOGY_VERSION,
                                       "counts": {"L0": 2}})
             with open(folder / "universe.csv", encoding="utf-8", newline="") as f:
                 self.assertEqual(list(csv.reader(f)), [["asof", "week", "methodology_version", "key", "code", "flags"],
-                                                       ["2026-11-20", "2026-w47", "1.0", "0050@2003-06-30", "0050",
+                                                       ["2026-11-20", "2026-w47", METHODOLOGY_VERSION, "0050@2003-06-30", "0050",
                                                         "attention;tib"]])
             week = read_week(root, "2026-w47")
             self.assertEqual((week["universe"][0]["code"], week["universe"][0]["flags"]), ("0050", ["attention", "tib"]))
@@ -175,15 +188,43 @@ class Forward(unittest.TestCase):
         rows = [{"week": "2026-w40", "asof": "2026-10-02", "list": "tier_a", "code": c, "close": "1"}
                 for c in ("A", "B", "C", "D", "E", "F")]
         rows.append({"week": "2026-w40", "asof": "2026-10-02", "list": "actionable", "code": "G", "close": "1"})
-        reports = {"A": {"date": "2026-10-05", "rating": "買進", "action": "可分批布局"},
-                   "B": {"date": "2026-10-02", "rating": "買進", "action": "分批買進"},
-                   "C": {"date": "2026-10-09", "rating": "買進", "action": "左側觀察"},
-                   "D": {"date": "2026-10-09", "rating": "中立", "action": "觀望"},
-                   "E": {"date": "2026-09-30", "rating": "買進", "action": "可分批布局"},
-                   "G": {"date": "2026-10-09", "rating": "買進", "action": "可分批布局"}}
+        reports = {"A": [rep("2026-10-05", "買進", "可分批布局")], "B": [rep("2026-10-02", "買進", "分批買進")],
+                   "C": [rep("2026-10-09", "買進", "左側觀察")], "D": [rep("2026-10-09", "中立", "觀望")],
+                   "E": [rep("2026-09-30", "買進", "可分批布局")], "G": [rep("2026-10-09", "買進", "可分批布局")]}
         self.assertEqual(buy_conversion(rows, reports), {"eligible": 4, "converted": 2, "rate": 50.0})
         self.assertEqual(buy_conversion([], {}), {"eligible": 0, "converted": 0, "rate": None})
 
+    def test_buy_conversion_counts_a_stay_once(self):    # five weeks in Tier A once counted five times
+        rows = tier_a_weeks({"A": range(5)})
+        self.assertEqual(buy_conversion(rows, {"A": [rep("2026-10-05", "買進", "可分批布局")]}),
+                         {"eligible": 1, "converted": 1, "rate": 100.0})
+
+    def test_buy_conversion_keeps_the_first_report(self):   # a later 中立 report once rewrote the conversion
+        rows = tier_a_weeks({"A": range(2)})
+        reports = {"A": [rep("2026-10-05", "買進", "可分批布局"), rep("2026-11-20", "中立", "觀望")]}
+        self.assertEqual(buy_conversion(rows, reports)["converted"], 1)
+
+    def test_buy_conversion_counts_each_return_with_its_own_report(self):
+        rows = tier_a_weeks({"A": (0, 1, 4), "B": range(5)})       # A leaves after week 1 and returns in week 4
+        reports = {"A": [rep("2026-10-05", "中立", "觀望"), rep("2026-10-30", "買進", "可分批布局")]}
+        self.assertEqual(buy_conversion(rows, reports), {"eligible": 2, "converted": 1, "rate": 50.0})
+
+    def test_buy_conversion_never_reuses_a_report(self):  # a report dated after a return belongs to that return
+        rows = tier_a_weeks({"A": (0, 4), "B": range(5)})
+        self.assertEqual(buy_conversion(rows, {"A": [rep("2026-10-30", "買進", "可分批布局")]}),
+                         {"eligible": 1, "converted": 1, "rate": 100.0})
+
+    def test_report_history_oldest_first(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            eq = Path(tmp) / "reports" / "equity"
+            eq.mkdir(parents=True)
+            (eq / "2330-tsmc-20261120.html").write_text(REPORT.format(rating="買進", action="可分批布局"),
+                                                        encoding="utf-8")
+            (eq / "2330-tsmc-20261109.html").write_text(REPORT.format(rating="中立", action="觀望"), encoding="utf-8")
+            (eq / "2501-cathay-real-estate.html").write_text(REPORT.format(rating="買進", action="x"), encoding="utf-8")
+            hist = report_history(Path(tmp))
+        self.assertEqual(sorted(hist), ["2330"])
+        self.assertEqual([(r["date"], r["rating"]) for r in hist["2330"]], [("2026-11-09", "中立"), ("2026-11-20", "買進")])
 
 if __name__ == "__main__":
     unittest.main()
