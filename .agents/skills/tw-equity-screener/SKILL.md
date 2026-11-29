@@ -121,6 +121,13 @@ In Traditional Chinese, give the user:
 - any research files, and the linter outcome or why it was skipped;
 - the commit hash and the push result.
 
+End the reply with a known-issues reminder from [references/known-issues.md](references/known-issues.md), after everything else:
+
+- each Deadlines row, with about how many weeks remain, marking any due within 8 weeks;
+- one other Index row to fix next, with its ID, summary, priority, and whether it changes output. Pick it by rotation: among the Index rows whose priority is not `deadline`, in table order, take the one at position (ww mod their count), counting from 0, where ww is the week number of `{week}`.
+
+Leave out a part that has no rows. When the file lists no open issues, leave out the reminder.
+
 ## Rules
 
 - Change a rule or parameter only after the user approves: edit the script and its tests, bump `METHODOLOGY_VERSION` in `scripts/history.py`, and add a changelog line to methodology.md. A new factor or threshold must also clear the adoption bar there.
