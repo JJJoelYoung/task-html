@@ -12,13 +12,14 @@ from pathlib import Path
 import corporate as corp
 import snapshots as sn
 from exchange import ASOF_TABLES
-from mops import INCOME_BOARDS, REVENUE_FILES
+from mops import CB_PRICE_SOURCE, INCOME_BOARDS, REVENUE_FILES
 from universe import ISIN_MODES
 
 KEEP_WEEKS = 13
 DAILY = tuple(source for source, _, _ in ASOF_TABLES)
 CURRENT = tuple(f"isin{mode}" for mode in ISIN_MODES) + tuple(sn.OPENAPI) + tuple(sn.OPTIONAL)
-MOPS = tuple(f"rev_{board}_{kind}" for board, kind in REVENUE_FILES) + tuple(f"inc_{board}" for board in INCOME_BOARDS)
+MOPS = (tuple(f"rev_{board}_{kind}" for board, kind in REVENUE_FILES)
+        + tuple(f"inc_{board}" for board in INCOME_BOARDS) + (CB_PRICE_SOURCE,))
 
 
 def _keys(folder):
@@ -37,7 +38,8 @@ def prune(root, asof, forward_dates, panel_dates=270):
     - Daily tables: the newest panel_dates + 5 × KEEP_WEEKS keys on or before `asof` per source, plus every
       `forward_dates` key.
     - Current-state copies and `finmind/{asof}/` folders: those from the last 7 × KEEP_WEEKS days.
-    - MOPS pages: per page, the copies fetched since that boundary plus the newest copy before it.
+    - MOPS pages, CB conversion prices included: per page, the copies fetched since that boundary plus the
+      newest copy before it.
     - Corporate-action months: a final month that ended before the oldest kept daily date goes; a partial one stays.
     """
     root = Path(root)

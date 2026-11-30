@@ -8,8 +8,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from cache import NoDataError  # noqa: E402
-from mops import (REVENUE_FILES, ThrottledError, cached, deadline, due_seasons, fetch_income,  # noqa: E402
-                  fetch_revenue, has_code_header, page, parse_income, parse_revenue, revenue_rows, standalone)
+from mops import (REVENUE_FILES, ThrottledError, cached, conversion_prices, deadline, due_seasons,  # noqa: E402
+                  fetch_income, fetch_revenue, has_code_header, page, parse_conversion_prices, parse_income,
+                  parse_revenue, price_on, revenue_rows, standalone)
 from helpers import fixture  # noqa: E402
 
 HEADER_ONLY = "<table><tr><th>公司<br>代號</th><th>公司名稱</th></tr></table>"
@@ -277,6 +278,72 @@ class Throttle(unittest.TestCase):     # known issues M9 and M20: MOPS answers a
                 stale = []
                 self.assertEqual(self.read(f, stale=stale), self.OLD)
                 self.assertEqual((stale, f.sleeps), ([{"page": "rev_sii_0/2026-10", "copy": "legacy"}], []))
+
+
+CB_HEAD = ("代碼", "簡稱", "類型", "轉(交)換價格", "轉(交)換股數", "重設日期(起迄日期)", "重設幅度%", "累積重設幅度%")
+
+
+def cb_page(*rows):
+    """A t120sg06 conversion-price page: a th header row, then td rows as MOPS prints them."""
+    return ("<table><tr>" + "".join(f"<th>{h}</th>" for h in CB_HEAD) + "</tr>"
+            + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows) + "</table>")
+
+
+# 99332 中鼎二 as MOPS listed it on 2026-11-30, newest first
+CHUNG_DING = cb_page(("99332", "中鼎二", "反稀釋", "43.60", "2,293", "115/09/14", "0.00", "0.00"),
+                     ("99332", "中鼎二", "反稀釋", "45.20", "2,212", "115/07/08", "0.00", "0.00"),
+                     ("99332", "中鼎二", "反稀釋", "45.50", "2,197", "114/08/23", "0.00", "0.00"),
+                     ("99332", "中鼎二", "掛牌", "51.80", "1,930", "113/07/23", "0.00", "0.00"))
+HUANG_PU = cb_page(("25283", "皇普三", "反稀釋", "34.90", "2,865", "115/08/03", "0.00", "0.00"),
+                   ("25283", "皇普三", "掛牌", "46.40", "2,155", "113/12/31", "0.00", "0.00"))
+NO_MATCH = "<html><body><center>轉(交)換公司債轉(交)換價格查詢</center><p>查無符合資料</p></body></html>"
+
+
+class ConversionPrices(unittest.TestCase):     # known issue M23: resets lower the price TPEx lists at issuance
+    def prices(self, f, bonds, asof="2026-11-27", today="2026-11-28", refresh=True):
+        return conversion_prices(f, bonds, asof, today, refresh)
+
+    def test_parse_conversion_prices(self):
+        self.assertEqual(parse_conversion_prices(CHUNG_DING), [("2026-09-14", 43.6), ("2026-07-08", 45.2),
+                                                               ("2025-08-23", 45.5), ("2024-07-23", 51.8)])
+        self.assertEqual(parse_conversion_prices(NO_MATCH), [])
+
+    def test_range_date_cell_takes_its_first_date(self):     # 重設日期(起迄日期) can hold a range
+        page_ = cb_page(("25283", "皇普三", "重設", "38.00", "2,631", "115/10/01~115/10/07", "-5.00", "-5.00"))
+        self.assertEqual(parse_conversion_prices(page_), [("2026-10-01", 38.0)])
+
+    def test_price_in_effect_on_asof(self):
+        rows = parse_conversion_prices(CHUNG_DING)
+        self.assertEqual([price_on(rows, d) for d in ("2026-09-13", "2026-09-14", "2026-11-27", "2024-07-22")],
+                         [45.2, 43.6, 43.6, None])
+
+    def test_live_run_fetches_today_and_past_run_reads_cache(self):
+        f = MopsFetcher({"cb_price": CHUNG_DING})
+        self.assertEqual(self.prices(f, ["99332"]), ({"99332": 43.6}, []))
+        self.assertEqual(f.fetched, [("cb_price", "99332@2026-11-28")])
+        self.assertEqual(f.calls[0]["form"]["bond_id"], "99332")
+        # a past week reads the cached copy: its rows carry effective dates, so a later copy cannot leak
+        self.assertEqual(self.prices(f, ["99332"], asof="2026-09-11", today="2026-11-30", refresh=False),
+                         ({"99332": 45.2}, []))
+        self.assertEqual(f.fetched, [("cb_price", "99332@2026-11-28")])
+        self.prices(f, ["99332", "25283"], asof="2026-09-11", today="2026-11-30", refresh=False)
+        self.assertEqual(f.fetched[1:], [("cb_price", "25283@2026-11-30")])     # no copy yet, so it is fetched
+
+    def test_failed_fetch_falls_back_to_cached_copy(self):
+        f = Blocked(BLOCK)
+        f.store[("cb_price", "99332@2026-11-21")] = CHUNG_DING
+        self.assertEqual(self.prices(f, ["99332"]), ({"99332": 43.6}, []))
+
+    def test_no_table_is_unknown_and_not_cached(self):
+        f = Blocked(NO_MATCH)
+        self.assertEqual(self.prices(f, ["99332"]), ({}, ["99332"]))
+        self.assertEqual(f.keys("cb_price"), [])
+
+    def test_network_error_stops_further_fetches(self):     # Fetcher already spent 130 s retrying the first one
+        f = Blocked(urllib.error.URLError("reset"), CHUNG_DING)
+        f.store[("cb_price", "25283@2026-11-21")] = HUANG_PU
+        self.assertEqual(self.prices(f, ["99332", "25283", "61301"]), ({"25283": 34.9}, ["99332", "61301"]))
+        self.assertEqual(f.fetched, [])
 
 
 if __name__ == "__main__":

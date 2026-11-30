@@ -8,6 +8,7 @@ import shared
 RED_FLAGS = {"disposition", "attention", "periodic_auction", "one_off_revenue"}
 TIER_A_PROXY = 15.0
 CB_GAP = "CB dilution unknown: NTM EPS is not diluted"
+CB_PRICE_GAP = "CB {bond}: conversion price after resets unknown, issuance price used"
 DEEP_FIELDS = {                     # field -> path in the fetch.build output
     "close": ("price", "metrics", "close"),
     "per_p50": ("valuation", "PER", "p50"),
@@ -74,8 +75,8 @@ def _positive(x):
 def cb_dilution(bonds, close, shares, asof):
     """In-the-money convertible shares as a fraction of `shares`: 0.0 without bonds, None when it cannot be known.
 
-    A bond counts when its conversion price (at issuance) is below the close and its conversion period has not
-    ended before `asof`."""
+    A bond counts when its conversion price (in effect on `asof`, after resets) is below the close and its
+    conversion period has not ended before `asof`."""
     if not bonds:
         return 0.0
     if not _positive(close) or not _positive(shares):

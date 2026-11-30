@@ -115,6 +115,24 @@ def convertibles(fetcher, asof, cutoff, live, today):
     return bonds
 
 
+def reset_bonds(fetcher, bonds, codes, asof, today, refresh):
+    """({code: its bonds at the conversion price in effect on `asof`}, {code: gaps}) for the listed `codes`.
+
+    The snapshot lists the conversion price at issuance; resets lower it (known issue M23). MOPS gives the price in
+    effect for each bond still convertible on `asof`. A bond it gives none for keeps the price at issuance, and its
+    code gets a gap."""
+    issued = {b["bond"]: b["conversion_price"] for c in codes for b in bonds.get(c, [])
+              if b["end"] is None or b["end"] >= asof}
+    prices, unknown = mops.conversion_prices(fetcher, sorted(issued), asof, today, refresh)
+    reset = sum(price != issued[bond] for bond, price in prices.items())
+    print(f"CB conversion prices: {len(issued)} bond{'s' * (len(issued) != 1)}, {reset} reset, "
+          f"{len(unknown)} unknown", flush=True)
+    out = {c: [dict(b, conversion_price=prices.get(b["bond"], b["conversion_price"])) for b in bonds.get(c, [])]
+           for c in codes}
+    gaps = {c: [sl.CB_PRICE_GAP.format(bond=b["bond"]) for b in out[c] if b["bond"] in unknown] for c in codes}
+    return out, gaps
+
+
 def shares_of(day, code):
     """Shares outstanding: the TWSE holdings table, else the TPEx quote row."""
     for table in (day["holdings"] or {}, day["quotes"]):
@@ -286,13 +304,18 @@ def run(args, fetcher, finmind, build, today):
     prev_actionable = {r["code"] for r in prev["shortlist"]["actionable"]} if prev else set()
     lists = dict(zip(hs.LISTS, sl.select(ranked, prev_actionable, **SHORTLIST)))
     by_code = {r["code"]: r for r in ranked}
+    listed = [c for codes in lists.values() for c in codes]
+    cb_bonds, cb_gaps = (reset_bonds(fetcher, bonds, listed, asof, today, live and today <= cutoff)
+                         if bonds is not None else ({}, {}))
     shortlist = {}
     for name, codes in lists.items():
         shortlist[name] = []
         for c in codes:
             deep = sl.deep_metrics(c, asof, fetcher.root, build)
+            if cb_gaps.get(c):
+                deep = dict(deep, gaps=[*(deep.get("gaps") or []), *cb_gaps[c]])
             dilution = (None if bonds is None
-                        else sl.cb_dilution(bonds.get(c, []), deep["close"], shares_of(day, c), asof))
+                        else sl.cb_dilution(cb_bonds[c], deep["close"], shares_of(day, c), asof))
             shortlist[name].append(listed_row(by_code[c], name, deep, latest_rows.get(c), dilution))
     shortlist["tier_a"] = [r["code"] for r in shortlist["actionable"] if r["tier"] == "A"]
     for name, codes in lists.items():

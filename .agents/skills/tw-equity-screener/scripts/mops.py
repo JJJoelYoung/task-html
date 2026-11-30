@@ -1,8 +1,10 @@
-"""MOPS monthly revenue and quarterly income, parsed from the public HTML tables.
+"""MOPS monthly revenue, quarterly income, and CB conversion prices, parsed from the public HTML tables.
 
 Revenue comes from the per-board monthly files (thousand NT$), income from the
 t163sb04 summary (year-to-date, thousand NT$). Both pages print the code column
 as 公司<br>代號, so the "has data" check strips tags before it looks for 公司代號.
+A convertible bond's conversion prices, each with its effective date, come from
+t120sg06, one page per bond.
 """
 
 import html
@@ -12,6 +14,7 @@ from datetime import date, timedelta
 
 from cache import NETWORK_ERRORS, NoDataError
 from exchange import num
+from snapshots import tw_date
 
 REVENUE_URL = "https://mopsov.twse.com.tw/nas/t21/{board}/t21sc03_{roc}_{month}_{kind}.html"
 REVENUE_FILES = [("sii", 0), ("sii", 1), ("otc", 0), ("otc", 1), ("rotc", 0)]
@@ -20,6 +23,8 @@ INCOME_BOARDS = ("sii", "otc")
 REVENUE_REFRESH_DAY = 25           # the latest month is re-fetched until this day of the following month
 INCOME_REFRESH_DAYS = 30           # the latest due season is re-fetched until this many days after its deadline
 MOPS_BACKOFF_S = (60, 180, 600)    # waits before each retry of a page MOPS answered without its table
+CB_PRICE_URL = "https://mopsov.twse.com.tw/mops/web/ajax_t120sg06"
+CB_PRICE_SOURCE = "cb_price"
 
 
 class ThrottledError(NoDataError):
@@ -37,6 +42,7 @@ TH_RE = re.compile(r"(?is)<th[^>]*>(.*?)</th>")
 TABLE_RE = re.compile(r"(?is)<table.*?</table>")
 INDUSTRY_RE = re.compile(r"產業別：([^<]+)")
 CODE_RE = re.compile(r"^[0-9A-Z]{4,6}$")
+ROC_DATE_RE = re.compile(r"\d{2,3}/\d{2}/\d{2}")
 
 
 def _text(cell):
@@ -226,3 +232,68 @@ def fetch_income(fetcher, year, season, cutoff, today, live, boards=INCOME_BOARD
         general.update(g)
         other |= o
     return general, other
+
+
+def cb_price_form(bond):
+    """The t120sg06 query for every conversion price of one bond."""
+    return {"encodeURIComponent": "1", "step": "1", "firstin": "true", "bond_id": bond, "data_type": "",
+            "date1": "", "date2": ""}
+
+
+def has_price_header(text):
+    """The page carries the conversion-price table. Its 查無符合資料 answer names 轉(交)換價格 in its title too, so
+    the check looks for the 重設日期 column."""
+    return "重設日期" in TAG_RE.sub("", text)
+
+
+def parse_conversion_prices(page):
+    """[(ISO effective date, conversion price)] in page order (newest first). A 重設日期 cell holding a range gives its
+    first date; rows without a readable date or a positive price are skipped."""
+    out = []
+    for row in ROW_RE.findall(page):
+        cells = [_text(c) for c in CELL_RE.findall(row)]
+        if len(cells) != 8 or not CODE_RE.match(cells[0]):
+            continue                    # header rows and layout cells
+        m = ROC_DATE_RE.search(cells[5])
+        day, price = tw_date(m.group(0)) if m else None, num(cells[3])
+        if day and price is not None and price > 0:
+            out.append((day, price))
+    return out
+
+
+def price_on(rows, asof):
+    """The conversion price in effect on `asof`: the latest row dated on or before it, or None."""
+    dated = [r for r in rows if r[0] <= asof]
+    return max(dated, key=lambda r: r[0])[1] if dated else None
+
+
+def conversion_prices(fetcher, bonds, asof, today, refresh):
+    """({bond: conversion price in effect on `asof`}, [bonds whose price is unknown]) from t120sg06.
+
+    A bond's page is cached as `{bond}@{fetch date}`. With `refresh`, or with no copy cached, today's copy is
+    fetched; otherwise the newest copy is read. Each row carries its effective date, and only rows on or before `asof`
+    count, so a copy fetched after `asof` gives what was in effect then. A failed fetch reads the newest copy
+    instead. After a network error, which the fetcher already retried, the remaining bonds read only their copies."""
+    prices, unknown, offline = {}, [], False
+
+    def get(key, refresh_):
+        return fetcher.get(CB_PRICE_SOURCE, key, CB_PRICE_URL, encoding="utf-8", validate=has_price_header,
+                           form=cb_price_form(key.split("@")[0]), refresh=refresh_)
+
+    for bond in bonds:
+        copies, text = _copies(fetcher, CB_PRICE_SOURCE, bond), None
+        if (refresh or not copies) and not offline:
+            try:
+                text = get(f"{bond}@{today}", True)
+            except NoDataError:
+                pass
+            except NETWORK_ERRORS:
+                offline = True
+        if text is None and copies:
+            text = get(copies[-1][1], False)
+        price = price_on(parse_conversion_prices(text), asof) if text else None
+        if price is None:
+            unknown.append(bond)
+        else:
+            prices[bond] = price
+    return prices, unknown

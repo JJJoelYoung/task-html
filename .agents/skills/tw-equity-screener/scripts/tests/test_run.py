@@ -98,8 +98,9 @@ class World:
     """Every source a run reads, generated from STOCKS. The switches break one source each."""
 
     def __init__(self, duplicate_isin=False, tpex_per_lag=False, closed=(), twse_missing=(), bonds=(OTM_BOND,),
-                 events=(), transfers=None, per_lag_dates=None):
+                 events=(), transfers=None, per_lag_dates=None, resets=None):
         self.duplicate_isin, self.tpex_per_lag, self.bonds = duplicate_isin, tpex_per_lag, list(bonds)
+        self.resets = dict(resets or {})        # bond -> [(ISO effective date, conversion price)] after listing
         self.per_lag_dates = per_lag_dates      # the dates tpex_per_lag applies to; None means every date
         self.transfers = dict(transfers or {})  # code -> (ISO date, new ISIN market); MOPS keeps the old board
         self.events = list(events)              # (corporate source, ISO date, code, prior close, reference)
@@ -119,10 +120,29 @@ class World:
             return self.income(source[4:], int(year), int(season))
         if source in OPENAPI:
             return json.dumps(SNAPSHOTS.get(source, []), ensure_ascii=False)
+        if source == "cb_price":                        # MOPS t120sg06 answers HTML
+            return self.cb_price(key.split("@")[0])
         return json.dumps(getattr(self, source)(key), ensure_ascii=False)
 
     def convertibles(self, key):        # TPEx bond_ISSBD5_data, outside OPENAPI
         return self.bonds
+
+    def cb_price(self, bond):
+        """MOPS t120sg06 for one bond: its listing at the price at issuance, then any `resets`, newest first."""
+        listed = [b for b in self.bonds if b.get("BondCode") == bond]
+        if not listed:
+            return "<html><p>查無符合資料</p></html>"
+        rows = [("2024-01-02", "掛牌", float(listed[0]["Conversion/ExchangePriceAtIssuance"]))]
+        rows += [(d, "反稀釋", price) for d, price in self.resets.get(bond, [])]
+
+        def roc(iso):
+            y, m, d = (int(x) for x in iso.split("-"))
+            return f"{y - 1911}/{m:02d}/{d:02d}"
+
+        return html_table(("代碼", "簡稱", "類型", "轉(交)換價格", "轉(交)換股數", "重設日期(起迄日期)", "重設幅度%",
+                           "累積重設幅度%"),
+                          [(bond, "甲電一", kind, f"{price:.2f}", "1,000", roc(d), "0.00", "0.00")
+                           for d, kind, price in sorted(rows, reverse=True)])
 
     def corporate(self, source, url):
         """A corporate-action table for the URL's range, echoed as the live answers do. TWT49U lists ETF 0050 and
@@ -704,6 +724,38 @@ class Pipeline(unittest.TestCase):
         self.assertNotIn("2330", sl["tier_a"])
         self.assertTrue(all(r["cb_dilution_pct"] == 0.0 and r["buy_proxy"] == 25.0
                             for c, r in rows.items() if c != "2330"))
+
+    def cb_rows(self, world):
+        root = Path(tempfile.mkdtemp(dir=self.tmp.name))
+        f = self.copy_fetcher(world, keep=lambda key: key[0] not in ("convertibles", "cb_price"))
+        code, out = run_main(["--root", str(root)], f, "2026-11-21")
+        self.assertEqual(code, 0, out)
+        sl = json.loads((screens_dir(root) / "2026-w47" / "shortlist.json").read_text(encoding="utf-8"))
+        return {r["code"]: r for r in sl["actionable"] + sl["left_watch"]}, out
+
+    def test_reset_price_brings_a_bond_into_the_money(self):     # known issue M23: 120 at issuance, 50 after resets
+        bond = {"IssuerCode": "2330", "BondCode": "23301", "Currency": "1", "OutstandingAmount": "5000000000",
+                "Conversion/ExchangePriceAtIssuance": "120.0000", "Conversion/ExchangePeriodEndDate": "20290101"}
+        rows, out = self.cb_rows(World(bonds=[bond], resets={"23301": [("2026-09-14", 50.0),
+                                                                       ("2026-11-23", 40.0)]}))  # after asof
+        self.assertAlmostEqual(rows["2330"]["cb_dilution_pct"], 10.0)
+        self.assertAlmostEqual(rows["2330"]["buy_proxy"], (5 / 1.1 * 25 / 100 - 1) * 100)
+        self.assertNotIn("CB 23301: conversion price after resets unknown, issuance price used",
+                         rows["2330"]["deep"]["gaps"])
+        self.assertIn("CB conversion prices: 1 bond, 1 reset, 0 unknown", out)
+
+    def test_unknown_conversion_price_keeps_issuance_price_with_gap(self):
+        class Unlisted(World):                  # MOPS answers 查無符合資料
+            def cb_price(self, bond):
+                return "<html><p>查無符合資料</p></html>"
+
+        bond = {"IssuerCode": "2330", "BondCode": "23301", "Currency": "1", "OutstandingAmount": "5000000000",
+                "Conversion/ExchangePriceAtIssuance": "50.0000", "Conversion/ExchangePeriodEndDate": "20290101"}
+        rows, out = self.cb_rows(Unlisted(bonds=[bond]))
+        self.assertAlmostEqual(rows["2330"]["cb_dilution_pct"], 10.0)
+        self.assertIn("CB 23301: conversion price after resets unknown, issuance price used",
+                      rows["2330"]["deep"]["gaps"])
+        self.assertIn("CB conversion prices: 1 bond, 0 reset, 1 unknown", out)
 
     def test_unusable_convertibles_snapshot_runs_on(self):     # final review: optional on a live run too
         class Retired(World):

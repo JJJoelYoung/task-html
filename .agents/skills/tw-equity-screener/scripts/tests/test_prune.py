@@ -69,6 +69,14 @@ class Prune(unittest.TestCase):         # known issue M19: the raw cache grew 5-
             "raw/rev_sii_0/2026-05.gz", "raw/rev_sii_0/2026-05@2026-06-10.gz", "raw/twse_twtauu/2026-07.gz"})
         self.assertFalse((self.root / "finmind" / "2026-08-27").exists())
 
+    def test_prune_keeps_conversion_prices_like_mops_pages(self):     # known issue M23: one copy per fetch date
+        for key in ("99332@2026-06-10", "99332@2026-08-27", "99332@2026-11-28", "25283@2026-05-01"):
+            self.put(f"raw/cb_price/{key}.gz")
+        prune(self.root, ASOF, [])
+        self.assertEqual({p for p in self.files() if p.startswith("raw/cb_price/")},
+                         {"raw/cb_price/99332@2026-08-27.gz", "raw/cb_price/99332@2026-11-28.gz",
+                          "raw/cb_price/25283@2026-05-01.gz"})
+
     def test_prune_reports_files_and_bytes(self):
         self.put("raw/isin2/2026-01-02.gz", 300)
         self.put("finmind/2026-01-02/2330.json", 200)
