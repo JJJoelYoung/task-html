@@ -1,6 +1,6 @@
 # Known Issues
 
-Open defects and gaps in `tw-equity-screener`, kept here so they can be scheduled and fixed. They come from the final code review of 2026-11-25 (commits `ab378ab..fbca79a`) and later work; M23 comes from methodology 1.3. Everything below is still open.
+Open defects and gaps in `tw-equity-screener`, kept here so they can be scheduled and fixed. They come from the final code review of 2026-11-25 (commits `ab378ab..fbca79a`) and later work; M23 comes from methodology 1.3, and M24 from the methodology 1.4 verification. Everything below is still open.
 
 **Using this file:**
 - Each entry names the function, not a line number, because line numbers drift.
@@ -21,6 +21,7 @@ Open defects and gaps in `tw-equity-screener`, kept here so they can be schedule
 | I4 | forward stats | Only cohorts inside the 270-date panel are priced. | deadline | yes |
 | D1 | validation | There is no measure of each group's forward contribution. | deadline | no (new tool) |
 | M23 | BUY proxy | CB dilution uses the conversion price at issuance. | normal | yes |
+| M24 | run | A network failure ends the run with a traceback. | normal | no |
 
 ## Deferred with a deadline
 
@@ -44,3 +45,9 @@ Open defects and gaps in `tw-equity-screener`, kept here so they can be schedule
 - **Where:** `scripts/snapshots.py` `parse_convertibles`, which reads TPEx `bond_ISSBD5_data`, and `scripts/shortlist.py` `cb_dilution`.
 - **Effect:** the snapshot carries only the conversion price at issuance, and a downward reset lowers the real price. So the dilution is understated, and a bond whose reset price is below the close but whose issuance price is above it counts as out of the money. At w48, 9933 中鼎二 (99332) showed 51.80 at issuance, against 43.6 in its `tw-equity-report` run of 2026-11-28. That gives about 12.0% dilution instead of about 14%.
 - **Fix:** take the current price from a free source once one is found and checked, such as the TPEx bond pages or MOPS. FinMind's CB datasets need the Backer tier.
+
+### M24. A network failure ends the run with a traceback
+
+- **Where:** `scripts/run.py` `main` catches `NoDataError`, `ThrottledError`, `QuotaError`, `NotPublishedError`, and `SnapshotMissing`, but no network error. `scripts/cache.py` `Fetcher._request` re-raises an `HTTPError` below 500 at once, and any other network error after its retries.
+- **Effect:** when an exchange refuses the connection, the run exits 1 with a Python traceback and no message saying what to do. The week is not written, so exit 1 is not wrong, but SKILL's exit-1 row describes an invariant or layout failure. On 2026-11-30 at about 21:25, TWSE answered `resolve_asof` with HTTP 307 and no `Location` header, and a later probe got `RemoteDisconnected`. A scheduled run that meets such a block ends this way.
+- **Fix:** catch the network errors `Fetcher` retries, and `HTTPError`, in `main`. Print the source and the error with "rerun later, and the cache resumes", and give it an exit code and SKILL row that say so (exit 3, as for a MOPS throttle, fits).
