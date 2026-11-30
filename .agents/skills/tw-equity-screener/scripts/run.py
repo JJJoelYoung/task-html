@@ -69,18 +69,25 @@ def uncached(fetcher, past, flow_dates, months, seasons):
     """(panel dates with an uncached table, uncached requests over the panel, revenue files, and income pages)."""
     missing = {d: [s for s in day_sources(d in flow_dates) if not fetcher.has(s, d)] for d in past}
     requests = sum(len(m) for m in missing.values())
-    requests += sum(not fetcher.has(f"rev_{board}_{kind}", f"{y:04d}-{m:02d}")
+    requests += sum(not mops.cached(fetcher, f"rev_{board}_{kind}", f"{y:04d}-{m:02d}")
                     for y, m in months for board, kind in mops.REVENUE_FILES)
-    requests += sum(not fetcher.has(f"inc_{board}", f"{y:04d}-Q{s}") for y, s in seasons for board in mops.INCOME_BOARDS)
+    requests += sum(not mops.cached(fetcher, f"inc_{board}", f"{y:04d}-Q{s}")
+                    for y, s in seasons for board in mops.INCOME_BOARDS)
     return [d for d, m in missing.items() if m], requests
 
 
-def load_master(fetcher, asof, live):
-    """The ISIN master. Like the OpenAPI, the ISIN lists serve only today, so a past `asof` needs the copy an
-    earlier live run cached."""
-    if not live and not all(fetcher.has(f"isin{mode}", asof) for mode in un.ISIN_MODES):
-        raise sn.SnapshotMissing(f"no ISIN lists cached for {asof}, and the ISIN pages serve only today")
-    return un.load_master(fetcher, asof)
+def read_cutoff(asof, dates, today):
+    """The last day whose copies a run for `asof` may read: the day before the first trading date after `asof`, or
+    `today` when the calendar lists none. A copy fetched later already shows the next session."""
+    after = [d for d in dates if d > asof]
+    return (date.fromisoformat(after[0]) - timedelta(days=1)).isoformat() if after else today
+
+
+def load_master(fetcher, asof, cutoff, live, today):
+    """The ISIN master. Like the OpenAPI, the ISIN lists serve only today, so a past `asof` needs a copy an earlier
+    live run fetched before the next session."""
+    keys = {mode: sn.copy_key(fetcher, f"isin{mode}", asof, cutoff, live, today) for mode in un.ISIN_MODES}
+    return un.load_master(fetcher, keys, live)
 
 
 def securities(rows):
@@ -89,13 +96,14 @@ def securities(rows):
                         market=r["market"], board=r["board"], industry=r["industry"] or "", cfi="") for r in rows]
 
 
-def convertibles(fetcher, asof, live):
+def convertibles(fetcher, asof, cutoff, live, today):
     """{issuer: bonds} from the optional CB snapshot, or None (with a printed reason) when it is missing, empty,
     unreadable, or its fetch failed; BUY proxies then use undiluted EPS and carry a gap."""
     try:
-        bonds = sn.parse_convertibles(sn.snapshot(fetcher, "convertibles", asof, live))
+        key = sn.copy_key(fetcher, "convertibles", asof, cutoff, live, today)
+        bonds = sn.parse_convertibles(sn.snapshot(fetcher, "convertibles", key, live))
     except sn.SnapshotMissing:
-        print(f"no convertibles snapshot cached for {asof}: BUY proxies use undiluted EPS", flush=True)
+        print(f"no convertibles copy fetched between {asof} and {cutoff}: BUY proxies use undiluted EPS", flush=True)
         return None
     except (NoDataError, urllib.error.HTTPError) as e:
         print(f"convertibles snapshot unusable for {asof} ({e}): BUY proxies use undiluted EPS", flush=True)
@@ -194,6 +202,7 @@ def run(args, fetcher, finmind, build, today):
     latest = ex.resolve_asof(fetcher, today, dates)
     asof = latest if args.asof is None else ex.resolve_asof(fetcher, args.asof, dates)
     live, week = asof == latest, hs.week_id(asof)
+    cutoff = read_cutoff(asof, dates, today)
     past = [d for d in dates if d <= asof][-PANEL_DATES:]
     flow_dates = set(past[-FLOW_DATES:])
     months, seasons = revenue_months(asof), mops.due_seasons(asof)
@@ -207,10 +216,11 @@ def run(args, fetcher, finmind, build, today):
         return EXIT_BACKFILL
 
     # Step 1: the master, statuses, valuation, and universe events.
-    master = load_master(fetcher, asof, live)
+    master = load_master(fetcher, asof, cutoff, live, today)
     info = finmind("TaiwanStockInfo", "", "")
-    snaps = {name: sn.snapshot(fetcher, name, asof, live) for name in sn.OPENAPI}
-    bonds = convertibles(fetcher, asof, live)
+    snaps = {name: sn.snapshot(fetcher, name, sn.copy_key(fetcher, name, asof, cutoff, live, today), live)
+             for name in sn.OPENAPI}
+    bonds = convertibles(fetcher, asof, cutoff, live, today)
     val = ex.fetch_valuation(fetcher, asof)
     pipeline = sn.parse_pipeline(asof, snaps)
     prev_week = hs.previous_week(root, week)
@@ -243,11 +253,11 @@ def run(args, fetcher, finmind, build, today):
     day = days[asof]
 
     # Step 3: monthly revenue and quarterly income.
-    by_month = {ym: mops.fetch_revenue(fetcher, *ym, asof) for ym in months}
+    by_month = {ym: mops.fetch_revenue(fetcher, *ym, cutoff, today, live) for ym in months}
     rev = mops.revenue_rows(by_month)
     latest_rows = {r["code"]: dict(r, month=f"{y:04d}-{m:02d}") for (y, m) in sorted(by_month)
                    for r in by_month[(y, m)] if r["revenue"] is not None}
-    incomes = [mops.fetch_income(fetcher, y, s, asof) for y, s in seasons]
+    incomes = [mops.fetch_income(fetcher, y, s, cutoff, today, live) for y, s in seasons]
     quarters = mops.standalone({ys: general for ys, (general, _) in zip(seasons, incomes)})
     non_general = set().union(*(other for _, other in incomes)) - set(incomes[-1][0])
 

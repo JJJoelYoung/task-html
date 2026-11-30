@@ -63,14 +63,25 @@ def _json_rows(text):
     return isinstance(rows, list) and bool(rows)
 
 
-def snapshot(fetcher, name, asof, live):
-    """The `name` snapshot cached under `asof`; only a live run may fetch one. An OPTIONAL snapshot must have rows,
-    since an empty one would be cached as "nothing to report" for that asof."""
-    if not live and not fetcher.has(name, asof):
-        raise SnapshotMissing(f"no {name} snapshot cached for {asof}, and the OpenAPI serves only today")
+def copy_key(fetcher, source, asof, cutoff, live, today):
+    """The cache key of the copy of a current-state source (a snapshot or an ISIN list) that a run for `asof` reads.
+    A live run fetches today's copy. A past run reads the newest copy fetched between `asof` and `cutoff`, the day
+    before the next session, since a later copy already shows what happened after `asof`; these sources serve only
+    today, so with no such copy the run cannot go on. A copy from before methodology 1.4 is keyed by its `asof`."""
+    if live:
+        return today
+    keys = [k for k in fetcher.keys(source) if asof <= k[:10] <= cutoff]
+    if not keys:
+        raise SnapshotMissing(f"no {source} copy fetched between {asof} and {cutoff}, and the source serves only today")
+    return keys[-1]
+
+
+def snapshot(fetcher, name, key, refresh):
+    """The `name` snapshot cached under `key` (from copy_key); a live run refreshes it. An OPTIONAL snapshot must
+    have rows, since an empty one would be cached as "nothing to report"."""
     url = OPENAPI[name] if name in OPENAPI else OPTIONAL[name]
     validate = _json_list if name in OPENAPI else _json_rows
-    return json.loads(fetcher.get(name, asof, url, encoding="utf-8", validate=validate))
+    return json.loads(fetcher.get(name, key, url, encoding="utf-8", validate=validate, refresh=refresh))
 
 
 def parse_convertibles(rows):

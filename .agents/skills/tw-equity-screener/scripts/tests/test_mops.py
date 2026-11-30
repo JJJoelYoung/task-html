@@ -6,8 +6,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from cache import NoDataError  # noqa: E402
-from mops import (deadline, due_seasons, fetch_income, fetch_revenue, has_code_header, parse_income,  # noqa: E402
-                  parse_revenue, revenue_rows, standalone)
+from mops import (REVENUE_FILES, cached, deadline, due_seasons, fetch_income, fetch_revenue,  # noqa: E402
+                  has_code_header, page, parse_income, parse_revenue, revenue_rows, standalone)
 from helpers import fixture  # noqa: E402
 
 HEADER_ONLY = "<table><tr><th>公司<br>代號</th><th>公司名稱</th></tr></table>"
@@ -25,18 +25,26 @@ def revenue_html(code, name, note):
 
 
 class MopsFetcher:
-    """Serves `pages[source]` (else a header-only page) through the caller's validator, recording each call."""
+    """Serves `pages[source]` (else a header-only page) through the caller's validator, recording each call, and
+    caches it in `store` like cache.Fetcher; `fetched` lists the (source, key) pairs that went to the network."""
 
     def __init__(self, pages):
         self.pages = pages
-        self.calls = []
+        self.calls, self.fetched, self.store = [], [], {}
+
+    def keys(self, source):
+        return sorted(k for s, k in self.store if s == source)
 
     def get(self, source, key, url, *, encoding, validate, form=None, refresh=False):
         self.calls.append({"source": source, "key": key, "url": url, "encoding": encoding, "form": form,
                            "refresh": refresh})
+        if not refresh and (source, key) in self.store:
+            return self.store[(source, key)]
         text = self.pages.get(source, HEADER_ONLY)
         if not validate(text):
             raise NoDataError(source)
+        self.fetched.append((source, key))
+        self.store[(source, key)] = text
         return text
 
 
@@ -70,13 +78,13 @@ class Revenue(unittest.TestCase):
 
     def test_fetch_revenue_files_and_refresh(self):
         f = MopsFetcher({"rev_sii_0": fixture("mops_sii_115_10_0.html", "cp950")})
-        rows = fetch_revenue(f, 2026, 10, "2026-11-23")
+        rows = fetch_revenue(f, 2026, 10, "2026-11-23", "2026-11-23", True)
         self.assertEqual(len(rows), 25)
         self.assertEqual([(c["source"], c["key"], c["encoding"], c["refresh"]) for c in f.calls],
-                         [(s, "2026-10", "cp950", True) for s in
+                         [(s, "2026-10@2026-11-23", "cp950", True) for s in
                           ("rev_sii_0", "rev_sii_1", "rev_otc_0", "rev_otc_1", "rev_rotc_0")])
         self.assertEqual(f.calls[4]["url"], "https://mopsov.twse.com.tw/nas/t21/rotc/t21sc03_115_10_0.html")
-        fetch_revenue(f, 2026, 9, "2026-11-23")             # refreshed only until the 25th of the next month
+        fetch_revenue(f, 2026, 9, "2026-11-23", "2026-11-23", True)     # refreshed only until the 25th of the next month
         self.assertEqual((f.calls[5]["url"], f.calls[5]["refresh"]),
                          ("https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_9_0.html", False))
 
@@ -129,16 +137,57 @@ class Income(unittest.TestCase):
 
     def test_fetch_income_form_and_refresh(self):
         f = MopsFetcher({"inc_sii": fixture("mops_t163sb04_sii_115_03.html", "utf-8")})
-        gen, other = fetch_income(f, 2026, 3, "2026-11-23")
+        gen, other = fetch_income(f, 2026, 3, "2026-11-23", "2026-11-23", True)
         self.assertEqual((gen["1101"]["eps"], {"2801", "1409"} <= other), (0.63, True))
         self.assertEqual(f.calls[0], {
-            "source": "inc_sii", "key": "2026-Q3", "url": "https://mopsov.twse.com.tw/mops/web/ajax_t163sb04",
+            "source": "inc_sii", "key": "2026-Q3@2026-11-23", "url": "https://mopsov.twse.com.tw/mops/web/ajax_t163sb04",
             "encoding": "utf-8", "refresh": True,
             "form": {"encodeURIComponent": "1", "step": "1", "firstin": "1", "off": "1", "isQuery": "Y",
                      "TYPEK": "sii", "year": "115", "season": "03"}})
         self.assertEqual([c["source"] for c in f.calls], ["inc_sii", "inc_otc"])
-        fetch_income(f, 2026, 2, "2026-11-23")              # refreshed only until 30 days after its deadline
-        self.assertEqual((f.calls[2]["key"], f.calls[2]["refresh"]), ("2026-Q2", False))
+        fetch_income(f, 2026, 2, "2026-11-23", "2026-11-23", True)      # refreshed only until 30 days after its deadline
+        self.assertEqual((f.calls[2]["key"], f.calls[2]["refresh"]), ("2026-Q2@2026-11-23", False))
+
+
+
+class Copies(unittest.TestCase):       # known issue M15: a page is kept per fetch date, so a rerun reads what was known
+    URL = "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_10_0.html"
+
+    def read(self, f, cutoff):
+        return page(f, "rev_sii_0", "2026-10", self.URL, encoding="cp950", refresh=False, cutoff=cutoff,
+                    today="2026-11-30")
+
+    def test_refresh_keys_on_fetch_date(self):
+        f = MopsFetcher({"rev_sii_0": fixture("mops_sii_115_10_0.html", "cp950")})
+        sources = [f"rev_{board}_{kind}" for board, kind in REVENUE_FILES]
+        fetch_revenue(f, 2026, 10, "2026-11-15", "2026-11-14", True)      # the first live run
+        f.fetched.clear()
+        fetch_revenue(f, 2026, 10, "2026-11-15", "2026-11-23", False)     # a past run never fetches
+        self.assertEqual(f.fetched, [])
+        fetch_revenue(f, 2026, 10, "2026-11-23", "2026-11-23", True)      # a live run inside the window
+        self.assertEqual(f.fetched, [(s, "2026-10@2026-11-23") for s in sources])
+        f.fetched.clear()
+        fetch_revenue(f, 2026, 10, "2026-11-29", "2026-11-26", True)      # past the 25th of the next month
+        self.assertEqual(f.fetched, [])
+        self.assertEqual(f.keys("rev_sii_0"), ["2026-10@2026-11-14", "2026-10@2026-11-23"])
+
+    def test_reads_newest_copy_on_or_before_cutoff(self):
+        f = MopsFetcher({})
+        a, b, c = (revenue_html(code, "x", "-") for code in ("2001", "2002", "2003"))
+        for day, text in (("2026-11-14", a), ("2026-11-21", b), ("2026-11-28", c)):
+            f.store[("rev_sii_0", f"2026-10@{day}")] = text
+        self.assertEqual([self.read(f, cutoff) for cutoff in ("2026-11-22", "2026-11-28", "2026-11-14")], [b, c, a])
+        self.assertEqual(self.read(f, "2026-11-13"), a)             # nothing that old: the oldest copy
+        self.assertEqual(f.fetched, [])
+
+    def test_legacy_unversioned_page_is_read(self):       # pages before methodology 1.4 carry no fetch date
+        f = MopsFetcher({})
+        old, new = revenue_html("2001", "x", "-"), revenue_html("2002", "x", "-")
+        f.store[("rev_sii_0", "2026-10")] = old
+        f.store[("rev_sii_0", "2026-10@2026-11-28")] = new
+        self.assertEqual((self.read(f, "2026-11-22"), self.read(f, "2026-11-29")), (old, new))
+        self.assertEqual((cached(f, "rev_sii_0", "2026-10"), cached(f, "rev_sii_0", "2026-1")), (True, False))
+        self.assertEqual(f.fetched, [])
 
 
 if __name__ == "__main__":

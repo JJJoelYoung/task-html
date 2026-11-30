@@ -8,8 +8,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from cache import Fetcher, NoDataError  # noqa: E402
-from snapshots import (OPENAPI, SnapshotMissing, parse_convertibles, parse_pipeline, parse_statuses,  # noqa: E402
-                       snapshot, tw_date, tw_range)
+from snapshots import (OPENAPI, SnapshotMissing, copy_key, parse_convertibles, parse_pipeline,  # noqa: E402
+                       parse_statuses, snapshot, tw_date, tw_range)
 
 APPLY_KEYS = ["Code", "Company", "ApplicationDate", "Chairman", "AmountofCapital ", "CommitteeDate", "ApprovedDate",
               "AgreementDate", "ListingDate", "ApprovedListingDate", "Underwriter", "UnderwritingPrice", "Note"]
@@ -154,30 +154,48 @@ class Snapshot(unittest.TestCase):
     def test_snapshot_missing_for_past_asof(self):
         f = self.fetcher({})
         with self.assertRaises(SnapshotMissing):
-            snapshot(f, "TWT85U", "2026-11-13", live=False)
+            copy_key(f, "TWT85U", "2026-11-13", "2026-11-15", False, "2026-11-21")
         self.assertEqual(self.requested, [])
 
-    def test_snapshot_cached_under_asof(self):
+    def test_snapshot_cached_under_its_key(self):
         f = self.fetcher({"notice": b"[]", "tpex_cmode": b'{"message": "busy"}'})
-        self.assertEqual(snapshot(f, "notice", "2026-11-20", live=True), [])        # an empty list is valid
-        self.assertEqual(snapshot(f, "notice", "2026-11-20", live=False), [])       # served from the cache
+        self.assertEqual(snapshot(f, "notice", "2026-11-21", refresh=True), [])     # an empty list is valid
+        self.assertEqual(snapshot(f, "notice", "2026-11-21", refresh=False), [])    # served from the cache
         self.assertEqual(self.requested, ["https://openapi.twse.com.tw/v1/announcement/notice"])
         with self.assertRaises(NoDataError):
-            snapshot(f, "cmode", "2026-11-20", live=True)                           # an object is not a snapshot
+            snapshot(f, "cmode", "2026-11-21", refresh=True)                        # an object is not a snapshot
+
+    def test_copy_key_reads_newest_copy_before_next_session(self):    # known issue M15
+        f = self.fetcher({"notice": b"[]"})
+        for key in ("2026-11-20", "2026-11-21", "2026-11-23"):
+            snapshot(f, "notice", key, refresh=True)
+        self.assertEqual(copy_key(f, "notice", "2026-11-20", "2026-11-22", False, "2026-11-30"), "2026-11-21")
+        self.assertEqual(copy_key(f, "notice", "2026-11-20", "2026-11-22", True, "2026-11-30"), "2026-11-30")
+        g = self.fetcher({"notice": b"[]"})
+        snapshot(g, "notice", "2026-11-23", refresh=True)          # fetched after the next session opened
+        with self.assertRaisesRegex(SnapshotMissing, "no notice copy fetched between 2026-11-20 and 2026-11-22"):
+            copy_key(g, "notice", "2026-11-20", "2026-11-22", False, "2026-11-30")
+
+    def test_legacy_asof_keyed_copy_is_read(self):      # copies before methodology 1.4 are keyed by asof
+        f = self.fetcher({"notice": b'[{"x": 1}]'})
+        snapshot(f, "notice", "2026-11-27", refresh=True)
+        key = copy_key(f, "notice", "2026-11-27", "2026-11-29", False, "2026-11-30")
+        self.assertEqual((key, snapshot(f, "notice", key, refresh=False)), ("2026-11-27", [{"x": 1}]))
+        self.assertEqual(len(self.requested), 1)
 
     def test_convertibles_snapshot_is_optional(self):       # run.py loops over OPENAPI, so it never exits 4 on it
         self.assertNotIn("convertibles", OPENAPI)
         f = self.fetcher({"bond_ISSBD5_data": b'[{"IssuerCode": "9933"}]'})
         with self.assertRaises(SnapshotMissing):
-            snapshot(f, "convertibles", "2026-11-13", live=False)
-        self.assertEqual(snapshot(f, "convertibles", "2026-11-27", live=True), [{"IssuerCode": "9933"}])
+            copy_key(f, "convertibles", "2026-11-13", "2026-11-15", False, "2026-11-28")
+        self.assertEqual(snapshot(f, "convertibles", "2026-11-28", refresh=True), [{"IssuerCode": "9933"}])
         self.assertEqual(self.requested, ["https://www.tpex.org.tw/openapi/v1/bond_ISSBD5_data"])
 
     def test_empty_convertibles_snapshot_is_not_cached(self):     # final review: 426 bonds were listed on 2026-11-29
         f = self.fetcher({"bond_ISSBD5_data": b"[]"})
         with self.assertRaises(NoDataError):
-            snapshot(f, "convertibles", "2026-11-27", live=True)
-        self.assertFalse(f.has("convertibles", "2026-11-27"))
+            snapshot(f, "convertibles", "2026-11-28", refresh=True)
+        self.assertFalse(f.has("convertibles", "2026-11-28"))
 
 
 if __name__ == "__main__":

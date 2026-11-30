@@ -21,7 +21,6 @@ Open defects and gaps in `tw-equity-screener`, kept here so they can be schedule
 | I4 | forward stats | Only cohorts inside the 270-date panel are priced. | deadline | yes |
 | D1 | validation | There is no measure of each group's forward contribution. | deadline | no (new tool) |
 | M9 | MOPS | A failed refresh exits 3 even when a cached copy exists. | normal | no |
-| M15 | point in time | The MOPS refresh keys on asof, so later data leaks into past weeks. | normal | yes |
 | M19 | cache | Nothing ever prunes the raw cache, so it grows about 5-8 MB a week. | normal | no |
 | M20 | MOPS | A throttle page during a cold backfill exits 3 as "not published". | normal | no |
 | M23 | BUY proxy | CB dilution uses the conversion price at issuance. | normal | yes |
@@ -48,14 +47,6 @@ Open defects and gaps in `tw-equity-screener`, kept here so they can be schedule
 - **Where:** `scripts/mops.py` `fetch_revenue` and `fetch_income`.
 - **Effect:** when a refresh fails validation, for example on a MOPS throttle page, the whole run exits 3 even though an older cached copy of the page exists.
 - **Fix:** fall back to the cached copy and record a gap in the week's output.
-
-### M15. Later data leaks into past weeks
-
-- **Where:** the refresh rule in `scripts/mops.py` `fetch_revenue` and `fetch_income`, and the ISIN and snapshot caching in `scripts/run.py`.
-- **Effect:** there are two leaks.
-  - The refresh rule keys on asof, not today. Rerunning an old asof fetches today's MOPS pages, so companies that filed later leak into a past week.
-  - A weekday-morning live run caches today's ISIN lists and snapshots under the previous trading day's key.
-- **Fix:** key the refresh rule on the fetch date, and keep the fetch date with each cached page. Cache the ISIN lists and snapshots under the date they were fetched, and read the newest copy fetched on or before the run's cutoff.
 
 ### M19. Nothing ever prunes the raw cache
 

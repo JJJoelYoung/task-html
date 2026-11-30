@@ -109,11 +109,11 @@ class World:
             return json.dumps(self.corporate(source, url), ensure_ascii=False)
         if source.startswith("isin"):
             return self.isin(int(source[4:]), key)
-        if source.startswith("rev_"):
+        if source.startswith("rev_"):                   # MOPS keys carry the fetch date after an @
             _, board, kind = source.split("_")
-            return self.revenue(board, int(kind), *(int(x) for x in key.split("-")))
+            return self.revenue(board, int(kind), *(int(x) for x in key.split("@")[0].split("-")))
         if source.startswith("inc_"):
-            year, season = key.split("-Q")
+            year, season = key.split("@")[0].split("-Q")
             return self.income(source[4:], int(year), int(season))
         if source in OPENAPI:
             return json.dumps(SNAPSHOTS.get(source, []), ensure_ascii=False)
@@ -286,6 +286,9 @@ class MemoryFetcher:
     def has(self, source, key):
         return (source, key) in self.cache
 
+    def keys(self, source):
+        return sorted(k for s, k in self.cache if s == source)
+
     def get(self, source, key, url, *, encoding, validate, form=None, refresh=False):
         if not refresh and (source, key) in self.cache:
             return self.cache[(source, key)]
@@ -374,8 +377,18 @@ class Guards(unittest.TestCase):
         f = MemoryFetcher(World(), self.cache)
         code, out = run_main(["--asof", "2026-11-13", "--backfill", "--root", str(self.root)], f, "2026-11-21")
         self.assertEqual(code, 4, out)
-        self.assertIn("no ISIN lists cached for 2026-11-13", out)
+        self.assertIn("no isin2 copy fetched between 2026-11-13 and 2026-11-15", out)
         self.assertFalse(any(source.startswith("isin") for source, _ in f.cache))   # today's lists never land there
+
+    def test_rerun_ignores_copies_fetched_after_next_session(self):     # known issue M15
+        f = MemoryFetcher(World(), self.cache)
+        code, out = run_main(["--backfill", "--root", str(self.root)], f, "2026-11-24")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(f.keys("isin2"), ["2026-11-24"])
+        self.assertIn("2026-10@2026-11-24", f.keys("rev_sii_0"))
+        code, out = run_main(["--asof", "2026-11-20", "--backfill", "--root", str(self.root)], f, "2026-11-24")
+        self.assertEqual(code, 4, out)
+        self.assertIn("no isin2 copy fetched between 2026-11-20 and 2026-11-22", out)
 
     def test_unpublished_valuation_steps_asof_back(self):    # known issue M14: asof needs every daily table
         code, out = run_main(["--backfill", "--root", str(self.root)],
@@ -675,7 +688,7 @@ class Pipeline(unittest.TestCase):
         f = self.copy_fetcher(World(), keep=lambda key: key[0] != "convertibles")
         code, out = run_main(["--asof", "2026-11-13", "--root", str(root)], f, "2026-11-21")
         self.assertEqual(code, 0, out)
-        self.assertIn("no convertibles snapshot cached for 2026-11-13", out)
+        self.assertIn("no convertibles copy fetched between 2026-11-13 and 2026-11-15: BUY proxies use undiluted EPS", out)
         sl = json.loads((screens_dir(root) / "2026-w46" / "shortlist.json").read_text(encoding="utf-8"))
         listed = sl["actionable"] + sl["left_watch"]
         self.assertTrue(listed)

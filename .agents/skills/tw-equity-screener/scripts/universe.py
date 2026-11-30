@@ -55,12 +55,13 @@ def parse_isin(html):
     return out
 
 
-def load_master(fetcher, asof):
-    """All three ISIN lists for `asof`, fetched through the raw cache."""
+def load_master(fetcher, keys, refresh):
+    """All three ISIN lists, each read from the cache key `keys[mode]` (snapshots.copy_key); a live run refreshes
+    them."""
     master = []
     for mode in ISIN_MODES:
-        html = fetcher.get(f"isin{mode}", asof, ISIN_URL.format(mode=mode), encoding="cp950",
-                           validate=lambda t: "<table" in t)
+        html = fetcher.get(f"isin{mode}", keys[mode], ISIN_URL.format(mode=mode), encoding="cp950",
+                           validate=lambda t: "<table" in t, refresh=refresh)
         master.extend(parse_isin(html))
     return master
 

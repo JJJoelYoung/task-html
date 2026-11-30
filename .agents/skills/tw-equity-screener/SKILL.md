@@ -32,7 +32,7 @@ Read these when the task needs them:
 
 | Argument | Default | Effect |
 |---|---|---|
-| `--asof YYYY-MM-DD` | The latest published trading day | Replays a past date. The ISIN lists and snapshots serve only today, so a past date works only if a live run cached them (exit 4 otherwise). |
+| `--asof YYYY-MM-DD` | The latest published trading day | Replays a past date. The ISIN lists and snapshots serve only today, so a past date needs copies a live run fetched between that date and the next session (exit 4 otherwise). |
 | `--backfill` | Off | Lets the run fetch more than 30 uncached trading dates. The first run needs it: about 830 requests, at least 40 minutes. |
 | `--deep-research off\|sector\|finalists` | `off` | Step 3. Handled by you, never passed to a script. |
 
@@ -64,7 +64,7 @@ On a non-zero exit:
 | 1 | An invariant failed (the output names it), or a script raised an error such as a changed table layout. The week folder was not written. Report the message and stop. |
 | 2 | The FinMind quota is exhausted. Tell the user it resets within the hour; a rerun then resumes from the cache. |
 | 3 | A source has not published a table the run needs. `asof` already steps back past a date whose daily tables are not all out (a Friday afternoon writes Thursday's week), so this means four dates in a row were incomplete, a past date's table is missing, or a MOPS page failed. Rerun later; on Saturday every Friday table is out. An earlier `--asof` works only for a date a live run cached. |
-| 4 | No ISIN list or snapshot is cached for that date. Rerun without `--asof`, or with a date a live run covered. |
+| 4 | No ISIN list or snapshot was fetched between that date and the next session. Rerun without `--asof`, or with a date a live run covered. |
 | 5 | Show the printed backfill estimate, and ask before rerunning with `--backfill`. |
 
 On any other error, stop and report it.

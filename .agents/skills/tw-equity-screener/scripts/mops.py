@@ -140,28 +140,55 @@ def income_form(board, year, season):
             "year": str(year - 1911), "season": f"{season:02d}"}
 
 
-def fetch_revenue(fetcher, year, month, asof):
-    """Every board's revenue rows for one month. A month is re-fetched until the 25th of the next month."""
+def _copies(fetcher, source, key):
+    """(fetch date, cache key) of every cached copy of a page, oldest first. A copy is keyed `{key}@{fetch date}`;
+    one from before methodology 1.4 is keyed `{key}` alone and counts as the oldest."""
+    out = []
+    for k in fetcher.keys(source):
+        if k == key:
+            out.append(("", k))
+        elif k.startswith(key + "@"):
+            out.append((k[len(key) + 1:], k))
+    return sorted(out)
+
+
+def cached(fetcher, source, key):
+    """Whether any copy of the page is cached."""
+    return bool(_copies(fetcher, source, key))
+
+
+def page(fetcher, source, key, url, *, encoding, form=None, refresh, cutoff, today):
+    """One MOPS page. With `refresh`, or with no copy cached, fetch today's copy. Otherwise read the newest copy
+    fetched on or before `cutoff`, so a past week reads what was known then, else the oldest copy."""
+    copies = _copies(fetcher, source, key)
+    if refresh or not copies:
+        k = f"{key}@{today}"
+    else:
+        k = max((c for c in copies if c[0] <= cutoff), default=copies[0])[1]
+    return fetcher.get(source, k, url, encoding=encoding, validate=has_code_header, form=form, refresh=refresh)
+
+
+def fetch_revenue(fetcher, year, month, cutoff, today, live):
+    """Every board's revenue rows for one month. A live run re-fetches a month until the 25th of the next month."""
     ny, nm = (year + 1, 1) if month == 12 else (year, month + 1)
-    refresh = asof <= f"{ny:04d}-{nm:02d}-{REVENUE_REFRESH_DAY}"
+    refresh = live and today <= f"{ny:04d}-{nm:02d}-{REVENUE_REFRESH_DAY}"
     rows = []
     for board, kind in REVENUE_FILES:
-        rows.extend(parse_revenue(fetcher.get(f"rev_{board}_{kind}", f"{year:04d}-{month:02d}",
-                                              revenue_url(board, kind, year, month), encoding="cp950",
-                                              validate=has_code_header, refresh=refresh)))
+        rows.extend(parse_revenue(page(fetcher, f"rev_{board}_{kind}", f"{year:04d}-{month:02d}",
+                                       revenue_url(board, kind, year, month), encoding="cp950", refresh=refresh,
+                                       cutoff=cutoff, today=today)))
     return rows
 
 
-def fetch_income(fetcher, year, season, asof, boards=INCOME_BOARDS):
+def fetch_income(fetcher, year, season, cutoff, today, live, boards=INCOME_BOARDS):
     """General-template YTD income by code and the codes on other templates, merged over `boards`.
-    A season is re-fetched until 30 days after its deadline, to pick up late filers."""
+    A live run re-fetches a season until 30 days after its deadline, to pick up late filers."""
     until = date.fromisoformat(deadline(year, season)) + timedelta(days=INCOME_REFRESH_DAYS)
-    refresh = asof <= until.isoformat()
+    refresh = live and today <= until.isoformat()
     general, other = {}, set()
     for board in boards:
-        g, o = parse_income(fetcher.get(f"inc_{board}", f"{year:04d}-Q{season}", INCOME_URL, encoding="utf-8",
-                                        validate=has_code_header, form=income_form(board, year, season),
-                                        refresh=refresh))
+        g, o = parse_income(page(fetcher, f"inc_{board}", f"{year:04d}-Q{season}", INCOME_URL, encoding="utf-8",
+                                 form=income_form(board, year, season), refresh=refresh, cutoff=cutoff, today=today))
         general.update(g)
         other |= o
     return general, other

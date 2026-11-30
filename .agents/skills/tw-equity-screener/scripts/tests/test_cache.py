@@ -157,6 +157,14 @@ class FetcherTest(unittest.TestCase):
         self.get(f, key="b")
         self.assertEqual(self.sleeps, [3])
 
+    def test_keys_lists_cached_keys_sorted(self):        # known issue M15: copies are keyed by fetch date
+        f = self.fetcher(FakeOpener(b"<table>ok</table>"))
+        self.assertEqual(f.keys("src"), [])
+        for key in ("2026-10@2026-11-23", "2026-10", "2026-09@2026-10-12"):
+            self.get(f, key=key)
+        (self.root / "raw" / "src" / "2026-11.gz.tmp").write_bytes(b"")     # an interrupted write is not a copy
+        self.assertEqual(f.keys("src"), ["2026-09@2026-10-12", "2026-10", "2026-10@2026-11-23"])
+
     def test_cache_root_env_override(self):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"TW_SCREENER_CACHE": tmp}):
             self.assertEqual(cache_root(), Path(tmp))

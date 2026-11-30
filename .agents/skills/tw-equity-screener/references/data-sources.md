@@ -9,7 +9,9 @@ Every endpoint the screen reads, and how it reads each one. `scripts/cache.py` f
 - The raw cache is `raw/{source}/{key}.gz` under `TW_SCREENER_CACHE`, or under `~/.cache/tw-equity-screener` when that is unset. It is never committed.
 - A response is cached only after it validates. A holiday, an unpublished date, or a block page fails validation, raises `NoDataError` (exit 3), and is never cached.
 - A cached response is served without a request, except for the MOPS rows marked as refreshed and the partial corporate-action months (section 2).
-- The ISIN and OpenAPI sources answer only the current state. They are cached under the run's `asof`, and only a live run fetches them; a past `asof` without them exits 4. The exception is the optional `convertibles` snapshot: when it is missing for a past `asof`, empty, unreadable, or its fetch fails, the run goes on with undiluted EPS and a gap.
+- A MOPS page is cached as `{key}@{fetch date}`, one copy per fetch date. A live run fetches a page again inside its refresh window (section 5). Otherwise a run reads the newest copy fetched on or before its cutoff, else the oldest copy, and fetches only when no copy exists. A copy cached before methodology 1.4 is keyed `{key}` alone and counts as the oldest.
+- A run reads only copies fetched by its cutoff: the day before the first trading date after `asof`, or today when the calendar lists none.
+- The ISIN and OpenAPI sources answer only the current state. A live run fetches them again and caches them under today's date. A past `asof` reads the newest copy fetched between `asof` and the cutoff, and exits 4 without one. A copy cached before methodology 1.4 is keyed by its run's `asof`, which lies in that range. The exception is the optional `convertibles` snapshot: when it is missing for a past `asof`, empty, unreadable, or its fetch fails, the run goes on with undiluted EPS and a gap.
 
 ## 1. Exchange daily tables (by date)
 
@@ -47,7 +49,7 @@ Quotes are fetched for the last 270 trading dates, the institutional and holding
 
 ## 3. OpenAPI snapshots (current state only)
 
-GET requests answering UTF-8 JSON; a response validates when it is a JSON list. The cache key is `{name}/{asof}`. TWSE paths are under `https://openapi.twse.com.tw/v1/` and TPEx paths under `https://www.tpex.org.tw/openapi/v1/`.
+GET requests answering UTF-8 JSON; a response validates when it is a JSON list. The cache key is `{name}/{fetch date}` (`{name}/{asof}` before methodology 1.4). TWSE paths are under `https://openapi.twse.com.tw/v1/` and TPEx paths under `https://www.tpex.org.tw/openapi/v1/`.
 
 | Name | Path | Fields used | Use |
 |---|---|---|---|
@@ -74,7 +76,7 @@ Dates arrive as ROC (`1151120`, `115/11/20`) or Gregorian (`20261029`), and peri
 
 | Source (cache key) | URL | Encoding | Validation | Fields used |
 |---|---|---|---|---|
-| ISIN list (`isin{mode}/{asof}`) | `https://isin.twse.com.tw/isin/C_public.jsp?strMode={mode}`, with mode 2 for TWSE, 4 for TPEx, and 5 for Emerging | cp950 | The page has a `<table` | Cells: 0 有價證券代號及名稱 (the code, then the name after the first space), 1 ISIN, 2 上市日, 3 市場別, 4 產業別, 5 CFICode. A row counts when its ISIN matches `^[A-Z]{2}[A-Z0-9]{9}[0-9]$` and its CFICode starts with `ES` |
+| ISIN list (`isin{mode}/{fetch date}`; `{asof}` before methodology 1.4) | `https://isin.twse.com.tw/isin/C_public.jsp?strMode={mode}`, with mode 2 for TWSE, 4 for TPEx, and 5 for Emerging | cp950 | The page has a `<table` | Cells: 0 有價證券代號及名稱 (the code, then the name after the first space), 1 ISIN, 2 上市日, 3 市場別, 4 產業別, 5 CFICode. A row counts when its ISIN matches `^[A-Z]{2}[A-Z0-9]{9}[0-9]$` and its CFICode starts with `ES` |
 
 市場別 sets the market and board: 上市 is TWSE main, 上市臺灣創新板 is TWSE `tib`, 上櫃 is TPEx, and 興櫃 is Emerging. Any other value stops the run.
 
@@ -82,8 +84,8 @@ Dates arrive as ROC (`1151120`, `115/11/20`) or Gregorian (`20261029`), and peri
 
 | Source (cache key) | Request | Encoding | Validation | Fields used | Refreshed |
 |---|---|---|---|---|---|
-| Monthly revenue (`rev_{board}_{kind}/{YYYY-MM}`) | GET `https://mopsov.twse.com.tw/nas/t21/{board}/t21sc03_{roc}_{month}_{kind}.html`: board `sii`, `otc`, or `rotc`; kind 0 or 1; the month not zero-padded | cp950 | 公司代號 appears once tags are stripped | Rows of 11 cells whose code matches `^[0-9A-Z]{4,6}$`: 0 code, 1 name (a trailing `*` stripped), 2 the month's revenue, 4 the same month a year earlier, 6 YoY %, 10 備註. The industry comes from the `產業別：` rows | Until the 25th of the next month |
-| Quarterly income (`inc_{board}/{YYYY}-Q{s}`) | POST `https://mopsov.twse.com.tw/mops/web/ajax_t163sb04` with `encodeURIComponent=1`, `step=1`, `firstin=1`, `off=1`, `isQuery=Y`, `TYPEK={board}`, `year={roc}`, `season=01` to `04`: board `sii` or `otc` | UTF-8 | As revenue | Tables with a 公司代號 header. The general template is a table whose header has all six fields: 營業收入, 營業利益（損失）, 稅前淨利（淨損）, 本期淨利（淨損）, 淨利（淨損）歸屬於母公司業主, 基本每股盈餘（元）. Codes on any other template are kept by code only, including the property insurers, whose table has 營業收入 and 營業利益（損失） but prints 繼續營業單位稅前純益（純損） | Until 30 days after the season's deadline |
+| Monthly revenue (`rev_{board}_{kind}/{YYYY-MM}@{fetch date}`) | GET `https://mopsov.twse.com.tw/nas/t21/{board}/t21sc03_{roc}_{month}_{kind}.html`: board `sii`, `otc`, or `rotc`; kind 0 or 1; the month not zero-padded | cp950 | 公司代號 appears once tags are stripped | Rows of 11 cells whose code matches `^[0-9A-Z]{4,6}$`: 0 code, 1 name (a trailing `*` stripped), 2 the month's revenue, 4 the same month a year earlier, 6 YoY %, 10 備註. The industry comes from the `產業別：` rows | By a live run, until the 25th of the next month |
+| Quarterly income (`inc_{board}/{YYYY}-Q{s}@{fetch date}`) | POST `https://mopsov.twse.com.tw/mops/web/ajax_t163sb04` with `encodeURIComponent=1`, `step=1`, `firstin=1`, `off=1`, `isQuery=Y`, `TYPEK={board}`, `year={roc}`, `season=01` to `04`: board `sii` or `otc` | UTF-8 | As revenue | Tables with a 公司代號 header. The general template is a table whose header has all six fields: 營業收入, 營業利益（損失）, 稅前淨利（淨損）, 本期淨利（淨損）, 淨利（淨損）歸屬於母公司業主, 基本每股盈餘（元）. Codes on any other template are kept by code only, including the property insurers, whose table has 營業收入 and 營業利益（損失） but prints 繼續營業單位稅前純益（純損） | By a live run, until 30 days after the season's deadline |
 
 Revenue is in thousand NT$. Income is year to date, so standalone quarters are differenced. An income row whose cell count differs from its header stops the run.
 
@@ -115,7 +117,7 @@ The token comes from `FINMIND_TOKEN` when it is set. A quota error exits 2; deep
 | **TPEx valuation columns**: the table gained a column (財報年/季) between 2024 and 2026, and its names carry trailing spaces. | Read fields by name and strip values. |
 | **Valuation dates**: the valuation endpoints can answer with another day's table. | Require the response `date` to equal `asof`. |
 | **MOPS code header**: MOPS prints the header as `公司<br>代號`. | Strip tags before matching it. |
-| **MOPS restatements**: MOPS regenerates historical revenue files and may restate their comparison figures. | The cache keeps the copy fetched at the time; a month is refreshed only until the 25th of the next month. |
+| **MOPS restatements**: MOPS regenerates historical revenue files and may restate their comparison figures. | The cache keeps every copy by fetch date, and a past week reads the copy fetched before its next session; a live run refreshes a month only until the 25th of the next month. |
 | **Reused codes and transfers**: codes are reused after a delisting, and a board transfer resets 上市日. | Securities are keyed `{code}@{listing_date}`. A code that changed market is one transfer event, and its price history counts across boards. |
 | **No quote row**: a suspended or untraded stock has no row that day. | Its close is null (`excluded_no_quote` on `asof`), and its traded value counts as 0 in `adv20`. |
 | **Conversion price at issuance**: `bond_ISSBD5_data` has no current conversion price. 9933 中鼎二 shows 51.80, while its price after resets is 43.6. | The dilution understates a reset bond (known issue M23). |

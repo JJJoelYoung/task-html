@@ -37,9 +37,9 @@ class ParseIsin(unittest.TestCase):
                 assert validate(text)
                 return text
 
-        master = load_master(FakeFetcher(), "2026-11-23")
-        self.assertEqual(calls, [("isin2", "2026-11-23", "cp950"), ("isin4", "2026-11-23", "cp950"),
-                                 ("isin5", "2026-11-23", "cp950")])
+        master = load_master(FakeFetcher(), {2: "2026-11-23", 4: "2026-11-22", 5: "2026-11-21"}, False)
+        self.assertEqual(calls, [("isin2", "2026-11-23", "cp950"), ("isin4", "2026-11-22", "cp950"),
+                                 ("isin5", "2026-11-21", "cp950")])
         self.assertEqual({(x.code, x.market, x.board) for x in master if x.code in ("2237", "6488", "1260")},
                          {("2237", "twse", "tib"), ("6488", "tpex", "main"), ("1260", "emerging", "main")})
 

@@ -62,6 +62,10 @@ class Fetcher:
     def has(self, source, key):
         return self._path(source, key).exists()
 
+    def keys(self, source):
+        """Every cached key of `source`, sorted."""
+        return sorted(p.stem for p in (self.root / "raw" / source).glob("*.gz"))
+
     def get(self, source, key, url, *, encoding, validate, form=None, refresh=False):
         path = self._path(source, key)
         if not refresh and path.exists():
