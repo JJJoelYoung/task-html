@@ -22,13 +22,13 @@ Open defects and gaps in `tw-equity-screener`, kept here so they can be schedule
 | D1 | validation | There is no measure of each group's forward contribution. | deadline | no (new tool) |
 | M7 | watch track | Long-suspended old stocks show as new listings. | normal | yes |
 | M9 | MOPS | A failed refresh exits 3 even when a cached copy exists. | normal | no |
-| M11 | page | The Tier A row omits the BUY proxy inputs. | normal | no |
+| M11 | page | The Tier A row omits the BUY proxy inputs and its binding leg. | normal | no |
 | M14 | run timing | A Friday-afternoon run keeps exiting 3. | normal | no |
 | M15 | point in time | The MOPS refresh keys on asof, so later data leaks into past weeks. | normal | yes |
 | M18 | tests | No end-to-end test covers a board transfer between two weeks. | normal | no |
 | M19 | cache | Nothing ever prunes the raw cache, so it grows about 5-8 MB a week. | normal | no |
 | M20 | MOPS | A throttle page during a cold backfill exits 3 as "not published". | normal | no |
-| M21 | BUY proxy | NTM revenue extrapolates past YoY a second time, so hypergrowth names get BUY proxies in the thousands of percent. | normal | yes |
+| M21 | BUY proxy | NTM revenue extrapolates past YoY a second time, so hypergrowth names get an inflated NTM EPS. | normal | yes |
 | M23 | BUY proxy | CB dilution uses the conversion price at issuance. | normal | yes |
 
 ## Deferred with a deadline
@@ -63,8 +63,8 @@ Open defects and gaps in `tw-equity-screener`, kept here so they can be schedule
 ### M11. The Tier A row omits the BUY proxy inputs
 
 - **Where:** `scripts/render.py` `sec_tier_a`.
-- **Effect:** the page shows the BUY proxy but not its inputs: NTM EPS, the 5-year PER P50, and the close. The reader cannot check the number before spending a `/tw-equity-report` run, and the spec 4.9 handoff asks for them.
-- **Fix:** add the three columns from the `shortlist.json` deep metrics.
+- **Effect:** the page shows the BUY proxy but not its inputs: NTM EPS, the 5-year PER P50, the close, the current PBR and PBR P90, and the CB dilution (`cb_dilution_pct`), nor which leg binds (`proxy_basis`). The reader cannot check the number before spending a `/tw-equity-report` run, and the spec 4.9 handoff asks for them.
+- **Fix:** add these columns from the `shortlist.json` row: its deep metrics, `cb_dilution_pct`, and `proxy_basis`.
 
 ### M14. A Friday-afternoon run keeps exiting 3
 
@@ -108,8 +108,8 @@ Open defects and gaps in `tw-equity-screener`, kept here so they can be schedule
 
 ### M21. NTM revenue re-extrapolates past growth
 
-- **Where:** `tw-equity-report/scripts/metrics.py` `core_baseline`, reached through `fetch.build`, whose `ntm_eps` `scripts/shortlist.py` copies into `deep.ntm_eps`. The BUY proxy (methodology section 7) multiplies it by the 5-year PER P50.
-- **Effect:** NTM revenue is TTM revenue × (1 + `yoy6_median_pct` ÷ 100). When the last 6 months grew several-fold year over year, the TTM already holds most of that ramp, so the formula counts the growth again. In week 2026-w48, during the memory upcycle, 5289 宜鼎 had a YoY median of 606%, an NTM EPS of 2,032 against a close of 784, and a BUY proxy of 4,775%. 8299, 3006, 3260, 5351, 4973, and 2344 ranged from 803% to 1,962%. Every one of them was trend-fail Tier B with `high_volatility` set, so Tier A was unaffected, but a trend-pass name with the same profile would enter Tier A on a meaningless number. `tw-equity-report` reads the same baseline.
+- **Where:** `tw-equity-report/scripts/metrics.py` `core_baseline`, reached through `fetch.build`, whose `ntm_eps` `scripts/shortlist.py` copies into `deep.ntm_eps`. The BUY proxy's PER leg (methodology section 7) multiplies it by the 5-year PER P50.
+- **Effect:** NTM revenue is TTM revenue × (1 + `yoy6_median_pct` ÷ 100). When the last 6 months grew several-fold year over year, the TTM already holds most of that ramp, so the formula counts the growth again. In week 2026-w48, during the memory upcycle, 5289 宜鼎 had a YoY median of 606%, an NTM EPS of 2,032 against a close of 784, and a BUY proxy of 4,775% under methodology 1.2. 8299, 3006, 3260, 5351, 4973, and 2344 ranged from 803% to 1,962%. Every one of them was trend-fail Tier B with `high_volatility` set, so Tier A was unaffected. Since methodology 1.3 the PBR P90 leg caps the proxy: recomputed for w48, all seven bind on `pbr_p90`, at +65% (4973) to +274% (5289). The double count still inflates the PER leg and `tw-equity-report`'s baseline, so a trend-pass name with the same profile and a high PBR leg would still enter Tier A on an inflated number.
 - **Fix:** project from a run rate, for example the latest 3 months × 4, and cap the growth applied, or keep high-volatility baselines out of Tier A. Either one changes output, so it needs a `METHODOLOGY_VERSION` bump and must be checked against `tw-equity-report`'s BUY rule.
 
 ### M23. CB dilution uses the conversion price at issuance

@@ -7,6 +7,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+import urllib.error
 import urllib.parse
 from contextlib import redirect_stdout
 from datetime import date, timedelta
@@ -87,10 +88,15 @@ def html_table(head, rows):
             + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows) + "</table>")
 
 
+OTM_BOND = {"IssuerCode": "2330", "BondCode": "23302", "Currency": "1", "OutstandingAmount": "1000000000",
+            "Conversion/ExchangePriceAtIssuance": "1000.0000", "Conversion/ExchangePeriodEndDate": "20290101"}
+
+
 class World:
     """Every source a run reads, generated from STOCKS. The switches break one source each."""
 
-    def __init__(self, duplicate_isin=False, tpex_per_lag=False, closed=(), twse_missing=(), bonds=(), events=()):
+    def __init__(self, duplicate_isin=False, tpex_per_lag=False, closed=(), twse_missing=(), bonds=(OTM_BOND,),
+                 events=()):
         self.duplicate_isin, self.tpex_per_lag, self.bonds = duplicate_isin, tpex_per_lag, list(bonds)
         self.events = list(events)              # (corporate source, ISO date, code, prior close, reference)
         self.closed, self.twse_missing = set(closed), set(twse_missing)     # no quotes on both boards / on TWSE
@@ -611,6 +617,26 @@ class Pipeline(unittest.TestCase):
         self.assertNotIn("2330", sl["tier_a"])
         self.assertTrue(all(r["cb_dilution_pct"] == 0.0 and r["buy_proxy"] == 25.0
                             for c, r in rows.items() if c != "2330"))
+
+    def test_unusable_convertibles_snapshot_runs_on(self):     # final review: optional on a live run too
+        class Retired(World):
+            def convertibles(self, key):
+                raise urllib.error.HTTPError("https://www.tpex.org.tw/openapi/v1/bond_ISSBD5_data", 404, "Not Found",
+                                             None, None)
+
+        for label, world in (("empty", World(bonds=[])), ("renamed fields", World(bonds=[{"Issuer": "2330"}])),
+                             ("retired", Retired())):
+            with self.subTest(label):
+                root = Path(tempfile.mkdtemp(dir=self.tmp.name))
+                f = self.copy_fetcher(world, keep=lambda key: key[0] != "convertibles")
+                code, out = run_main(["--root", str(root)], f, "2026-11-21")
+                self.assertEqual(code, 0, out)
+                self.assertIn("convertibles snapshot unusable for 2026-11-20", out)
+                sl = json.loads((screens_dir(root) / "2026-w47" / "shortlist.json").read_text(encoding="utf-8"))
+                listed = sl["actionable"] + sl["left_watch"]
+                self.assertTrue(listed)
+                self.assertTrue(all(r["cb_dilution_pct"] is None and CB_GAP in r["deep"]["gaps"]
+                                    and r["buy_proxy"] == 25.0 for r in listed))
 
     def test_past_asof_without_convertibles_snapshot(self):     # Review Focus 4: no older week cached it
         root = Path(tempfile.mkdtemp(dir=self.tmp.name))

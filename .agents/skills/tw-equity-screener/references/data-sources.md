@@ -8,7 +8,7 @@ Every endpoint the screen reads, and how it reads each one. `scripts/cache.py` f
 - The raw cache is `raw/{source}/{key}.gz` under `TW_SCREENER_CACHE`, or under `~/.cache/tw-equity-screener` when that is unset. It is never committed.
 - A response is cached only after it validates. A holiday, an unpublished date, or a block page fails validation, raises `NoDataError` (exit 3), and is never cached.
 - A cached response is served without a request, except for the MOPS rows marked as refreshed and the partial corporate-action months (section 2).
-- The ISIN and OpenAPI sources answer only the current state. They are cached under the run's `asof`, and only a live run fetches them; a past `asof` without them exits 4. The exception is the optional `convertibles` snapshot: a past `asof` without it runs on, with undiluted EPS and a gap.
+- The ISIN and OpenAPI sources answer only the current state. They are cached under the run's `asof`, and only a live run fetches them; a past `asof` without them exits 4. The exception is the optional `convertibles` snapshot: when it is missing for a past `asof`, empty, unreadable, or its fetch fails, the run goes on with undiluted EPS and a gap.
 
 ## 1. Exchange daily tables (by date)
 
@@ -65,7 +65,7 @@ GET requests answering UTF-8 JSON; a response validates when it is a JSON list. 
 | `applicants` | `tpex_esb_applicant_companies` | SecuritiesCompanyCode, CompanyName, Date, ListingDate, OfferingPrice | Upcoming listings |
 | `ipo_no_limit` | `tpex_ipo_no_limit` | SecuritiesCompanyCode, StartDateForStabilizationOperation, EndDateForStabilizationOperation, UnderwritingPrice | First five trading days |
 | `esb_quotes` | `tpex_esb_latest_statistics` | SecuritiesCompanyCode, Average, LatestPrice, TransactionVolume, ApplyingStatus | Emerging quotes |
-| `convertibles` | `bond_ISSBD5_data` | IssuerCode, BondCode, Currency, OutstandingAmount, Conversion/ExchangePriceAtIssuance, Conversion/ExchangePeriodEndDate | CB dilution (methodology section 7). Optional (`OPTIONAL` in `scripts/snapshots.py`). It covers TWSE issuers too, since every Taiwan CB trades on TPEx. OutstandingAmount is in NT$; rows in another currency or without a positive amount and price are skipped. |
+| `convertibles` | `bond_ISSBD5_data` | IssuerCode, BondCode, Currency, OutstandingAmount, Conversion/ExchangePriceAtIssuance, Conversion/ExchangePeriodEndDate | CB dilution (methodology section 7). Optional (`OPTIONAL` in `scripts/snapshots.py`). It covers TWSE issuers too, since every Taiwan CB trades on TPEx. OutstandingAmount is in NT$; rows in another currency or without a positive amount and price are skipped. An empty list fails validation, so it is never cached. |
 
 Dates arrive as ROC (`1151120`, `115/11/20`) or Gregorian (`20261029`), and periods as `start～end` or `start~end`. A date that cannot be read leaves the status in force.
 

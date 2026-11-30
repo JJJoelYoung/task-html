@@ -55,12 +55,22 @@ def _json_list(text):
         return False
 
 
+def _json_rows(text):
+    try:
+        rows = json.loads(text)
+    except ValueError:
+        return False
+    return isinstance(rows, list) and bool(rows)
+
+
 def snapshot(fetcher, name, asof, live):
-    """The `name` snapshot cached under `asof`; only a live run may fetch one."""
+    """The `name` snapshot cached under `asof`; only a live run may fetch one. An OPTIONAL snapshot must have rows,
+    since an empty one would be cached as "nothing to report" for that asof."""
     if not live and not fetcher.has(name, asof):
         raise SnapshotMissing(f"no {name} snapshot cached for {asof}, and the OpenAPI serves only today")
     url = OPENAPI[name] if name in OPENAPI else OPTIONAL[name]
-    return json.loads(fetcher.get(name, asof, url, encoding="utf-8", validate=_json_list))
+    validate = _json_list if name in OPENAPI else _json_rows
+    return json.loads(fetcher.get(name, asof, url, encoding="utf-8", validate=validate))
 
 
 def parse_convertibles(rows):

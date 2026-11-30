@@ -13,6 +13,7 @@ Exit codes:
 
 import argparse
 import sys
+import urllib.error
 from bisect import bisect_right
 from datetime import date, timedelta
 from pathlib import Path
@@ -88,6 +89,24 @@ def securities(rows):
                         market=r["market"], board=r["board"], industry=r["industry"] or "", cfi="") for r in rows]
 
 
+def convertibles(fetcher, asof, live):
+    """{issuer: bonds} from the optional CB snapshot, or None (with a printed reason) when it is missing, empty,
+    unreadable, or its fetch failed; BUY proxies then use undiluted EPS and carry a gap."""
+    try:
+        bonds = sn.parse_convertibles(sn.snapshot(fetcher, "convertibles", asof, live))
+    except sn.SnapshotMissing:
+        print(f"no convertibles snapshot cached for {asof}: BUY proxies use undiluted EPS", flush=True)
+        return None
+    except (NoDataError, urllib.error.HTTPError) as e:
+        print(f"convertibles snapshot unusable for {asof} ({e}): BUY proxies use undiluted EPS", flush=True)
+        return None
+    if not bonds:
+        print(f"convertibles snapshot unusable for {asof} (no NT$ bond with an amount and a conversion price): "
+              "BUY proxies use undiluted EPS", flush=True)
+        return None
+    return bonds
+
+
 def shares_of(day, code):
     """Shares outstanding: the TWSE holdings table, else the TPEx quote row."""
     for table in (day["holdings"] or {}, day["quotes"]):
@@ -122,7 +141,8 @@ def listed_row(r, list_name, deep, latest, dilution):
             "rank_trend": r["rank_trend"], "composite": r["composite"],
             "groups": {g: r[f"g_{g}"] for g in score.GROUPS}, "flags": r["flags"], "deep": deep, "buy_proxy": proxy,
             "proxy_basis": basis, "cb_dilution_pct": None if dilution is None else dilution * 100,
-            "tier": sl.tier(list_name, r["trend_ok"], r["flags"], proxy), "command": f"/tw-equity-report {r['code']}", "revenue_note": note}
+            "tier": sl.tier(list_name, r["trend_ok"], r["flags"], proxy), "command": f"/tw-equity-report {r['code']}",
+            "revenue_note": note}
 
 
 def universe_row(s, r, track, days, tags):
@@ -190,11 +210,7 @@ def run(args, fetcher, finmind, build, today):
     master = load_master(fetcher, asof, live)
     info = finmind("TaiwanStockInfo", "", "")
     snaps = {name: sn.snapshot(fetcher, name, asof, live) for name in sn.OPENAPI}
-    try:
-        bonds = sn.parse_convertibles(sn.snapshot(fetcher, "convertibles", asof, live))
-    except sn.SnapshotMissing:
-        bonds = None
-        print(f"no convertibles snapshot cached for {asof}: BUY proxies use undiluted EPS", flush=True)
+    bonds = convertibles(fetcher, asof, live)
     val = ex.fetch_valuation(fetcher, asof)
     pipeline = sn.parse_pipeline(asof, snaps)
     prev_week = hs.previous_week(root, week)

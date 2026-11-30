@@ -13,7 +13,7 @@ The rules and parameters of the weekly screen. The scripts implement them, and e
   - A quarterly season is used only on or after its deadline: Q1 May 15, Q2 Aug 14, Q3 Nov 14, and Q4 Mar 31 of the next year. The run reads the 9 latest due seasons.
   - The market's latest revenue month is the previous month from the 11th on, and the month before that until then. The run reads the 25 months up to it.
   - Corporate-action tables are read by calendar month. A month is cached for good once it ended before the fetch date (today, not `asof`), and only events dated on or before `asof` adjust a return.
-  - The ISIN lists and snapshot tables for a past `asof` come only from the cache of a live run on that date. Without the CB snapshot (`convertibles`), the CB dilution is null and EPS stays undiluted.
+  - The ISIN lists and snapshot tables for a past `asof` come only from the cache of a live run on that date. Without a usable CB snapshot (`convertibles`), the CB dilution is null and EPS stays undiluted.
 - **Windows**: 270 trading dates of daily tables, with flows and holdings for the latest 30. A calendar date before `asof` that neither board traded (a typhoon closure the calendar still lists) is skipped, never cached, and listed in `funnel.json` `closed_dates`; the next older date takes its place.
 - **Units**: percent or percentage points, except `rev_surge` (a z-score) and counts. Revenue and income are in thousand NT$.
 - **Shared definitions**, imported through `scripts/shared.py` and never restated here:
@@ -145,7 +145,7 @@ Per industry, over its members that pass L2:
 
 - **BUY proxy** = (min(PER leg, PBR leg) − 1) × 100.
   - **PER leg** = NTM core baseline EPS ÷ (1 + CB dilution) × own 5-year PER P50 ÷ close.
-  - **CB dilution** (`cb_dilution_pct` ÷ 100) = Σ outstanding amount ÷ conversion price over the stock's NT$ convertible bonds whose conversion price is below the close and whose conversion period has not ended before `asof`, divided by shares outstanding. It is 0 without such bonds, and null when the CB snapshot, the close, or the shares are missing; a null dilution leaves EPS undiluted and adds a gap. The snapshot gives only the conversion price at issuance, so a bond whose price was reset is understated (known issue M23).
+  - **CB dilution** (`cb_dilution_pct` ÷ 100) = Σ outstanding amount ÷ conversion price over the stock's NT$ convertible bonds whose conversion price is below the close and whose conversion period has not ended before `asof`, divided by shares outstanding. It is 0 when the snapshot lists no NT$ bond for the stock; otherwise it is null when the close or the shares are missing. It is also null for every stock when the CB snapshot is missing, empty, unreadable, or its fetch failed. A null dilution leaves EPS undiluted and adds a gap. The snapshot gives only the conversion price at issuance, so a bond whose price was reset is understated (known issue M23).
   - **PBR leg** = own 5-year PBR P90 ÷ current PBR, undiluted. It mirrors the implied cross-multiple check in `tw-equity-report` methodology section 6, where a Base case above the other band's P90 needs a written basis that a script cannot supply.
   - `proxy_basis` names the binding leg: `pbr_p90` when the PBR leg is strictly lower, else `per_p50`.
   - The proxy and its basis are null unless the core baseline is applicable and all five inputs (EPS, PER P50, close, current PBR, PBR P90) are positive.

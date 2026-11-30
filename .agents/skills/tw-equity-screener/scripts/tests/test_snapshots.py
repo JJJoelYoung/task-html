@@ -167,11 +167,17 @@ class Snapshot(unittest.TestCase):
 
     def test_convertibles_snapshot_is_optional(self):       # run.py loops over OPENAPI, so it never exits 4 on it
         self.assertNotIn("convertibles", OPENAPI)
-        f = self.fetcher({"bond_ISSBD5_data": b"[]"})
+        f = self.fetcher({"bond_ISSBD5_data": b'[{"IssuerCode": "9933"}]'})
         with self.assertRaises(SnapshotMissing):
             snapshot(f, "convertibles", "2026-11-13", live=False)
-        self.assertEqual(snapshot(f, "convertibles", "2026-11-27", live=True), [])
+        self.assertEqual(snapshot(f, "convertibles", "2026-11-27", live=True), [{"IssuerCode": "9933"}])
         self.assertEqual(self.requested, ["https://www.tpex.org.tw/openapi/v1/bond_ISSBD5_data"])
+
+    def test_empty_convertibles_snapshot_is_not_cached(self):     # final review: 426 bonds were listed on 2026-11-29
+        f = self.fetcher({"bond_ISSBD5_data": b"[]"})
+        with self.assertRaises(NoDataError):
+            snapshot(f, "convertibles", "2026-11-27", live=True)
+        self.assertFalse(f.has("convertibles", "2026-11-27"))
 
 
 if __name__ == "__main__":
