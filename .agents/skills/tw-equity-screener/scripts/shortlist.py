@@ -7,11 +7,14 @@ import shared
 
 RED_FLAGS = {"disposition", "attention", "periodic_auction", "one_off_revenue"}
 TIER_A_PROXY = 15.0
+CB_GAP = "CB dilution unknown: NTM EPS is not diluted"
 DEEP_FIELDS = {                     # field -> path in the fetch.build output
     "close": ("price", "metrics", "close"),
     "per_p50": ("valuation", "PER", "p50"),
     "per_pct": ("valuation", "PER", "current_percentile"),
     "pbr_pct": ("valuation", "PBR", "current_percentile"),
+    "pbr_now": ("valuation", "PBR", "current"),
+    "pbr_p90": ("valuation", "PBR", "p90"),
     "ntm_eps": ("financials", "core_baseline", "ntm_eps"),
     "cb_applicable": ("financials", "core_baseline", "applicable"),
     "cb_high_vol": ("financials", "core_baseline", "high_volatility"),
@@ -68,12 +71,31 @@ def _positive(x):
     return isinstance(x, (int, float)) and not isinstance(x, bool) and x > 0
 
 
-def buy_proxy(dm):
-    """(NTM core baseline EPS × own 5-year PER P50 ÷ close − 1) × 100, or None."""
-    eps, p50, close = dm.get("ntm_eps"), dm.get("per_p50"), dm.get("close")
-    if dm.get("cb_applicable") is not True or not all(_positive(x) for x in (eps, p50, close)):
+def cb_dilution(bonds, close, shares, asof):
+    """In-the-money convertible shares as a fraction of `shares`: 0.0 without bonds, None when it cannot be known.
+
+    A bond counts when its conversion price (at issuance) is below the close and its conversion period has not
+    ended before `asof`."""
+    if not bonds:
+        return 0.0
+    if not _positive(close) or not _positive(shares):
         return None
-    return (eps * p50 / close - 1) * 100
+    convertible = sum(b["outstanding"] / b["conversion_price"] for b in bonds
+                      if b["conversion_price"] < close and (b["end"] is None or b["end"] >= asof))
+    return convertible / shares
+
+
+def buy_proxy(dm, dilution=0.0):
+    """(proxy, basis): (min(PER leg, PBR leg) − 1) × 100 and the binding leg, or (None, None).
+
+    PER leg = NTM core baseline EPS ÷ (1 + dilution) × own 5-year PER P50 ÷ close. PBR leg = own 5-year PBR P90 ÷
+    current PBR, undiluted since the band formed on undiluted book value per share; it mirrors tw-equity-report's
+    implied cross-multiple check. basis is "pbr_p90" only when the PBR leg is strictly lower."""
+    eps, p50, close, pbr_now, pbr_p90 = (dm.get(k) for k in ("ntm_eps", "per_p50", "close", "pbr_now", "pbr_p90"))
+    if dm.get("cb_applicable") is not True or not all(_positive(x) for x in (eps, p50, close, pbr_now, pbr_p90)):
+        return None, None
+    per_leg, pbr_leg = eps / (1 + dilution) * p50 / close, pbr_p90 / pbr_now
+    return ((pbr_leg - 1) * 100, "pbr_p90") if pbr_leg < per_leg else ((per_leg - 1) * 100, "per_p50")
 
 
 def tier(list_name, trend_ok, flags, proxy):

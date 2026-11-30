@@ -32,6 +32,9 @@ OPENAPI = {
     "ipo_no_limit": TPEX_API + "tpex_ipo_no_limit",
     "esb_quotes": TPEX_API + "tpex_esb_latest_statistics",
 }
+OPTIONAL = {                         # snapshots a past asof may lack; run.py reads them outside the OPENAPI loop
+    "convertibles": TPEX_API + "bond_ISSBD5_data",
+}
 EXCLUDE_TAGS = {"altered_trading", "managed", "suspended"}
 FLAG_TAGS = {"disposition", "attention", "periodic_auction", "cash_offering"}
 CMODE_TAGS = (("AlteredTrading", "altered_trading"), ("ManagedStock", "managed"),
@@ -56,7 +59,24 @@ def snapshot(fetcher, name, asof, live):
     """The `name` snapshot cached under `asof`; only a live run may fetch one."""
     if not live and not fetcher.has(name, asof):
         raise SnapshotMissing(f"no {name} snapshot cached for {asof}, and the OpenAPI serves only today")
-    return json.loads(fetcher.get(name, asof, OPENAPI[name], encoding="utf-8", validate=_json_list))
+    url = OPENAPI[name] if name in OPENAPI else OPTIONAL[name]
+    return json.loads(fetcher.get(name, asof, url, encoding="utf-8", validate=_json_list))
+
+
+def parse_convertibles(rows):
+    """{issuer: [{bond, outstanding (NT$), conversion_price (at issuance), end (ISO or None)}]} from bond_ISSBD5_data.
+
+    Keeps NT$ bonds with a positive outstanding amount and a positive conversion price."""
+    out = {}
+    for r in rows:
+        outstanding = num(r.get("OutstandingAmount"))
+        price = num(r.get("Conversion/ExchangePriceAtIssuance"))
+        if str(r.get("Currency", "")).strip() != "1" or not outstanding or outstanding <= 0 or not price or price <= 0:
+            continue
+        out.setdefault(str(r.get("IssuerCode", "")).strip(), []).append(
+            {"bond": str(r.get("BondCode", "")).strip(), "outstanding": outstanding, "conversion_price": price,
+             "end": tw_date(r.get("Conversion/ExchangePeriodEndDate"))})
+    return out
 
 
 def tw_date(s):

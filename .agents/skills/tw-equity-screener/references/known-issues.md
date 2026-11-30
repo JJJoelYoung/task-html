@@ -30,7 +30,7 @@ Open defects and gaps in `tw-equity-screener`, kept here so they can be schedule
 | M19 | cache | Nothing ever prunes the raw cache, so it grows about 5-8 MB a week. | normal | no |
 | M20 | MOPS | A throttle page during a cold backfill exits 3 as "not published". | normal | no |
 | M21 | BUY proxy | NTM revenue extrapolates past YoY a second time, so hypergrowth names get BUY proxies in the thousands of percent. | normal | yes |
-| M22 | BUY proxy | The 5-year PER P50 formed in low-profit years overstates the multiple for a recovered earner, and NTM EPS ignores in-the-money CB dilution. | methodology | yes |
+| M23 | BUY proxy | CB dilution uses the conversion price at issuance. | normal | yes |
 
 ## Deferred with a deadline
 
@@ -118,8 +118,8 @@ Open defects and gaps in `tw-equity-screener`, kept here so they can be schedule
 - **Effect:** NTM revenue is TTM revenue × (1 + `yoy6_median_pct` ÷ 100). When the last 6 months grew several-fold year over year, the TTM already holds most of that ramp, so the formula counts the growth again. In week 2026-w48, during the memory upcycle, 5289 宜鼎 had a YoY median of 606%, an NTM EPS of 2,032 against a close of 784, and a BUY proxy of 4,775%. 8299, 3006, 3260, 5351, 4973, and 2344 ranged from 803% to 1,962%. Every one of them was trend-fail Tier B with `high_volatility` set, so Tier A was unaffected, but a trend-pass name with the same profile would enter Tier A on a meaningless number. `tw-equity-report` reads the same baseline.
 - **Fix:** project from a run rate, for example the latest 3 months × 4, and cap the growth applied, or keep high-volatility baselines out of Tier A. Either one changes output, so it needs a `METHODOLOGY_VERSION` bump and must be checked against `tw-equity-report`'s BUY rule.
 
-### M22. The PER P50 overstates the multiple for a recovered earner
+### M23. CB dilution uses the conversion price at issuance
 
-- **Where:** `scripts/shortlist.py`, whose BUY proxy (methodology section 7) multiplies `deep.ntm_eps` by `deep.per_p50`. Both come from `tw-equity-report/scripts/metrics.py` through `fetch.build`.
-- **Effect:** a stock whose earnings were depressed for years traded at a high PER on thin profits, so its 5-year P50 is high. Once profits recover, that P50 times the new NTM EPS gives a large, false upside. The baseline also counts ordinary shares only, so an in-the-money convertible bond (CB) does not dilute NTM EPS. In week 2026-w48, 9933 中鼎 entered Tier A with a BUY proxy of 120%: an NTM EPS of 6.33 × a P50 of 18.81x against a close of 54.1. Its `tw-equity-report` run (2026-11-28) found that the 2022-2024 PERs formed at an implied ROE of 10-14%, against about 26% now. That run priced the stock between the PER P10 (9.68x) and the peer median (12.47x), on EPS diluted for the in-the-money CB (about 14% more shares). It reached a Base upside of +12.6% and a Neutral rating. The multiple accounts for most of the gap. The other w48 Tier A names were not checked.
-- **Fix:** cap the multiple, for example at the lower of the P50 and the peer median, or take the PER band only from periods whose ROE is near the current one. When `cb_applicable` is set and the CB is in the money, divide by diluted shares. Either change alters output, so it needs a `METHODOLOGY_VERSION` bump and must be checked against `tw-equity-report`'s BUY rule.
+- **Where:** `scripts/snapshots.py` `parse_convertibles`, which reads TPEx `bond_ISSBD5_data`, and `scripts/shortlist.py` `cb_dilution`.
+- **Effect:** the snapshot carries only the conversion price at issuance, and a downward reset lowers the real price. So the dilution is understated, and a bond whose reset price is below the close but whose issuance price is above it counts as out of the money. At w48, 9933 中鼎二 (99332) showed 51.80 at issuance, against 43.6 in its `tw-equity-report` run of 2026-11-28. That gives about 12.0% dilution instead of about 14%.
+- **Fix:** take the current price from a free source once one is found and checked, such as the TPEx bond pages or MOPS. FinMind's CB datasets need the Backer tier.

@@ -8,7 +8,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from cache import Fetcher, NoDataError  # noqa: E402
-from snapshots import SnapshotMissing, parse_pipeline, parse_statuses, snapshot, tw_date, tw_range  # noqa: E402
+from snapshots import (OPENAPI, SnapshotMissing, parse_convertibles, parse_pipeline, parse_statuses,  # noqa: E402
+                       snapshot, tw_date, tw_range)
 
 APPLY_KEYS = ["Code", "Company", "ApplicationDate", "Chairman", "AmountofCapital ", "CommitteeDate", "ApprovedDate",
               "AgreementDate", "ListingDate", "ApprovedListingDate", "Underwriter", "UnderwritingPrice", "Note"]
@@ -126,6 +127,18 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(out["delisted"], {"2432": "2016-06-30", "1589": "2026-11-18"})
 
 
+CB = {"IssuerCode": "9933", "BondCode": "99332", "Currency": "1", "OutstandingAmount": "5999900000",
+      "Conversion/ExchangePriceAtIssuance": "51.8000", "Conversion/ExchangePeriodEndDate": "20290723"}
+
+
+class Convertibles(unittest.TestCase):
+    def test_parse_convertibles(self):    # the live 9933 row; a foreign-currency private bond without a price; a redeemed bond
+        rows = [CB, dict(CB, IssuerCode="00009815", Currency="2", **{"Conversion/ExchangePriceAtIssuance": "0.0000"}),
+                dict(CB, BondCode="99333", OutstandingAmount="0")]
+        self.assertEqual(parse_convertibles(rows), {"9933": [{"bond": "99332", "outstanding": 5999900000.0,
+                                                              "conversion_price": 51.8, "end": "2029-07-23"}]})
+
+
 class Snapshot(unittest.TestCase):
     def fetcher(self, bodies):
         tmp = tempfile.TemporaryDirectory()
@@ -151,6 +164,14 @@ class Snapshot(unittest.TestCase):
         self.assertEqual(self.requested, ["https://openapi.twse.com.tw/v1/announcement/notice"])
         with self.assertRaises(NoDataError):
             snapshot(f, "cmode", "2026-11-20", live=True)                           # an object is not a snapshot
+
+    def test_convertibles_snapshot_is_optional(self):       # run.py loops over OPENAPI, so it never exits 4 on it
+        self.assertNotIn("convertibles", OPENAPI)
+        f = self.fetcher({"bond_ISSBD5_data": b"[]"})
+        with self.assertRaises(SnapshotMissing):
+            snapshot(f, "convertibles", "2026-11-13", live=False)
+        self.assertEqual(snapshot(f, "convertibles", "2026-11-27", live=True), [])
+        self.assertEqual(self.requested, ["https://www.tpex.org.tw/openapi/v1/bond_ISSBD5_data"])
 
 
 if __name__ == "__main__":

@@ -110,15 +110,18 @@ def panel_codes(codes, root):
     return keep
 
 
-def listed_row(r, list_name, deep, latest):
-    """A shortlist row. `latest` is the code's latest revenue row; its 備註 note is kept for the Step 2 review."""
-    proxy = sl.buy_proxy(deep)
+def listed_row(r, list_name, deep, latest, dilution):
+    """A shortlist row. `latest` is the code's latest revenue row; its 備註 note is kept for the Step 2 review.
+    `dilution` is the in-the-money CB share fraction, or None when unknown (EPS then stays undiluted, with a gap)."""
+    if dilution is None:
+        deep = dict(deep, gaps=[*(deep.get("gaps") or []), sl.CB_GAP])
+    proxy, basis = sl.buy_proxy(deep, dilution or 0.0)
     note = {"month": latest["month"], "note": latest["note"]} if latest and latest["note"] else None
     return {"code": r["code"], "name": r["name"], "industry": r["industry"], "rank": r["rank"],
             "rank_trend": r["rank_trend"], "composite": r["composite"],
             "groups": {g: r[f"g_{g}"] for g in score.GROUPS}, "flags": r["flags"], "deep": deep, "buy_proxy": proxy,
-            "tier": sl.tier(list_name, r["trend_ok"], r["flags"], proxy), "command": f"/tw-equity-report {r['code']}",
-            "revenue_note": note}
+            "proxy_basis": basis, "cb_dilution_pct": None if dilution is None else dilution * 100,
+            "tier": sl.tier(list_name, r["trend_ok"], r["flags"], proxy), "command": f"/tw-equity-report {r['code']}", "revenue_note": note}
 
 
 def universe_row(s, r, track, days, tags):
@@ -185,6 +188,11 @@ def run(args, fetcher, finmind, build, today):
     master = load_master(fetcher, asof, live)
     info = finmind("TaiwanStockInfo", "", "")
     snaps = {name: sn.snapshot(fetcher, name, asof, live) for name in sn.OPENAPI}
+    try:
+        bonds = sn.parse_convertibles(sn.snapshot(fetcher, "convertibles", asof, live))
+    except sn.SnapshotMissing:
+        bonds = None
+        print(f"no convertibles snapshot cached for {asof}: BUY proxies use undiluted EPS", flush=True)
     val = ex.fetch_valuation(fetcher, asof)
     pipeline = sn.parse_pipeline(asof, snaps)
     prev_week = hs.previous_week(root, week)
@@ -244,9 +252,14 @@ def run(args, fetcher, finmind, build, today):
     prev_actionable = {r["code"] for r in prev["shortlist"]["actionable"]} if prev else set()
     lists = dict(zip(hs.LISTS, sl.select(ranked, prev_actionable, **SHORTLIST)))
     by_code = {r["code"]: r for r in ranked}
-    shortlist = {name: [listed_row(by_code[c], name, sl.deep_metrics(c, asof, fetcher.root, build), latest_rows.get(c))
-                        for c in codes]
-                 for name, codes in lists.items()}
+    shortlist = {}
+    for name, codes in lists.items():
+        shortlist[name] = []
+        for c in codes:
+            deep = sl.deep_metrics(c, asof, fetcher.root, build)
+            dilution = (None if bonds is None
+                        else sl.cb_dilution(bonds.get(c, []), deep["close"], shares_of(day, c), asof))
+            shortlist[name].append(listed_row(by_code[c], name, deep, latest_rows.get(c), dilution))
     shortlist["tier_a"] = [r["code"] for r in shortlist["actionable"] if r["tier"] == "A"]
     for name, codes in lists.items():
         for c in codes:

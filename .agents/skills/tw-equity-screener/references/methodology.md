@@ -1,6 +1,6 @@
 # Methodology
 
-`methodology_version`: 1.0
+`methodology_version`: 1.3
 
 The rules and parameters of the weekly screen. The scripts implement them, and each week's `funnel.json` `params` records the values that week used. Change a rule here and in its script together, with a unit test, under section 10. [J] marks a value set by judgment rather than evidence, as the research document's sections 4 and 5 tag it; each is a candidate for review under the adoption bar.
 
@@ -12,7 +12,7 @@ The rules and parameters of the weekly screen. The scripts implement them, and e
 - **Point in time**:
   - A quarterly season is used only on or after its deadline: Q1 May 15, Q2 Aug 14, Q3 Nov 14, and Q4 Mar 31 of the next year. The run reads the 9 latest due seasons.
   - The market's latest revenue month is the previous month from the 11th on, and the month before that until then. The run reads the 25 months up to it.
-  - The ISIN lists and snapshot tables for a past `asof` come only from the cache of a live run on that date.
+  - The ISIN lists and snapshot tables for a past `asof` come only from the cache of a live run on that date. Without the CB snapshot (`convertibles`), the CB dilution is null and EPS stays undiluted.
 - **Windows**: 270 trading dates of daily tables, with flows and holdings for the latest 30. A calendar date before `asof` that neither board traded (a typhoon closure the calendar still lists) is skipped, never cached, and listed in `funnel.json` `closed_dates`; the next older date takes its place.
 - **Units**: percent or percentage points, except `rev_surge` (a z-score) and counts. Revenue and income are in thousand NT$.
 - **Shared definitions**, imported through `scripts/shared.py` and never restated here:
@@ -134,12 +134,17 @@ Per industry, over its members that pass L2:
 - `ranked` stocks are ordered by composite, ties by code; `rank` counts from 1. `rank_trend` counts separately among the stocks that pass the trend filter and among those that fail it.
 - **Actionable**: trend-pass stocks with `rank_trend` ≤ 20, plus last week's actionable stocks still at `rank_trend` ≤ 40 (hysteresis), in `rank_trend` order, cut at 30 [J].
 - **Left-side watch (左側觀察)**: the 10 best trend-fail stocks by `rank_trend` [J].
-- **Deep metrics**: `fetch.build(code, [], asof)` for every shortlisted stock, cached whole at `finmind/{asof}/{code}.json` under the raw cache root. The row keeps the close, PER P50 and current percentile, PBR current percentile, NTM core baseline EPS with its `applicable` and `high_volatility` flags, cash conversion, the institutional cost zone, and gaps.
+- **Deep metrics**: `fetch.build(code, [], asof)` for every shortlisted stock, cached whole at `finmind/{asof}/{code}.json` under the raw cache root. The row keeps the close, PER P50 and current percentile, PBR current value, P90, and current percentile, NTM core baseline EPS with its `applicable` and `high_volatility` flags, cash conversion, the institutional cost zone, and gaps.
 - **Revenue note**: `revenue_note` holds the latest revenue month and its 備註 note, when it has one, for the weekly review.
 
 ## 7. BUY proxy and tiers (L6)
 
-- **BUY proxy** = (NTM core baseline EPS × own 5-year PER P50 ÷ close − 1) × 100. It is null unless the core baseline is applicable and all three inputs are positive.
+- **BUY proxy** = (min(PER leg, PBR leg) − 1) × 100.
+  - **PER leg** = NTM core baseline EPS ÷ (1 + CB dilution) × own 5-year PER P50 ÷ close.
+  - **CB dilution** (`cb_dilution_pct` ÷ 100) = Σ outstanding amount ÷ conversion price over the stock's NT$ convertible bonds whose conversion price is below the close and whose conversion period has not ended before `asof`, divided by shares outstanding. It is 0 without such bonds, and null when the CB snapshot, the close, or the shares are missing; a null dilution leaves EPS undiluted and adds a gap. The snapshot gives only the conversion price at issuance, so a bond whose price was reset is understated (known issue M23).
+  - **PBR leg** = own 5-year PBR P90 ÷ current PBR, undiluted. It mirrors the implied cross-multiple check in `tw-equity-report` methodology section 6, where a Base case above the other band's P90 needs a written basis that a script cannot supply.
+  - `proxy_basis` names the binding leg: `pbr_p90` when the PBR leg is strictly lower, else `per_p50`.
+  - The proxy and its basis are null unless the core baseline is applicable and all five inputs (EPS, PER P50, close, current PBR, PBR P90) are positive.
 - **Tier A**: actionable, passes the trend filter, has no red flag, and has a BUY proxy above 15.0 [J], mirroring `tw-equity-report`'s BUY rule. **Tier B**: every other shortlisted stock.
 
 ## 8. Watch track and regime
@@ -180,3 +185,4 @@ Per industry, over its members that pass L2:
 | 1.0 | 2026-11-24 | First version, from the research document of 2026-11-23 (sections 4 and 5). |
 | 1.1 | 2026-11-29 | BUY conversion counts each Tier A stay once and keeps its first report (known issue M12). Version 1.0 counted every (week, code) row and used only each code's newest report. |
 | 1.2 | 2026-11-30 | An Emerging-to-listed move is a listing, not a transfer (known issue M2), and a skipped week restarts every streak (M16). Version 1.1 counted most IPOs as transfers and carried streaks across a missing week. |
+| 1.3 | 2026-11-30 | The BUY proxy takes the lower of the PER P50 leg and a PBR P90 leg (PBR P90 ÷ current PBR), mirroring the implied cross-multiple check in tw-equity-report methodology section 6 (known issue M22). The PER leg's NTM EPS is divided by 1 + the in-the-money CB share fraction, taken at the conversion price at issuance (known issue M23 tracks the gap). Variants compared on w48: PBR P90 (adopted; 9933 +10.6% against its report's Base +12.6%), PBR P75 (9933 +1.5%, 2618 +15.6%), the industry median PER (9933 +46.3%, 3293 +4.7%), and the PER P50 of days at a similar implied ROE (6782 +166% on 12 days). The cap mirrors an existing report rule rather than adding a factor, so the adoption bar does not apply. Version 1.2 used the PER P50 alone. |

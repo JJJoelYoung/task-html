@@ -21,6 +21,7 @@ from exchange import T86_FIELDS  # noqa: E402
 from history import read_csv, screens_dir, write_week  # noqa: E402
 from render import render  # noqa: E402
 from run import latest_month, main  # noqa: E402
+from shortlist import CB_GAP  # noqa: E402
 from snapshots import OPENAPI  # noqa: E402
 from test_exchange import TPEX_PER_FIELDS, TWSE_PER_FIELDS  # noqa: E402
 from test_render import INDEX, README  # noqa: E402
@@ -87,8 +88,8 @@ def html_table(head, rows):
 class World:
     """Every source a run reads, generated from STOCKS. The switches break one source each."""
 
-    def __init__(self, duplicate_isin=False, tpex_per_lag=False, closed=(), twse_missing=()):
-        self.duplicate_isin, self.tpex_per_lag = duplicate_isin, tpex_per_lag
+    def __init__(self, duplicate_isin=False, tpex_per_lag=False, closed=(), twse_missing=(), bonds=()):
+        self.duplicate_isin, self.tpex_per_lag, self.bonds = duplicate_isin, tpex_per_lag, list(bonds)
         self.closed, self.twse_missing = set(closed), set(twse_missing)     # no quotes on both boards / on TWSE
         self.stocks = [dict(zip(FIELDS, s)) for s in STOCKS]
 
@@ -104,6 +105,9 @@ class World:
         if source in OPENAPI:
             return json.dumps(SNAPSHOTS.get(source, []), ensure_ascii=False)
         return json.dumps(getattr(self, source)(key), ensure_ascii=False)
+
+    def convertibles(self, key):        # TPEx bond_ISSBD5_data, outside OPENAPI
+        return self.bonds
 
     @staticmethod
     def listed(s):
@@ -252,9 +256,10 @@ def finmind(dataset, data_id, start, end=None):
 
 
 def deep(code, peers, asof):
-    """A fetch.build result that gives every name a BUY proxy of +25%."""
+    """A fetch.build result that gives every name a BUY proxy of +25% (the PER leg; the PBR leg is +50%)."""
     return {"price": {"metrics": {"close": 100.0}},
-            "valuation": {"PER": {"p50": 25.0, "current_percentile": 40.0}, "PBR": {"current_percentile": 55.0}},
+            "valuation": {"PER": {"p50": 25.0, "current_percentile": 40.0},
+                          "PBR": {"current": 2.0, "p90": 3.0, "current_percentile": 55.0}},
             "financials": {"core_baseline": {"ntm_eps": 5.0, "applicable": True, "high_volatility": False},
                            "cash_conversion": 1.1},
             "institutional": {"cost_zone": None}, "gaps": []}
@@ -442,6 +447,7 @@ class Pipeline(unittest.TestCase):
         self.assertNotIn("2303", sl["tier_a"])                  # attention is a red flag
         self.assertTrue(all(r["command"] == f"/tw-equity-report {r['code']}" and r["buy_proxy"] == 25.0
                             for r in listed))
+        self.assertTrue(all(r["proxy_basis"] == "per_p50" and r["cb_dilution_pct"] == 0.0 for r in listed))
         notes = {r["code"]: r["revenue_note"] for r in listed}      # read by the Step 2 review
         self.assertEqual(notes["2330"], {"month": "2026-10", "note": "新廠量產"})
         self.assertEqual({c for c, n in notes.items() if n}, {"2330"})
@@ -553,6 +559,34 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(json.loads((folder / "diff.json").read_text(encoding="utf-8"))["exited"],
                          [{"code": "1312", "list": "actionable", "reason": "excluded_price"}])
         self.assertIn("2026-w48", {r["week"] for r in read_csv(screens_dir(root) / "forward.csv")})
+
+    def test_in_the_money_cb_dilutes_2330(self):     # 5e9 ÷ 50 ÷ 1e9 shares is 10% dilution at a close of 100
+        bond = {"IssuerCode": "2330", "BondCode": "23301", "Currency": "1", "OutstandingAmount": "5000000000",
+                "Conversion/ExchangePriceAtIssuance": "50.0000", "Conversion/ExchangePeriodEndDate": "20290101"}
+        root = Path(tempfile.mkdtemp(dir=self.tmp.name))
+        f = self.copy_fetcher(World(bonds=[bond]), keep=lambda key: key[0] != "convertibles")
+        code, out = run_main(["--root", str(root)], f, "2026-11-21")
+        self.assertEqual(code, 0, out)
+        sl = json.loads((screens_dir(root) / "2026-w47" / "shortlist.json").read_text(encoding="utf-8"))
+        rows = {r["code"]: r for r in sl["actionable"] + sl["left_watch"]}
+        self.assertAlmostEqual(rows["2330"]["cb_dilution_pct"], 10.0)
+        self.assertAlmostEqual(rows["2330"]["buy_proxy"], (5 / 1.1 * 25 / 100 - 1) * 100)
+        self.assertEqual(rows["2330"]["proxy_basis"], "per_p50")
+        self.assertNotIn("2330", sl["tier_a"])
+        self.assertTrue(all(r["cb_dilution_pct"] == 0.0 and r["buy_proxy"] == 25.0
+                            for c, r in rows.items() if c != "2330"))
+
+    def test_past_asof_without_convertibles_snapshot(self):     # Review Focus 4: no older week cached it
+        root = Path(tempfile.mkdtemp(dir=self.tmp.name))
+        f = self.copy_fetcher(World(), keep=lambda key: key[0] != "convertibles")
+        code, out = run_main(["--asof", "2026-11-13", "--root", str(root)], f, "2026-11-21")
+        self.assertEqual(code, 0, out)
+        self.assertIn("no convertibles snapshot cached for 2026-11-13", out)
+        sl = json.loads((screens_dir(root) / "2026-w46" / "shortlist.json").read_text(encoding="utf-8"))
+        listed = sl["actionable"] + sl["left_watch"]
+        self.assertTrue(listed)
+        self.assertTrue(all(r["cb_dilution_pct"] is None and CB_GAP in r["deep"]["gaps"] and r["buy_proxy"] == 25.0
+                            for r in listed))
 
     def test_panel_drops_codes_outside_the_master(self):     # warrants once made the panel about 1.8 GB
         class WarrantWorld(World):

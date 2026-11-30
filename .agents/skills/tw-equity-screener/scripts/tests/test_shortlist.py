@@ -11,10 +11,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from shared import NotPublishedError, QuotaError  # noqa: E402
-from shortlist import DEEP_FIELDS, buy_proxy, deep_metrics, select, tier  # noqa: E402
+from shortlist import DEEP_FIELDS, buy_proxy, cb_dilution, deep_metrics, select, tier  # noqa: E402
 
 BUILD = {"gaps": ["g1"], "price": {"metrics": {"close": 120.0}},
-         "valuation": {"PER": {"p50": 15.0, "current_percentile": 40.0}, "PBR": {"current_percentile": 55.0}},
+         "valuation": {"PER": {"p50": 15.0, "current_percentile": 40.0},
+                       "PBR": {"current": 2.0, "p90": 3.0, "current_percentile": 55.0}},
          "financials": {"core_baseline": {"ntm_eps": 10.0, "applicable": True, "high_volatility": False},
                         "cash_conversion": 0.9},
          "institutional": {"cost_zone": {"low": 100.0, "high": 110.0}}}
@@ -61,14 +62,35 @@ class Select(unittest.TestCase):
         self.assertEqual(left, [f"F{i}" for i in range(1, 11)])
 
 
+DM = {"cb_applicable": True, "ntm_eps": 10, "per_p50": 15, "close": 120, "pbr_now": 2.0, "pbr_p90": 3.0}
+
+
 class Proxy(unittest.TestCase):
-    def test_buy_proxy(self):
-        self.assertAlmostEqual(buy_proxy({"cb_applicable": True, "ntm_eps": 10, "per_p50": 15, "close": 120}), 25.0)
+    def test_buy_proxy(self):                           # PER leg 1.25 is below PBR leg 1.5
+        proxy, basis = buy_proxy(DM)
+        self.assertAlmostEqual(proxy, 25.0)
+        self.assertEqual(basis, "per_p50")
+
+    def test_buy_proxy_capped_at_pbr_p90(self):         # 9933 at w48: the PER leg alone gave +120.1%
+        proxy, basis = buy_proxy({"cb_applicable": True, "ntm_eps": 6.33, "per_p50": 18.81, "close": 54.1,
+                                  "pbr_now": 1.99, "pbr_p90": 2.2})
+        self.assertAlmostEqual(proxy, (2.2 / 1.99 - 1) * 100)
+        self.assertEqual(basis, "pbr_p90")
+
+    def test_buy_proxy_tie_is_per_basis(self):          # both legs 1.25
+        self.assertEqual(buy_proxy(dict(DM, pbr_p90=2.5))[1], "per_p50")
 
     def test_buy_proxy_none_when_not_applicable(self):
-        dm = {"cb_applicable": True, "ntm_eps": 10, "per_p50": 15, "close": 120}
-        for change in ({"cb_applicable": False}, {"ntm_eps": -1}, {"per_p50": 0}, {"close": None}, {"ntm_eps": None}):
-            self.assertIsNone(buy_proxy(dict(dm, **change)), change)
+        for change in ({"cb_applicable": False}, {"ntm_eps": -1}, {"per_p50": 0}, {"close": None}, {"ntm_eps": None},
+                       {"pbr_now": None}, {"pbr_now": -0.5}, {"pbr_p90": 0}):
+            self.assertEqual(buy_proxy(dict(DM, **change)), (None, None), change)
+
+    def test_dilution_lowers_only_the_per_leg(self):
+        self.assertAlmostEqual(buy_proxy(DM, 0.25)[0], 0.0)                           # 10 ÷ 1.25 × 15 ÷ 120
+        capped = dict(DM, close=100.0, pbr_p90=2.4)                                    # PER leg 1.5, PBR leg 1.2
+        proxy, basis = buy_proxy(capped, 0.1)
+        self.assertAlmostEqual(proxy, 20.0)
+        self.assertEqual(basis, "pbr_p90")
 
     def test_tier_rules(self):
         self.assertEqual(tier("actionable", True, set(), 16.0), "A")
@@ -80,6 +102,26 @@ class Proxy(unittest.TestCase):
         self.assertEqual(tier("actionable", True, {"tib", "cash_offering", "exception_lane"}, 30.0), "A")
         for flag in ("disposition", "periodic_auction", "one_off_revenue"):
             self.assertEqual(tier("actionable", True, {flag}, 30.0), "B", flag)
+
+
+BOND = {"bond": "99332", "outstanding": 5_999_900_000.0, "conversion_price": 51.8, "end": "2029-07-23"}
+
+
+class Dilution(unittest.TestCase):
+    def test_cb_dilution_in_the_money(self):
+        self.assertAlmostEqual(cb_dilution([BOND], 54.1, 962_011_700, "2026-11-27"),
+                               5_999_900_000 / 51.8 / 962_011_700)
+
+    def test_cb_dilution_skips_out_of_money_and_ended(self):
+        self.assertEqual(cb_dilution([BOND], 51.8, 1e9, "2026-11-27"), 0.0)          # at the price is not in the money
+        self.assertEqual(cb_dilution([dict(BOND, end="2026-11-26")], 54.1, 1e9, "2026-11-27"), 0.0)
+        self.assertEqual(cb_dilution([dict(BOND, end="2026-11-27")], 54.1, 1e9, "2026-11-27"),
+                         5_999_900_000 / 51.8 / 1e9)                                   # convertible through its end date
+        self.assertEqual(cb_dilution([], None, None, "2026-11-27"), 0.0)
+
+    def test_cb_dilution_unknown(self):
+        self.assertIsNone(cb_dilution([BOND], None, 1e9, "2026-11-27"))
+        self.assertIsNone(cb_dilution([BOND], 54.1, None, "2026-11-27"))
 
 
 class Deep(unittest.TestCase):
@@ -98,7 +140,8 @@ class Deep(unittest.TestCase):
             self.assertEqual(json.loads(path.read_text(encoding="utf-8")), BUILD)
         self.assertEqual(calls, [("2330", [], "2026-11-20")])
         self.assertEqual(first, second)
-        self.assertEqual(first, {"close": 120.0, "per_p50": 15.0, "per_pct": 40.0, "pbr_pct": 55.0, "ntm_eps": 10.0,
+        self.assertEqual(first, {"close": 120.0, "per_p50": 15.0, "per_pct": 40.0, "pbr_pct": 55.0, "pbr_now": 2.0, "pbr_p90": 3.0,
+                                 "ntm_eps": 10.0,
                                  "cb_applicable": True, "cb_high_vol": False, "cash_conversion": 0.9,
                                  "cost_zone": {"low": 100.0, "high": 110.0}, "gaps": ["g1"]})
 
@@ -134,7 +177,7 @@ class Deep(unittest.TestCase):
             self.assertFalse((Path(tmp) / "finmind").exists())
         self.assertEqual(dm, dict(dict.fromkeys(DEEP_FIELDS),
                                   gaps=["deep metrics unavailable: IndexError: list index out of range"]))
-        self.assertIsNone(buy_proxy(dm))
+        self.assertEqual(buy_proxy(dm), (None, None))
         self.assertIn("deep metrics unavailable for 2330", out.getvalue())
 
     def test_network_and_unpublished_errors_propagate(self):     # a rerun resumes from the cache

@@ -49,7 +49,7 @@ The footer carries the data sources, `asof`, `methodology_version`, the model an
 | --- | --- |
 | `funnel.json` | `counts` {L0, L0_full, L0_watch, L1–L6}; `statuses` {status: n}; `sectors` {industry: n, rev_breadth, rev_yoy3, rel_ret13, trend_breadth, score, unfavoured}; `regime`; `closed_dates` (skipped calendar closures); `params`; `forward` {`stats`: `forward_stats` rows, `buy_conversion`} |
 | `funnel.json` `params` | `score.PARAMS` plus `shortlist` {enter, stay, cap, left_n, tier_a_proxy}. The method text, the layer notes, and the leads print their numbers from here. |
-| `shortlist.json` | `actionable`, `left_watch`: rows {code, name, industry, rank, rank_trend, composite, groups {growth, valuation, quality, flow, persistence}, flags, deep, buy_proxy, tier, command}; `tier_a`: codes |
+| `shortlist.json` | `actionable`, `left_watch`: rows {code, name, industry, rank, rank_trend, composite, groups {growth, valuation, quality, flow, persistence}, flags, deep, buy_proxy, proxy_basis, cb_dilution_pct, tier, command}; `tier_a`: codes |
 | `diff.json` | `entered`, `exited`, `rank_delta`, `streak`, `composite_delta`, `reports` |
 | `events.json` | `new`, `exits`, `code_reuse` (keys); `info` {key: {name, market}} for the new and exit keys; `listings` {code, name, from, to} (Emerging to TWSE or TPEx); `transfers` {code, from, to}; `renames`; `status_changes`; `reconciliation`. The changes section counts each kind and lists every event by name in 上市櫃異動. |
 | `watch.json` | `upcoming`, `recent`, `emerging` (the `watch_tables` rows) |
