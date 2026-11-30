@@ -36,6 +36,7 @@ Section ids, in order: `summary`, `tier-a`, `shortlist`, `changes`, `sectors`, `
 | `data-kpi="regime"` | summary | `regime_label(funnel.regime)`: 站上季線 or 跌破季線, plus （轉折） on a transition, or 資料不足 |
 | `data-layer="{layer}"` | funnel | the count of each of L0, L0_full, L0_watch, L1–L6 |
 | `data-code="{code}"` | tier-a | one row per `tier_a` code, holding `<code>/tw-equity-report {code}</code>` |
+| `代理值依據` to `CB 稀釋` columns | tier-a | after the BUY proxy: the binding leg (`proxy_basis`, as PER P50 or PBR P90, else —), then the `deep` NTM EPS, PER P50, close, current PBR, and PBR P90, and `cb_dilution_pct` to 1 decimal with %; 無資料 for a missing figure |
 | `最新報告` column | tier-a, shortlist | `diff.json` `reports[code]`: rating·action linked to the report (`../equity/…`), then the date; `無` when the code has none |
 | `分數變化` column | shortlist | `diff.json` `composite_delta[code]`, signed to 2 decimals with a `data-dir` hook |
 | `data-dir="up\|down\|flat"` | any signed figure | `derive.sign_dir` of BUY proxy, rank delta, composite delta, sector score, revenue YoY, relative return, and excess return |

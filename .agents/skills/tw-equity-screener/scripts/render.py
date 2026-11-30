@@ -189,18 +189,28 @@ def stock(code, name):
     return f'<span class="num">{esc(code)}</span> {esc(name or "")}'.rstrip()
 
 
+PROXY_BASIS = {"per_p50": "PER P50", "pbr_p90": "PBR P90"}
+PROXY_INPUTS = (("NTM EPS", "ntm_eps"), ("PER P50", "per_p50"), ("收盤", "close"), ("PBR", "pbr_now"),
+                ("PBR P90", "pbr_p90"))
+
+
 def sec_tier_a(d, notes):
     rows = {r["code"]: r for r in d["shortlist"].get("actionable", [])}
     out = []
     for code in d["shortlist"].get("tier_a", []):
         r = rows.get(code, {"code": code})
+        deep = r.get("deep") or {}
         cells = [(stock(code, r.get("name")), False), (f"<code>/tw-equity-report {esc(code)}</code>", False),
-                 (signed(r.get("buy_proxy")), True), (fmt_int(r.get("rank")), True), (fixed(r.get("composite")), True),
+                 (signed(r.get("buy_proxy")), True), (PROXY_BASIS.get(r.get("proxy_basis"), "—"), False)]
+        cells += [(fixed(deep.get(key)), True) for _, key in PROXY_INPUTS]
+        cells += [(fixed(r.get("cb_dilution_pct"), 1, "%"), True),
+                  (fmt_int(r.get("rank")), True), (fixed(r.get("composite")), True),
                  (esc(r.get("industry") or ""), False), (esc(flags_zh(r.get("flags"))), False),
                  (report_cell(d["diff"].get("reports", {}).get(code)), False), (esc(notes.get(code, "")), None)]
         out.append((cells, f' data-code="{esc(code)}"'))
-    head = [("股票", False), ("下一步", False), ("BUY 代理值", True), ("排名", True), ("綜合分數", True), ("產業", False),
-            ("標記", False), ("最新報告", False), ("備註", False)]
+    head = [("股票", False), ("下一步", False), ("BUY 代理值", True), ("代理值依據", False)]
+    head += [(label, True) for label, _ in PROXY_INPUTS] + [("CB 稀釋", True)]
+    head += [("排名", True), ("綜合分數", True), ("產業", False), ("標記", False), ("最新報告", False), ("備註", False)]
     n = numbers(d["funnel"]["params"])
     return (f'<section id="tier-a"><h2>Tier A</h2>'
             f'<p class="lead">BUY 代理值高於 {n["tier_a_proxy"]}%、通過趨勢閘門且沒有紅旗的可行動名單，下一步跑完整個股報告。</p>'

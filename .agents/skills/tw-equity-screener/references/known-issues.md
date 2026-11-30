@@ -22,7 +22,6 @@ Open defects and gaps in `tw-equity-screener`, kept here so they can be schedule
 | D1 | validation | There is no measure of each group's forward contribution. | deadline | no (new tool) |
 | M7 | watch track | Long-suspended old stocks show as new listings. | normal | yes |
 | M9 | MOPS | A failed refresh exits 3 even when a cached copy exists. | normal | no |
-| M11 | page | The Tier A row omits the BUY proxy inputs and its binding leg. | normal | no |
 | M14 | run timing | A Friday-afternoon run keeps exiting 3. | normal | no |
 | M15 | point in time | The MOPS refresh keys on asof, so later data leaks into past weeks. | normal | yes |
 | M19 | cache | Nothing ever prunes the raw cache, so it grows about 5-8 MB a week. | normal | no |
@@ -58,12 +57,6 @@ Open defects and gaps in `tw-equity-screener`, kept here so they can be schedule
 - **Where:** `scripts/mops.py` `fetch_revenue` and `fetch_income`.
 - **Effect:** when a refresh fails validation, for example on a MOPS throttle page, the whole run exits 3 even though an older cached copy of the page exists.
 - **Fix:** fall back to the cached copy and record a gap in the week's output.
-
-### M11. The Tier A row omits the BUY proxy inputs
-
-- **Where:** `scripts/render.py` `sec_tier_a`.
-- **Effect:** the page shows the BUY proxy but not its inputs: NTM EPS, the 5-year PER P50, the close, the current PBR and PBR P90, and the CB dilution (`cb_dilution_pct`), nor which leg binds (`proxy_basis`). The reader cannot check the number before spending a `/tw-equity-report` run, and the spec 4.9 handoff asks for them.
-- **Fix:** add these columns from the `shortlist.json` row: its deep metrics, `cb_dilution_pct`, and `proxy_basis`.
 
 ### M14. A Friday-afternoon run keeps exiting 3
 

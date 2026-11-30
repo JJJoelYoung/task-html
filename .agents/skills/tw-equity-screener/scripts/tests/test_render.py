@@ -235,6 +235,26 @@ class Page(unittest.TestCase):
                 self.assertIn(">最新報告<", body)
                 self.assertIn(link, body)
 
+    def test_tier_a_shows_proxy_inputs(self):          # known issue M11: the reader checks the proxy first
+        path = self.page.parent.parent.parent / "scripts" / "screens" / WEEK / "shortlist.json"
+        sl = json.loads(path.read_text(encoding="utf-8"))
+        sl["actionable"][0].update(proxy_basis="pbr_p90", cb_dilution_pct=12.04,
+                                   deep={"ntm_eps": 12.3, "per_p50": 18.5, "close": 200.0, "pbr_now": 3.1,
+                                         "pbr_p90": 2.4, "gaps": []})
+        path.write_text(json.dumps(sl, ensure_ascii=False), encoding="utf-8")
+        tier_a = re.search(r'<section id="tier-a">(.*?)</section>', render(path.parent, self.root)
+                           .read_text(encoding="utf-8"), re.S).group(1)
+        self.assertIn('>BUY 代理值</th><th scope="col">代理值依據</th><th scope="col" class="num">NTM EPS</th>'
+                      '<th scope="col" class="num">PER P50</th><th scope="col" class="num">收盤</th>'
+                      '<th scope="col" class="num">PBR</th><th scope="col" class="num">PBR P90</th>'
+                      '<th scope="col" class="num">CB 稀釋</th><th scope="col" class="num">排名<', tier_a)
+        self.assertIn('<td>PBR P90</td><td class="num">12.30</td><td class="num">18.50</td><td class="num">200.00</td>'
+                      '<td class="num">3.10</td><td class="num">2.40</td><td class="num">12.0%</td>', tier_a)
+
+    def test_tier_a_row_without_pbr_fields_renders(self):   # weeks before methodology 1.3 carry no PBR legs
+        tier_a = re.search(r'<section id="tier-a">(.*?)</section>', self.text, re.S).group(1)
+        self.assertIn('<td>—</td>' + '<td class="num">無資料</td>' * 6, tier_a)
+
     def test_universe_events_listed_by_name(self):    # the page once showed counts only
         changes = re.search(r'<section id="changes">(.*?)</section>', self.text, re.S).group(1)
         self.assertRegex(changes, r"<dt>興櫃轉上市櫃</dt><dd[^>]*>1<")
