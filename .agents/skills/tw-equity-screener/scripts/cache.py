@@ -9,6 +9,7 @@ date, block page) raises `NoDataError` and is never cached.
 import gzip
 import http.client
 import os
+import ssl
 import time
 import urllib.error
 import urllib.parse
@@ -26,12 +27,28 @@ def cache_root():
     return Path(env) if env else Path.home() / ".cache" / "tw-equity-screener"
 
 
+# Since 2026-11-30, mopsov.twse.com.tw negotiates only AES256-GCM-SHA384 (TLS 1.2, RSA key exchange), which
+# Python's default context leaves out. That host alone gets the default context plus this one cipher; certificates
+# and host names are still verified.
+EXTRA_CIPHER_HOSTS = {"mopsov.twse.com.tw": "AES256-GCM-SHA384"}
+
+
+def open_url(request, timeout):
+    """urllib.request.urlopen, adding the one cipher EXTRA_CIPHER_HOSTS names for its host."""
+    extra = EXTRA_CIPHER_HOSTS.get(urllib.parse.urlsplit(request.full_url).hostname)
+    context = None
+    if extra:
+        context = ssl.create_default_context()
+        context.set_ciphers(":".join([c["name"] for c in context.get_ciphers()] + [extra]))
+    return urllib.request.urlopen(request, timeout=timeout, context=context)
+
+
 class NoDataError(RuntimeError):
     """The source answered without the expected table: a holiday, an unpublished date, or a block page."""
 
 
 class Fetcher:
-    def __init__(self, root=None, pause_s=3.0, opener=urllib.request.urlopen, sleep=time.sleep):
+    def __init__(self, root=None, pause_s=3.0, opener=open_url, sleep=time.sleep):
         self.root = Path(root) if root is not None else cache_root()
         self.pause_s = pause_s
         self.opener = opener

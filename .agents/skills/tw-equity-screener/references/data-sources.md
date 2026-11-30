@@ -5,6 +5,7 @@ Every endpoint the screen reads, and how it reads each one. `scripts/cache.py` f
 ## 0. Fetch rules
 
 - Requests to `twse.com.tw`, `tpex.org.tw`, `mopsov.twse.com.tw`, and `isin.twse.com.tw` are spaced at least 3 s apart, sent with User-Agent `Mozilla/5.0 (compatible; tw-equity-screener)`, and time out after 60 s. A network error or HTTP 5xx is retried 3 times, after 10, 30, and 90 s.
+- TLS uses Python's default context, except that `mopsov.twse.com.tw` also gets the cipher `AES256-GCM-SHA384` (`EXTRA_CIPHER_HOSTS` in `scripts/cache.py`); certificates and host names are always verified.
 - The raw cache is `raw/{source}/{key}.gz` under `TW_SCREENER_CACHE`, or under `~/.cache/tw-equity-screener` when that is unset. It is never committed.
 - A response is cached only after it validates. A holiday, an unpublished date, or a block page fails validation, raises `NoDataError` (exit 3), and is never cached.
 - A cached response is served without a request, except for the MOPS rows marked as refreshed and the partial corporate-action months (section 2).
@@ -125,3 +126,4 @@ The token comes from `FINMIND_TOKEN` when it is set. A quota error exits 2; deep
 | **Events on dates without a close**: some events fall on a market closure (2026-07-10 for 8 stocks; 2026-10-23 for 2028 and 6931), others on a day the stock did not trade. | The event takes effect at the stock's next close (methodology section 1). |
 | **No TPEx par-value table**: `bulletin/parValueChange` returns 404. | FinMind `TaiwanStockParValueChange` covers both boards; TWSE's TWTB8U is not read, so no change counts twice. |
 | **FinMind capital reductions refused**: `TaiwanStockCapitalReductionReferencePrice` is refused at the register level, although the FinMind docs mark it Free. | The exchange reduction tables are read instead. |
+| **MOPS TLS cipher**: since the afternoon of 2026-11-30, `mopsov.twse.com.tw` negotiates only `AES256-GCM-SHA384` (TLS 1.2, RSA key exchange), which Python's default context leaves out, so every MOPS request failed with `SSLV3_ALERT_HANDSHAKE_FAILURE`. `curl` on Windows (Schannel) still connected. | `scripts/cache.py` `open_url` adds that one cipher for that host only. |

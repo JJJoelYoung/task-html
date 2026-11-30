@@ -2,15 +2,17 @@
 
 import http.client
 import os
+import ssl
 import sys
 import tempfile
 import unittest
 import urllib.error
+import urllib.request
 from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from cache import Fetcher, NoDataError, cache_root  # noqa: E402
+from cache import Fetcher, NoDataError, cache_root, open_url  # noqa: E402
 
 URL = "https://example.test/table"
 UA = "Mozilla/5.0 (compatible; tw-equity-screener)"
@@ -158,6 +160,32 @@ class FetcherTest(unittest.TestCase):
     def test_cache_root_env_override(self):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"TW_SCREENER_CACHE": tmp}):
             self.assertEqual(cache_root(), Path(tmp))
+
+
+
+class Tls(unittest.TestCase):
+    def open(self, url):
+        with mock.patch.object(urllib.request, "urlopen", return_value="response") as urlopen:
+            self.assertEqual(open_url(urllib.request.Request(url), timeout=60), "response")
+        (request,), kwargs = urlopen.call_args
+        self.assertEqual((request.full_url, kwargs["timeout"]), (url, 60))
+        return kwargs["context"]
+
+    def test_mops_gets_its_one_extra_cipher(self):       # mopsov offers only AES256-GCM-SHA384 since 2026-11-30
+        context = self.open("https://mopsov.twse.com.tw/mops/web/ajax_t163sb04")
+        names = {c["name"] for c in context.get_ciphers()}
+        default = {c["name"] for c in ssl.create_default_context().get_ciphers()}
+        self.assertEqual(names - default, {"AES256-GCM-SHA384"})
+        self.assertLessEqual(default, names)
+        self.assertEqual((context.verify_mode, context.check_hostname), (ssl.CERT_REQUIRED, True))
+
+    def test_other_hosts_keep_the_default_context(self):
+        for url in ("https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX", "https://www.tpex.org.tw/openapi/v1/x",
+                    "https://isin.twse.com.tw/isin/C_public.jsp?strMode=2"):
+            self.assertIsNone(self.open(url), url)
+
+    def test_fetcher_opens_through_open_url(self):
+        self.assertIs(Fetcher(root=".").opener, open_url)
 
 
 if __name__ == "__main__":
