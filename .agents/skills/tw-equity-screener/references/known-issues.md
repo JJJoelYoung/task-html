@@ -1,6 +1,6 @@
 # Known Issues
 
-Open defects and gaps in `tw-equity-screener`, kept here so they can be scheduled and fixed. The final code review of 2026-11-25 (commits `ab378ab..fbca79a`) found them. Its blocking findings I1, I2, I3, and I5 were fixed in `2b1fbb5`. Everything below is still open.
+Open defects and gaps in `tw-equity-screener`, kept here so they can be scheduled and fixed. Most come from the final code review of 2026-11-25 (commits `ab378ab..fbca79a`), whose blocking findings I1, I2, I3, and I5 were fixed in `2b1fbb5`. M20 comes from the first live backfill (2026-11-28), M21 from week 2026-w48, and M23 from methodology 1.3. Everything below is still open.
 
 **Using this file:**
 - Each entry names the function, not a line number, because line numbers drift.
