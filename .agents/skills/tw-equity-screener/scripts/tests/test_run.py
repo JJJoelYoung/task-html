@@ -96,8 +96,9 @@ class World:
     """Every source a run reads, generated from STOCKS. The switches break one source each."""
 
     def __init__(self, duplicate_isin=False, tpex_per_lag=False, closed=(), twse_missing=(), bonds=(OTM_BOND,),
-                 events=()):
+                 events=(), transfers=None):
         self.duplicate_isin, self.tpex_per_lag, self.bonds = duplicate_isin, tpex_per_lag, list(bonds)
+        self.transfers = dict(transfers or {})  # code -> (ISO date, new ISIN market); MOPS keeps the old board
         self.events = list(events)              # (corporate source, ISO date, code, prior close, reference)
         self.closed, self.twse_missing = set(closed), set(twse_missing)     # no quotes on both boards / on TWSE
         self.stocks = [dict(zip(FIELDS, s)) for s in STOCKS]
@@ -162,8 +163,16 @@ class World:
     def taiex(self, d):
         return round(20000 * math.exp(0.0005 * (date.fromisoformat(d) - ORIGIN).days), 2)
 
+    def market(self, s, d):
+        moved = self.transfers.get(s["code"])
+        return moved[1] if moved and d >= moved[0] else s["market"]
+
+    def isin_listed(self, s, d):
+        moved = self.transfers.get(s["code"])
+        return moved[0].replace("-", "/") if moved and d >= moved[0] else LISTED.get(s["code"], "2000/01/03")
+
     def on(self, d, board):
-        return [s for s in self.stocks if BOARD[s["market"]] == board and self.listed(s) <= d
+        return [s for s in self.stocks if BOARD[self.market(s, d)] == board and self.listed(s) <= d
                 and (s["code"], d) not in GAPS]
 
     def twse_quotes(self, d):
@@ -226,11 +235,11 @@ class World:
                 "tables": [{"fields": TPEX_PER_FIELDS, "data": rows}]}
 
     def isin(self, mode, asof):
-        rows = [s for s in self.stocks if ISIN_MODE[s["market"]] == mode and self.listed(s) <= asof]
+        rows = [s for s in self.stocks if ISIN_MODE[self.market(s, asof)] == mode and self.listed(s) <= asof]
         if self.duplicate_isin and mode == 2:
             rows.append(rows[0])
         cells = "".join(f"<tr><td>{s['code']}　{s['name']}</td><td>TW{s['code']:0>9}0</td>"
-                        f"<td>{LISTED.get(s['code'], '2000/01/03')}</td><td>{s['market']}</td><td>{s['industry']}</td>"
+                        f"<td>{self.isin_listed(s, asof)}</td><td>{self.market(s, asof)}</td><td>{s['industry']}</td>"
                         f"<td>ESVUFR</td><td></td></tr>" for s in rows)
         return f"<table><tr><td>有價證券代號及名稱</td></tr>{cells}</table>"
 
@@ -412,6 +421,25 @@ class PanelCodes(unittest.TestCase):    # the price panel keeps only the codes a
                 "week,asof,list,code,close\n2026-w41,2026-10-09,actionable,1312,10\n"
                 "2026-w44,2026-10-30,actionable,9998,10\n", encoding="utf-8")
             self.assertEqual(run.panel_codes({"2330"}, root), {"2330", "1312", "1316", "9998"})
+
+
+class Transfers(unittest.TestCase):     # known issue M18: a board change between two weekly runs
+    def test_transfer_and_listing_between_two_weeks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "repo"
+            make_portal(root)
+            world = World(transfers={"6488": ("2026-11-18", "上市"), "7777": ("2026-11-17", "上櫃")})
+            f = MemoryFetcher(world, Path(tmp) / "cache")
+            for argv, today in ((["--backfill"], "2026-11-14"), ([], "2026-11-21")):
+                code, out = run_main([*argv, "--root", str(root)], f, today)
+                self.assertEqual(code, 0, out)
+            folder = screens_dir(root) / "2026-w47"
+            events = json.loads((folder / "events.json").read_text(encoding="utf-8"))
+            self.assertEqual(events["transfers"], [{"code": "6488", "from": "tpex", "to": "twse"}])
+            self.assertEqual(events["listings"], [{"code": "7777", "name": "辰興", "from": "emerging", "to": "tpex"}])
+            self.assertEqual((events["new"], events["exits"]), (["6998@2026-11-17"], []))
+            status = {r["code"]: r["status"] for r in read_csv(folder / "universe.csv")}
+            self.assertTrue(status["6488"] == "ranked" or status["6488"].startswith("shortlist_"), status["6488"])
 
 
 class Pipeline(unittest.TestCase):

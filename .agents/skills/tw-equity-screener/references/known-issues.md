@@ -25,7 +25,6 @@ Open defects and gaps in `tw-equity-screener`, kept here so they can be schedule
 | M11 | page | The Tier A row omits the BUY proxy inputs and its binding leg. | normal | no |
 | M14 | run timing | A Friday-afternoon run keeps exiting 3. | normal | no |
 | M15 | point in time | The MOPS refresh keys on asof, so later data leaks into past weeks. | normal | yes |
-| M18 | tests | No end-to-end test covers a board transfer between two weeks. | normal | no |
 | M19 | cache | Nothing ever prunes the raw cache, so it grows about 5-8 MB a week. | normal | no |
 | M20 | MOPS | A throttle page during a cold backfill exits 3 as "not published". | normal | no |
 | M21 | BUY proxy | NTM revenue extrapolates past YoY a second time, so hypergrowth names get an inflated NTM EPS. | normal | yes |
@@ -79,12 +78,6 @@ Open defects and gaps in `tw-equity-screener`, kept here so they can be schedule
   - The refresh rule keys on asof, not today. Rerunning an old asof fetches today's MOPS pages, so companies that filed later leak into a past week.
   - A weekday-morning live run caches today's ISIN lists and snapshots under the previous trading day's key.
 - **Fix:** key the refresh rule on the fetch date, and keep the fetch date with each cached page. Cache the ISIN lists and snapshots under the date they were fetched, and read the newest copy fetched on or before the run's cutoff.
-
-### M18. No test covers a board transfer between two weeks
-
-- **Where:** `scripts/tests/test_run.py`.
-- **Effect:** the transfer path through `universe.events`, `status_changes`, and the invariants is tested only in unit tests. A regression in how `run.py` joins them would go unnoticed.
-- **Fix:** add an end-to-end test where one code moves from TPEx to TWSE between two runs. Assert one transfer, no exit or listing, and passing invariants. Add an Emerging-to-listed case as well, which counts as one listing.
 
 ### M19. Nothing ever prunes the raw cache
 
