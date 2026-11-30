@@ -7,12 +7,23 @@ Open defects and gaps in `tw-equity-screener`, kept here so they can be schedule
 - "Changes output: yes" means the fix changes scores, lists, or statistics. Such a fix needs the user's approval, a `METHODOLOGY_VERSION` bump in `scripts/history.py`, and a changelog line in [methodology.md](methodology.md) (SKILL.md, Rules).
 - When an issue is fixed, delete its entry and give the commit in the changelog or the commit message. When a new one is found, add it with the next free number.
 
-## Deadlines
+## Deadlines and plan
 
-| ID | Due | Why |
-| --- | --- | --- |
-| I4 | before about 2027-11 (week 52) | Forward stats turn into a rolling window of about 56 weeks. |
-| D1 | before about 2027-05 (week 26) | The persistence-group review in methodology section 10 needs a way to measure it. |
+| ID | Planned | Due | Why |
+| --- | --- | --- | --- |
+| M24 | before the 2026-12-06 scheduled run, if possible | none | A scheduled run that meets an exchange block ends with a traceback. |
+| I4 | mid to late 2027-01, with D1 | before about 2027-11 (week 52) | Forward stats turn into a rolling window of about 56 weeks. |
+| D1 | mid to late 2027-01, with I4 | before about 2027-05 (week 26) | The persistence-group review in methodology section 10 needs a way to measure it. |
+
+Planned order (set 2026-11-30):
+1. M24, a small fix that changes no output.
+2. Three or four weekly runs on methodology 1.4, so its copy rules (M15) and cache prune (M19) meet live data before the next change.
+3. I4 and D1 together, before the Lunar New Year break.
+   - By then the w48 to w51 cohorts have matured 4-week outcomes, so D1's rank IC can be checked on real data.
+   - Both read the forward outcomes, so their format is designed once.
+   - Waiting loses nothing: every week's `scores.csv` is committed, and `forward.csv` keeps every entry close.
+   - Finish D1 by about 2027-04, which leaves a month before the week-26 review. That review can judge only the 4-week (about 22 cohorts) and 13-week horizons.
+4. M23 waits for a free source of the current conversion price.
 
 ## Index
 
