@@ -53,16 +53,19 @@ def roc(iso):
     return f"{d.year - 1911}/{d.month:02d}/{d.day:02d}"
 
 
+ETF_ROWS = {"twse_twt49u": ("0050", "元大台灣50"), "tpex_exdailyq": ("006201", "元大富櫃50")}
+
+
 class Exchanges:
     """The four tables. Each answer lists the rows dated inside the requested range and echoes that range. Like the
-    live table, TWT49U always has an ETF row (0050) dated the range's first day unless `etf` is off."""
+    live tables, TWT49U and exDailyQ always have an ETF row dated the range's first day, for the sources in `etf`."""
 
     ROUTES = (("TWT49U", "twse_twt49u"), ("TWTAUU", "twse_twtauu"), ("exDailyQ", "tpex_exdailyq"),
               ("revivt", "tpex_revivt"))
 
     def __init__(self, etf=True):
         self.rows = {s: [] for s in SOURCES}        # source -> [(ISO date, cells)]
-        self.etf, self.urls, self.override = etf, [], {}
+        self.etf, self.urls, self.override = set(ETF_ROWS) if etf else set(), [], {}
 
     def add(self, source, iso, cells):
         self.rows[source].append((iso, padded(source, cells)))
@@ -92,10 +95,11 @@ class Exchanges:
         if source in self.override:
             return io.BytesIO(json.dumps(self.override[source](a, b), ensure_ascii=False).encode("utf-8"))
         rows = [cells for iso, cells in self.rows[source] if a <= iso <= b]
-        if source == "twse_twt49u" and self.etf:
+        if source in self.etf:
             d = date.fromisoformat(a)
-            rows.append(padded(source, [f"{d.year - 1911}年{d.month:02d}月{d.day:02d}日", "0050", "元大台灣50",
-                                        "100.00", "99.00"]))
+            day = (f"{d.year - 1911}年{d.month:02d}月{d.day:02d}日" if source == "twse_twt49u"
+                   else f"{d.year - 1911}/{d.month:02d}/{d.day:02d}")
+            rows.append(padded(source, [day, *ETF_ROWS[source], "100.00", "99.00"]))
         return io.BytesIO(json.dumps(body(source, a, b, rows), ensure_ascii=False).encode("utf-8"))
 
 
@@ -115,7 +119,8 @@ class Base(unittest.TestCase):
         with redirect_stdout(io.StringIO()) as out:
             events = fetch_events(self.fetcher, self.finmind, start, asof, today)
         self.out = out.getvalue()
-        return {c: v for c, v in events.items() if c != "0050"}
+        etfs = {code for code, _ in ETF_ROWS.values()}
+        return {c: v for c, v in events.items() if c not in etfs}
 
 
 class Spans(unittest.TestCase):
@@ -199,12 +204,20 @@ class Fetch(Base):
         self.assertEqual(self.ex.requests("twse_twtauu", "2026-10-01"), 1)
 
     def test_empty_past_twt49u_month_raises(self):       # Review Focus 1: a past month always lists ETF rows
-        self.ex.etf = False
+        self.ex.etf.discard("twse_twt49u")
         with self.assertRaises(NoDataError):
             self.fetch("2026-10-15", "2026-10-30", "2026-11-02")
         self.assertFalse(self.fetcher.has("twse_twt49u", "2026-10"))
         self.assertEqual(self.fetch("2026-11-02", "2026-11-27", "2026-11-28"), {})     # a partial month may be empty
         self.assertTrue(self.fetcher.has("twse_twt49u", "2026-11-partial"))
+
+    def test_empty_past_exdailyq_month_raises(self):     # final review: exDailyQ had 50-318 rows in every month too
+        self.ex.etf.discard("tpex_exdailyq")
+        with self.assertRaises(NoDataError):
+            self.fetch("2026-10-15", "2026-10-30", "2026-11-02")
+        self.assertFalse(self.fetcher.has("tpex_exdailyq", "2026-10"))
+        self.assertEqual(self.fetch("2026-11-02", "2026-11-27", "2026-11-28"), {})     # a partial month may be empty
+        self.assertTrue(self.fetcher.has("tpex_exdailyq", "2026-11-partial"))
 
     def test_echo_mismatch_raises(self):                  # a parameter the server ignored
         for source, answer in (

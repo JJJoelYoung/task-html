@@ -115,8 +115,8 @@ class World:
         return self.bonds
 
     def corporate(self, source, url):
-        """A corporate-action table for the URL's range, echoed as the live answers do. TWT49U always lists ETF 0050
-        on the range's first day, since a past TWT49U month always has rows."""
+        """A corporate-action table for the URL's range, echoed as the live answers do. TWT49U lists ETF 0050 and
+        exDailyQ ETF 006201 on the range's first day, since a past month of either always has rows."""
         q = {k: v[0] for k, v in urllib.parse.parse_qs(urllib.parse.urlsplit(url).query).items()}
 
         def iso(x):                     # 20261001, 2026/10/01, or ROC 115/10/01
@@ -133,8 +133,8 @@ class World:
 
         rows = [[cell(d), code, f"{before:.2f}", f"{ref:.2f}"] + ["--"] * (source in ("twse_twtauu", "tpex_revivt"))
                 for src, d, code, before, ref in self.events if src == source and a <= d <= b]
-        if source == "twse_twt49u":
-            rows.append([cell(a), "0050", "100.00", "99.00"])
+        if source in ("twse_twt49u", "tpex_exdailyq"):
+            rows.append([cell(a), "0050" if source == "twse_twt49u" else "006201", "100.00", "99.00"])
         fields = [f for f in corp.FIELDS[source] if f]
         a8, b8 = a.replace("-", ""), b.replace("-", "")
         if source.startswith("twse"):
@@ -645,7 +645,7 @@ class Pipeline(unittest.TestCase):
         with mock.patch.object(run.fa, "Panel", side_effect=capture):
             code, out = run_main(["--root", str(root)], f, "2026-11-21", finmind=with_par_value)
         self.assertEqual(code, 0, out)
-        self.assertEqual({c: v for c, v in panels[0].events.items() if c != "0050"},
+        self.assertEqual({c: v for c, v in panels[0].events.items() if c not in ("0050", "006201")},
                          {"1301": [("2026-07-01", 2.0)], "6488": [("2026-08-03", 0.98)], "2454": [("2026-09-07", 0.1)]})
         self.assertIn("corporate actions: ", out)
 

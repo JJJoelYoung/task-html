@@ -21,6 +21,7 @@ FIELDS = {        # source -> (date, code, prior close, reference, the cash-offe
     "tpex_exdailyq": ("除權息日期", "代號", "除權息前收盤價", "除權息參考價", None),
     "tpex_revivt": ("恢復買賣日期", "股票代號", "最後交易日之收盤價格", "減資恢復買賣開始日參考價格", "除權參考價"),
 }
+NEVER_EMPTY = {"twse_twt49u", "tpex_exdailyq"}  # ETF distributions put rows in every past month
 RANK = {"twse_twtauu": 0, "tpex_revivt": 0, PAR_VALUE: 1, "twse_twt49u": 2, "tpex_exdailyq": 2}   # lower wins
 
 
@@ -61,8 +62,9 @@ def _table(source, j):
 
 
 def validator(source, a, b, final):
-    """Valid when the answer echoes the range a..b and has the fields. TWSE's no-data answer is valid too, except for
-    a final TWT49U month: TWT49U lists ETF distributions every month, so an empty past month means the table broke."""
+    """Valid when the answer echoes the range a..b and has the fields; TWSE's no-data answer is valid too. A final
+    TWT49U or exDailyQ month must have rows: both list ETF distributions every month, so an empty past month means
+    the table broke, and caching it would hide that month for good."""
     a8, b8 = a.replace("-", ""), b.replace("-", "")
     need = FIELDS[source][:4]
 
@@ -75,7 +77,7 @@ def validator(source, a, b, final):
             return False
         if source.startswith("twse"):
             if j.get("stat") == NO_DATA:
-                return not (final and source == "twse_twt49u")
+                return not (final and source in NEVER_EMPTY)
             if j.get("stat") != "OK" or (j.get("strDate"), j.get("endDate")) != (a8, b8):
                 return False
         elif str(j.get("stat", "")).lower() != "ok" or j.get("date") != f"{a8}~{b8}":
@@ -83,7 +85,7 @@ def validator(source, a, b, final):
         table = _table(source, j)
         if table is None or not all(f in table[0] for f in need):
             return False
-        return not (final and source == "twse_twt49u" and not table[1])
+        return not (final and source in NEVER_EMPTY and not table[1])
 
     return validate
 
