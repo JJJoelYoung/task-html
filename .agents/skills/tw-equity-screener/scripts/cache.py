@@ -7,6 +7,7 @@ date, block page) raises `NoDataError` and is never cached.
 """
 
 import gzip
+import http.client
 import os
 import time
 import urllib.error
@@ -51,7 +52,10 @@ class Fetcher:
         if self._fetched:
             self.sleep(self.pause_s)
         self._fetched = True
-        text = self._request(url, form).decode(encoding)
+        try:
+            text = self._request(url, form).decode(encoding)
+        except UnicodeDecodeError as e:
+            raise NoDataError(f"{source}/{key}: the body is not {encoding} ({e.reason}) in {url}") from e
         if not validate(text):
             raise NoDataError(f"{source}/{key}: no expected table in {url}")
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -71,7 +75,7 @@ class Fetcher:
             except urllib.error.HTTPError as e:
                 if e.code < 500 or attempt == len(RETRY_WAITS_S):
                     raise
-            except (urllib.error.URLError, TimeoutError):
+            except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.IncompleteRead):
                 if attempt == len(RETRY_WAITS_S):
                     raise
             self.sleep(RETRY_WAITS_S[attempt])

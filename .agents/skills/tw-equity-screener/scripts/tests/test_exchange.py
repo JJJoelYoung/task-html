@@ -35,6 +35,11 @@ def tpex_per(date):
         "fields": TPEX_PER_FIELDS, "data": [["6488", "環球晶          ", "24.86", "7.70000000", 114, "1.74", "1.60", "115Q3"]]}]}
 
 
+def redated(name, day):
+    """A fixture's text with its top-level date set to the ISO `day`, as the exchange answers for that day."""
+    return json.dumps(dict(json.loads(fixture(name, "utf-8")), date=day.replace("-", "")), ensure_ascii=False)
+
+
 class FixtureFetcher:
     """Serves each source's fixture through the caller's own validator."""
 
@@ -43,7 +48,7 @@ class FixtureFetcher:
 
     def get(self, source, key, url, *, encoding, validate, **kw):
         self.calls.append((source, key, url))
-        text = fixture(FIXTURE_BY_SOURCE[source], "utf-8")
+        text = redated(FIXTURE_BY_SOURCE[source], key)
         if not validate(text):
             raise NoDataError(source)
         return text
@@ -52,13 +57,15 @@ class FixtureFetcher:
 class AsofFetcher:
     """Answers TWSE quotes with "no data" for the unpublished dates and a bare OK otherwise."""
 
-    def __init__(self, unpublished):
+    def __init__(self, unpublished, dated=None):
         self.unpublished = set(unpublished)
+        self.dated = dated or {}            # {ISO key: the payload date when it differs from the key}
         self.calls = []
 
     def get(self, source, key, url, *, encoding, validate, **kw):
         self.calls.append((source, key))
-        published = '{"stat": "OK", "tables": [{"title": "每日收盤行情", "data": [["2330"]]}]}'
+        published = json.dumps({"stat": "OK", "date": self.dated.get(key, key.replace("-", "")),
+                                "tables": [{"title": "每日收盤行情", "data": [["2330"]]}]})
         text = '{"stat": "很抱歉，沒有符合條件的資料!"}' if key in self.unpublished else published
         if not validate(text):
             raise NoDataError(key)
@@ -177,6 +184,24 @@ class FetchDay(unittest.TestCase):
             fetch_day(f, "2026-11-20", with_flows=True)
         self.assertFalse(f.has("twse_qfiis", "2026-11-20"))
 
+    def test_fetch_day_rejects_another_days_table(self):   # a table for another day would poison the cache
+        for target in FIXTURE_BY_SOURCE:
+            with self.subTest(source=target):
+                tmp = tempfile.TemporaryDirectory()
+                self.addCleanup(tmp.cleanup)
+
+                def opener(request, timeout, target=target):
+                    source = next(s for s, marker in (("twse_quotes", "MI_INDEX"), ("tpex_quotes", "dailyQuotes"),
+                                                      ("twse_t86", "T86"), ("tpex_insti", "dailyTrade"),
+                                                      ("twse_qfiis", "MI_QFIIS")) if marker in request.full_url)
+                    day = "2026-11-19" if source == target else "2026-11-20"
+                    return io.BytesIO(redated(FIXTURE_BY_SOURCE[source], day).encode("utf-8"))
+
+                f = Fetcher(root=tmp.name, pause_s=0, opener=opener, sleep=lambda s: None)
+                with self.assertRaises(NoDataError):
+                    fetch_day(f, "2026-11-20", with_flows=True)
+                self.assertFalse(f.has(target, "2026-11-20"))
+
     def test_fetch_day_without_flows_costs_two_requests(self):
         f = FixtureFetcher()
         day = fetch_day(f, "2026-11-20", with_flows=False)
@@ -239,6 +264,10 @@ class ResolveAsof(unittest.TestCase):
         self.assertEqual(resolve_asof(f, "2026-11-23", ["2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24"]),
                          "2026-11-20")
         self.assertEqual(f.calls, [("twse_quotes", "2026-11-23"), ("twse_quotes", "2026-11-20")])
+
+    def test_resolve_asof_steps_back_past_another_days_table(self):
+        f = AsofFetcher(set(), dated={"2026-11-23": "20261120"})
+        self.assertEqual(resolve_asof(f, "2026-11-23", self.DATES), "2026-11-20")
 
     def test_resolve_asof_gives_up_after_three_steps(self):
         f = AsofFetcher(self.DATES)

@@ -3,8 +3,8 @@
 Every table goes through `cache.Fetcher`, keyed by its ISO date. A response
 counts only when it carries rows: the exchanges answer a holiday or an
 unpublished date with a no-data status or an empty table, and caching either
-would poison that date (Review Focus 2). Valuation tables must also be dated
-the requested day, because those endpoints can answer with another day.
+would poison that date (Review Focus 2). Every table must also be dated the
+requested day, because an endpoint can answer with another day.
 """
 
 import json
@@ -162,17 +162,20 @@ def parse_valuation(twse_j, tpex_j):
 
 
 def fetch_day(fetcher, date, with_flows):
-    """Quotes for both boards, TAIEX, and managed stocks; flows and holdings only when `with_flows`."""
-    twse = _fetch(fetcher, "twse_quotes", TWSE_QUOTES, date, twse_ok)
-    tpex_quotes, managed = parse_tpex_quotes(_fetch(fetcher, "tpex_quotes", TPEX_QUOTES, date, tpex_ok))
+    """Quotes for both boards, TAIEX, and managed stocks; flows and holdings only when `with_flows`. Every table
+    must be dated `date`, so another day's answer is never cached under it."""
+    ymd = date.replace("-", "")
+    twse_day, tpex_day = _dated(twse_ok, ymd), _dated(tpex_ok, ymd)
+    twse = _fetch(fetcher, "twse_quotes", TWSE_QUOTES, date, twse_day)
+    tpex_quotes, managed = parse_tpex_quotes(_fetch(fetcher, "tpex_quotes", TPEX_QUOTES, date, tpex_day))
     quotes = {code: dict(q, market="twse") for code, q in parse_twse_quotes(twse).items()}
     quotes.update({code: dict(q, market="tpex") for code, q in tpex_quotes.items()})
     day = {"quotes": quotes, "taiex": parse_taiex(twse), "managed": managed, "flows": None, "holdings": None}
     if with_flows:
-        flows = parse_t86(_fetch(fetcher, "twse_t86", TWSE_T86, date, twse_ok))
-        flows.update(parse_tpex_insti(_fetch(fetcher, "tpex_insti", TPEX_INSTI, date, tpex_ok)))
+        flows = parse_t86(_fetch(fetcher, "twse_t86", TWSE_T86, date, twse_day))
+        flows.update(parse_tpex_insti(_fetch(fetcher, "tpex_insti", TPEX_INSTI, date, tpex_day)))
         day["flows"] = flows
-        day["holdings"] = parse_qfiis(_fetch(fetcher, "twse_qfiis", TWSE_QFIIS, date, twse_ok))
+        day["holdings"] = parse_qfiis(_fetch(fetcher, "twse_qfiis", TWSE_QFIIS, date, twse_day))
     return day
 
 
@@ -206,11 +209,12 @@ def traded(fetcher, date):
 
 
 def resolve_asof(fetcher, today, trading_dates):
-    """The latest trading date on or before `today` whose TWSE quotes validate, stepping back at most 3 dates."""
+    """The latest trading date on or before `today` whose TWSE quotes validate and are dated that day, stepping back
+    at most 3 dates."""
     candidates = sorted((d for d in trading_dates if d <= today), reverse=True)[:ASOF_STEP_BACKS + 1]
     for i, day in enumerate(candidates):
         try:
-            _fetch(fetcher, "twse_quotes", TWSE_QUOTES, day, twse_ok)
+            _fetch(fetcher, "twse_quotes", TWSE_QUOTES, day, _dated(twse_ok, day.replace("-", "")))
             return day
         except NoDataError:
             if i == len(candidates) - 1:

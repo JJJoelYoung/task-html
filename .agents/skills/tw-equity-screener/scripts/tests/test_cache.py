@@ -1,5 +1,6 @@
 """Unit tests for cache.py with a scripted opener and a temporary cache root (no network)."""
 
+import http.client
 import os
 import sys
 import tempfile
@@ -19,11 +20,20 @@ def has_table(text):
     return "<table" in text
 
 
+class ReadFailure:
+    """An outcome whose connection opens but whose body read raises `exc`."""
+
+    def __init__(self, exc):
+        self.exc = exc
+
+
 class FakeResponse:
     def __init__(self, body):
         self._body = body
 
     def read(self):
+        if isinstance(self._body, ReadFailure):
+            raise self._body.exc
         return self._body
 
     def __enter__(self):
@@ -34,7 +44,8 @@ class FakeResponse:
 
 
 class FakeOpener:
-    """Plays scripted outcomes in order (the last one repeats): bytes to return, or an exception to raise."""
+    """Plays scripted outcomes in order (the last one repeats): bytes to return, an exception to raise, or a
+    ReadFailure."""
 
     def __init__(self, *outcomes):
         self.outcomes = list(outcomes)
@@ -108,6 +119,20 @@ class FetcherTest(unittest.TestCase):
         f = self.fetcher(FakeOpener(http_error(503), b"<table>ok</table>"))
         self.assertEqual(self.get(f), "<table>ok</table>")
         self.assertEqual(self.sleeps, [10])
+
+    def test_read_errors_retried(self):              # a reset or a short body while reading once ended a backfill
+        for exc in (ConnectionResetError(10054, "reset"), http.client.IncompleteRead(b"<ta", 100)):
+            with self.subTest(exc=type(exc).__name__):
+                self.sleeps.clear()
+                f = self.fetcher(FakeOpener(ReadFailure(exc), b"<table>ok</table>"))
+                self.assertEqual(self.get(f, key=type(exc).__name__), "<table>ok</table>")
+                self.assertEqual(self.sleeps, [10])
+
+    def test_undecodable_body_is_no_data(self):
+        f = self.fetcher(FakeOpener(b"<table>\xff\xfe</table>"))
+        with self.assertRaises(NoDataError):
+            self.get(f)
+        self.assertFalse(f.has("src", "2026-11-20"))
 
     def test_post_form_encoded(self):
         opener = FakeOpener(b"<table>ok</table>")
