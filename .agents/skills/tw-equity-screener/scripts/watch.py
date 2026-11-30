@@ -1,11 +1,21 @@
 """Watch-track tables (upcoming listings, young listings, Emerging standouts) and the TAIEX regime flag."""
 
+from datetime import date, timedelta
+
 from shared import mt
 
 FULL_HISTORY = 120
+RECENT_LISTING_DAYS = 365      # an older stock short of full history had a long gap, not a listing
 EMERGING_MIN_YOY = 20.0
 REGIME_MIN_CLOSES = 270
 RET_LAG, MA_N, WINDOW, SLOPE_LAG = 250, 60, 20, 5
+
+
+def is_recent_listing(s, asof):
+    """Listed within RECENT_LISTING_DAYS of `asof`, or with no listing date to judge by. A long suspension or a
+    holding company formed by share swap also lacks full history, but is not a new listing."""
+    floor = (date.fromisoformat(asof) - timedelta(days=RECENT_LISTING_DAYS)).isoformat()
+    return not s.listing_date or s.listing_date >= floor
 
 
 def watch_tables(master, tracks, history, pipeline, emerging_rev, asof):
@@ -15,6 +25,8 @@ def watch_tables(master, tracks, history, pipeline, emerging_rev, asof):
     recent, emerging = [], []
     for s in master:
         if s.market in ("twse", "tpex") and tracks.get(s.key) != "full":
+            if not is_recent_listing(s, asof):
+                continue
             days = history.get(s.code, 0)
             recent.append({"code": s.code, "name": s.name, "market": s.market, "listing_date": s.listing_date,
                            "history_days": days, "days_to_full": FULL_HISTORY - days,

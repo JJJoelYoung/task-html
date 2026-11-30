@@ -20,7 +20,6 @@ Open defects and gaps in `tw-equity-screener`, kept here so they can be schedule
 | --- | --- | --- | --- | --- |
 | I4 | forward stats | Only cohorts inside the 270-date panel are priced. | deadline | yes |
 | D1 | validation | There is no measure of each group's forward contribution. | deadline | no (new tool) |
-| M7 | watch track | Long-suspended old stocks show as new listings. | normal | yes |
 | M9 | MOPS | A failed refresh exits 3 even when a cached copy exists. | normal | no |
 | M15 | point in time | The MOPS refresh keys on asof, so later data leaks into past weeks. | normal | yes |
 | M19 | cache | Nothing ever prunes the raw cache, so it grows about 5-8 MB a week. | normal | no |
@@ -43,12 +42,6 @@ Open defects and gaps in `tw-equity-screener`, kept here so they can be schedule
 - **Fix:** add a script that measures each group's contribution to forward excess return, for example by the rank IC of each `g_<group>` column in `scores.csv` against forward returns. Report it with the forward stats.
 
 ## Minor issues
-
-### M7. Long-suspended old stocks show as new listings
-
-- **Where:** `scripts/watch.py` `watch_tables` (the `recent` table), and `scripts/render.py` `sec_watch`.
-- **Effect:** `recent` holds every TWSE or TPEx stock that is not on the full track. So an old stock with a long trading gap shows under 新上市櫃 with `days_to_full` 120.
-- **Fix:** filter `recent` by listing date, and show suspended stocks separately or not at all.
 
 ### M9. A failed MOPS refresh exits 3 despite a cached copy
 

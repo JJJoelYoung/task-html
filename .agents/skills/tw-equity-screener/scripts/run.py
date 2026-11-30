@@ -290,6 +290,11 @@ def run(args, fetcher, finmind, build, today):
     counts.update(L5=sum(len(codes) for codes in lists.values()), L6=len(shortlist["tier_a"]))
     emerging_rev = {s.code: rev[s.code] for s in master if s.market == "emerging" and s.code in rev}
     watch = wa.watch_tables(master, tracks, history, pipeline, emerging_rev, asof)
+    old = sorted(s.code for s in master if s.market in ("twse", "tpex") and tracks.get(s.key) != "full"
+                 and not wa.is_recent_listing(s, asof))
+    if old:
+        print(f"watch: {len(old)} older stock{'s' * (len(old) > 1)} without full history left out of recent listings: "
+              f"{', '.join(old)}", flush=True)
     regime = wa.regime([(d, days[d]["taiex"]) for d in past])
 
     # Step 6: changes, invariants, the week folder, and forward tracking.

@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from helpers import sec  # noqa: E402
-from watch import regime, watch_tables  # noqa: E402
+from watch import is_recent_listing, regime, watch_tables  # noqa: E402
 
 PIPELINE = {
     "upcoming": [{"code": "7003", "applied": "2026-08-01", "listing_date": None},
@@ -78,6 +78,14 @@ class Tables(unittest.TestCase):
         self.assertEqual(t["recent"], [{"code": "6999", "name": "n", "market": "tpex", "listing_date": "2026-07-01",
                                         "history_days": 80, "days_to_full": 40,
                                         "first_five": PIPELINE["first_five"]["6999"]}])
+
+    def test_recent_leaves_out_old_listings(self):     # known issue M7: a long trading gap is not a new listing
+        new, old = sec("6999", "2026-07-01", "tpex"), sec("1780", "2010-04-29", "tpex")
+        edge = sec("6998", "2025-11-20", "twse")             # exactly 365 days before asof: still recent
+        t = tables([new, old, edge], tracks={s.key: "watch" for s in (new, old, edge)},
+                   history={"6999": 80, "1780": 111, "6998": 100})
+        self.assertEqual([r["code"] for r in t["recent"]], ["6998", "6999"])     # by days_to_full
+        self.assertEqual((is_recent_listing(old, "2026-11-20"), is_recent_listing(edge, "2026-11-20")), (False, True))
 
     def test_emerging_standout_rule(self):
         a, b, c = sec("7701", "2020-01-02", "emerging"), sec("7702", "2020-01-02", "emerging"), sec("7703", "2020-01-02",
