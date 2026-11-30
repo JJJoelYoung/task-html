@@ -7,9 +7,11 @@ as 公司<br>代號, so the "has data" check strips tags before it looks for 公
 
 import html
 import re
+import urllib.error
 from collections import defaultdict
 from datetime import date, timedelta
 
+from cache import NoDataError
 from exchange import num
 
 REVENUE_URL = "https://mopsov.twse.com.tw/nas/t21/{board}/t21sc03_{roc}_{month}_{kind}.html"
@@ -18,6 +20,11 @@ INCOME_URL = "https://mopsov.twse.com.tw/mops/web/ajax_t163sb04"
 INCOME_BOARDS = ("sii", "otc")
 REVENUE_REFRESH_DAY = 25           # the latest month is re-fetched until this day of the following month
 INCOME_REFRESH_DAYS = 30           # the latest due season is re-fetched until this many days after its deadline
+MOPS_BACKOFF_S = (60, 180, 600)    # waits before each retry of a page MOPS answered without its table
+
+
+class ThrottledError(NoDataError):
+    """MOPS kept answering a page without its table, and no earlier copy of the page exists."""
 DEADLINES = {1: "05-15", 2: "08-14", 3: "11-14"}
 GENERAL_FIELDS = (("revenue", "營業收入"), ("op_income", "營業利益（損失）"), ("pretax", "稅前淨利（淨損）"),
                   ("net_income", "本期淨利（淨損）"), ("net_parent", "淨利（淨損）歸屬於母公司業主"),
@@ -157,18 +164,44 @@ def cached(fetcher, source, key):
     return bool(_copies(fetcher, source, key))
 
 
-def page(fetcher, source, key, url, *, encoding, form=None, refresh, cutoff, today):
+def page(fetcher, source, key, url, *, encoding, form=None, refresh, cutoff, today, stale=None):
     """One MOPS page. With `refresh`, or with no copy cached, fetch today's copy. Otherwise read the newest copy
-    fetched on or before `cutoff`, so a past week reads what was known then, else the oldest copy."""
+    fetched on or before `cutoff`, so a past week reads what was known then, else the oldest copy.
+
+    Every page a run reads is past its publication date, so a page without its table means MOPS is throttling. The
+    fetch is retried after each MOPS_BACKOFF_S wait, or tried once when a page of this run already fell back. It then
+    falls back to the copy a cached read gives, appending {page, copy} to `stale`, or raises ThrottledError with no
+    copy. A network error on a refresh falls back the same way, without waits, since the fetcher already retried."""
     copies = _copies(fetcher, source, key)
-    if refresh or not copies:
-        k = f"{key}@{today}"
-    else:
-        k = max((c for c in copies if c[0] <= cutoff), default=copies[0])[1]
-    return fetcher.get(source, k, url, encoding=encoding, validate=has_code_header, form=form, refresh=refresh)
+    older = max((c for c in copies if c[0] <= cutoff), default=copies[0]) if copies else None
+
+    def get(k, refresh):
+        return fetcher.get(source, k, url, encoding=encoding, validate=has_code_header, form=form, refresh=refresh)
+
+    if older and not refresh:
+        return get(older[1], False)
+    waits = () if stale else MOPS_BACKOFF_S
+    try:
+        for wait in waits:
+            try:
+                return get(f"{key}@{today}", refresh)
+            except NoDataError:
+                fetcher.sleep(wait)
+        return get(f"{key}@{today}", refresh)
+    except NoDataError as e:
+        if older is None:
+            waited = f", waiting {', '.join(map(str, waits))} s" if waits else ""
+            raise ThrottledError(f"{source}/{key}: no table after {len(waits) + 1} attempt"
+                                 f"{'s' * bool(waits)}{waited} ({e})") from e
+    except urllib.error.URLError:
+        if older is None:
+            raise
+    if stale is not None:
+        stale.append({"page": f"{source}/{key}", "copy": older[0] or "legacy"})
+    return get(older[1], False)
 
 
-def fetch_revenue(fetcher, year, month, cutoff, today, live):
+def fetch_revenue(fetcher, year, month, cutoff, today, live, *, stale=None):
     """Every board's revenue rows for one month. A live run re-fetches a month until the 25th of the next month."""
     ny, nm = (year + 1, 1) if month == 12 else (year, month + 1)
     refresh = live and today <= f"{ny:04d}-{nm:02d}-{REVENUE_REFRESH_DAY}"
@@ -176,11 +209,11 @@ def fetch_revenue(fetcher, year, month, cutoff, today, live):
     for board, kind in REVENUE_FILES:
         rows.extend(parse_revenue(page(fetcher, f"rev_{board}_{kind}", f"{year:04d}-{month:02d}",
                                        revenue_url(board, kind, year, month), encoding="cp950", refresh=refresh,
-                                       cutoff=cutoff, today=today)))
+                                       cutoff=cutoff, today=today, stale=stale)))
     return rows
 
 
-def fetch_income(fetcher, year, season, cutoff, today, live, boards=INCOME_BOARDS):
+def fetch_income(fetcher, year, season, cutoff, today, live, boards=INCOME_BOARDS, *, stale=None):
     """General-template YTD income by code and the codes on other templates, merged over `boards`.
     A live run re-fetches a season until 30 days after its deadline, to pick up late filers."""
     until = date.fromisoformat(deadline(year, season)) + timedelta(days=INCOME_REFRESH_DAYS)
@@ -188,7 +221,8 @@ def fetch_income(fetcher, year, season, cutoff, today, live, boards=INCOME_BOARD
     general, other = {}, set()
     for board in boards:
         g, o = parse_income(page(fetcher, f"inc_{board}", f"{year:04d}-Q{season}", INCOME_URL, encoding="utf-8",
-                                 form=income_form(board, year, season), refresh=refresh, cutoff=cutoff, today=today))
+                                 form=income_form(board, year, season), refresh=refresh, cutoff=cutoff, today=today,
+                                 stale=stale))
         general.update(g)
         other |= o
     return general, other

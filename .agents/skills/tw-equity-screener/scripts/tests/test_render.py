@@ -279,6 +279,17 @@ class Page(unittest.TestCase):
         self.assertIn("上市櫃且有 120 個交易日以上股價", self.text)
         self.assertIn("沒有交易日不足 120 日", render_week_without_recent(self.root))
 
+    def test_stale_pages_named_in_method(self):          # known issues M9 and M20
+        self.assertNotIn("MOPS 更新失敗", self.text)
+        folder = self.root / "scripts" / "screens" / WEEK
+        funnel = json.loads((folder / "funnel.json").read_text(encoding="utf-8"))
+        funnel["stale_pages"] = [{"page": "rev_sii_0/2026-10", "copy": "2026-11-21"},
+                                 {"page": "inc_otc/2026-Q3", "copy": "legacy"}]
+        (folder / "funnel.json").write_text(json.dumps(funnel, ensure_ascii=False), encoding="utf-8")
+        text = render(folder, self.root).read_text(encoding="utf-8")
+        method = re.search(r'<section id="method">(.*?)</section>', text, re.S).group(1)
+        self.assertIn("MOPS 更新失敗，沿用較早的副本：rev_sii_0/2026-10（2026-11-21）、inc_otc/2026-Q3（legacy）", method)
+
     def test_forward_leads_with_buy_conversion(self):
         forward = re.search(r'<section id="forward">(.*?)</section>', self.text, re.S).group(1)
         self.assertLess(forward.index("BUY 轉換率"), forward.index("勝率"))

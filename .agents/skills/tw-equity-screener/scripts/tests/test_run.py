@@ -22,6 +22,7 @@ from cache import NoDataError  # noqa: E402
 from check_screen import main as check_screen  # noqa: E402
 from exchange import T86_FIELDS  # noqa: E402
 from history import read_csv, screens_dir, write_week  # noqa: E402
+from mops import REVENUE_FILES  # noqa: E402
 from render import render  # noqa: E402
 from run import latest_month, main  # noqa: E402
 from shortlist import CB_GAP  # noqa: E402
@@ -289,6 +290,9 @@ class MemoryFetcher:
     def keys(self, source):
         return sorted(k for s, k in self.cache if s == source)
 
+    def sleep(self, seconds):           # mops.page waits out a throttle through the fetcher
+        pass
+
     def get(self, source, key, url, *, encoding, validate, form=None, refresh=False):
         if not refresh and (source, key) in self.cache:
             return self.cache[(source, key)]
@@ -389,6 +393,17 @@ class Guards(unittest.TestCase):
         code, out = run_main(["--asof", "2026-11-20", "--backfill", "--root", str(self.root)], f, "2026-11-24")
         self.assertEqual(code, 4, out)
         self.assertIn("no isin2 copy fetched between 2026-11-20 and 2026-11-22", out)
+
+    def test_mops_throttle_exits_3_with_throttle_message(self):     # known issues M9 and M20
+        class Throttled(World):
+            def revenue(self, board, kind, y, m):
+                return "<html>blocked</html>" if (y, m) == (2026, 5) else super().revenue(board, kind, y, m)
+
+        code, out = run_main(["--backfill", "--root", str(self.root)], MemoryFetcher(Throttled(), self.cache),
+                             "2026-11-21")
+        self.assertEqual(code, 3, out)
+        self.assertIn("MOPS throttled: rev_sii_0/2026-05: no table after 4 attempts", out)
+        self.assertIn("rerun later, and the cache resumes", out)
 
     def test_unpublished_valuation_steps_asof_back(self):    # known issue M14: asof needs every daily table
         code, out = run_main(["--backfill", "--root", str(self.root)],
@@ -495,6 +510,7 @@ class Pipeline(unittest.TestCase):
         self.assertIn("funnel: L0 18, L0_full 15, L0_watch 3, L1 12, L2 9, L3 9, L4 5, L5 5, L6 3", self.w47[1])
         funnel, regime = self.week("funnel.json"), self.week("funnel.json")["regime"]
         self.assertEqual((funnel["asof"], regime["close"]), ("2026-11-20", World().taiex("2026-11-20")))
+        self.assertEqual(funnel["stale_pages"], [])
         self.assertEqual((regime["above_ma60"], regime["transition"], regime["reasons"]), (True, False, []))
         # 250 trading dates back; every weekday trades in this market
         self.assertAlmostEqual(regime["ret12m"], (World().taiex("2026-11-20") / World().taiex("2025-12-05") - 1) * 100)
@@ -682,6 +698,19 @@ class Pipeline(unittest.TestCase):
                 self.assertTrue(listed)
                 self.assertTrue(all(r["cb_dilution_pct"] is None and CB_GAP in r["deep"]["gaps"]
                                     and r["buy_proxy"] == 25.0 for r in listed))
+
+    def test_blocked_refresh_keeps_older_copy(self):       # known issue M20: a live run goes on with the last copy
+        class Throttled(World):
+            def revenue(self, board, kind, y, m):
+                return "<html>blocked</html>" if (y, m) == (2026, 10) else super().revenue(board, kind, y, m)
+
+        root = Path(tempfile.mkdtemp(dir=self.tmp.name))
+        code, out = run_main(["--root", str(root)], self.copy_fetcher(Throttled()), "2026-11-23")
+        self.assertEqual(code, 0, out)
+        funnel = json.loads((screens_dir(root) / "2026-w48" / "funnel.json").read_text(encoding="utf-8"))
+        self.assertEqual(funnel["stale_pages"], [{"page": f"rev_{board}_{kind}/2026-10", "copy": "2026-11-21"}
+                                                 for board, kind in REVENUE_FILES])
+        self.assertIn("MOPS: 5 pages kept an older copy: rev_sii_0/2026-10 (2026-11-21), ", out)
 
     def test_past_asof_without_convertibles_snapshot(self):     # Review Focus 4: no older week cached it
         root = Path(tempfile.mkdtemp(dir=self.tmp.name))

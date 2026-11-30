@@ -2,12 +2,13 @@
 
 import sys
 import unittest
+import urllib.error
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from cache import NoDataError  # noqa: E402
-from mops import (REVENUE_FILES, cached, deadline, due_seasons, fetch_income, fetch_revenue,  # noqa: E402
-                  has_code_header, page, parse_income, parse_revenue, revenue_rows, standalone)
+from mops import (REVENUE_FILES, ThrottledError, cached, deadline, due_seasons, fetch_income,  # noqa: E402
+                  fetch_revenue, has_code_header, page, parse_income, parse_revenue, revenue_rows, standalone)
 from helpers import fixture  # noqa: E402
 
 HEADER_ONLY = "<table><tr><th>公司<br>代號</th><th>公司名稱</th></tr></table>"
@@ -188,6 +189,76 @@ class Copies(unittest.TestCase):       # known issue M15: a page is kept per fet
         self.assertEqual((self.read(f, "2026-11-22"), self.read(f, "2026-11-29")), (old, new))
         self.assertEqual((cached(f, "rev_sii_0", "2026-10"), cached(f, "rev_sii_0", "2026-1")), (True, False))
         self.assertEqual(f.fetched, [])
+
+
+
+class Blocked(MopsFetcher):
+    """A MopsFetcher whose network plays `outcomes` in order, the last one repeating: a page, or an exception to
+    raise. It records each wait instead of sleeping."""
+
+    def __init__(self, *outcomes):
+        super().__init__({})
+        self.outcomes, self.sleeps = list(outcomes), []
+
+    def sleep(self, seconds):
+        self.sleeps.append(seconds)
+
+    def get(self, source, key, url, *, encoding, validate, form=None, refresh=False):
+        if not refresh and (source, key) in self.store:
+            return self.store[(source, key)]
+        out = self.outcomes.pop(0) if len(self.outcomes) > 1 else self.outcomes[0]
+        if isinstance(out, BaseException):
+            raise out
+        if not validate(out):
+            raise NoDataError(f"{source}/{key}")
+        self.fetched.append((source, key))
+        self.store[(source, key)] = out
+        return out
+
+
+BLOCK = "<html><p>FOR SECURITY REASONS, THIS PAGE CAN NOT BE ACCESSED!</p></html>"   # MOPS's throttle page
+
+
+class Throttle(unittest.TestCase):     # known issues M9 and M20: MOPS answers a burst of requests without the table
+    GOOD, OLD = (HEADER_ONLY + revenue_html(code, "x", "-") for code in ("2001", "2002"))     # pages that validate
+
+    def read(self, f, source="rev_sii_0", refresh=True, stale=None):
+        return page(f, source, "2026-10", Copies.URL, encoding="cp950", refresh=refresh, cutoff="2026-11-29",
+                    today="2026-11-30", stale=stale)
+
+    def test_throttled_page_backs_off_then_raises(self):
+        f = Blocked(BLOCK)
+        with self.assertRaises(ThrottledError) as cm:
+            self.read(f, refresh=False)
+        self.assertIsInstance(cm.exception, NoDataError)                # exit 3, like an unpublished table
+        self.assertIn("rev_sii_0/2026-10: no table after 4 attempts, waiting 60, 180, 600 s", str(cm.exception))
+        self.assertEqual((f.sleeps, f.keys("rev_sii_0")), ([60, 180, 600], []))
+
+    def test_throttle_recovers_on_retry(self):
+        f = Blocked(BLOCK, self.GOOD)
+        self.assertEqual(self.read(f, refresh=False), self.GOOD)
+        self.assertEqual((f.sleeps, f.keys("rev_sii_0")), ([60], ["2026-10@2026-11-30"]))
+
+    def test_failed_refresh_falls_back_to_older_copy(self):
+        f = Blocked(BLOCK)
+        f.store[("rev_sii_0", "2026-10@2026-11-21")] = self.OLD
+        f.store[("rev_sii_1", "2026-10")] = self.OLD
+        stale = []
+        self.assertEqual(self.read(f, stale=stale), self.OLD)
+        self.assertEqual(stale, [{"page": "rev_sii_0/2026-10", "copy": "2026-11-21"}])
+        self.assertEqual(f.sleeps, [60, 180, 600])
+        self.assertEqual(self.read(f, "rev_sii_1", stale=stale), self.OLD)    # later pages of the run try once
+        self.assertEqual(stale[1:], [{"page": "rev_sii_1/2026-10", "copy": "legacy"}])
+        self.assertEqual(f.sleeps, [60, 180, 600])
+
+    def test_network_failure_on_refresh_falls_back(self):
+        f = Blocked(urllib.error.URLError("reset"))
+        f.store[("rev_sii_0", "2026-10")] = self.OLD
+        stale = []
+        self.assertEqual(self.read(f, stale=stale), self.OLD)
+        self.assertEqual((stale, f.sleeps), ([{"page": "rev_sii_0/2026-10", "copy": "legacy"}], []))
+        with self.assertRaises(urllib.error.URLError):                  # the fetcher already retried
+            self.read(Blocked(urllib.error.URLError("reset")))
 
 
 if __name__ == "__main__":

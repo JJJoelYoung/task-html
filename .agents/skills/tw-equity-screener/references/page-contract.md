@@ -48,7 +48,7 @@ The footer carries the data sources, `asof`, `methodology_version`, the model an
 
 | File | Fields |
 | --- | --- |
-| `funnel.json` | `counts` {L0, L0_full, L0_watch, L1–L6}; `statuses` {status: n}; `sectors` {industry: n, rev_breadth, rev_yoy3, rel_ret13, trend_breadth, score, unfavoured}; `regime`; `closed_dates` (skipped calendar closures); `params`; `forward` {`stats`: `forward_stats` rows, `buy_conversion`} |
+| `funnel.json` | `counts` {L0, L0_full, L0_watch, L1–L6}; `statuses` {status: n}; `sectors` {industry: n, rev_breadth, rev_yoy3, rel_ret13, trend_breadth, score, unfavoured}; `regime`; `closed_dates` (skipped calendar closures); `stale_pages` ({page, copy} for each MOPS page that kept an older copy, `[]` normally; the method section then adds a 資料 row, `MOPS 更新失敗，沿用較早的副本：{page}（{copy}）`, joined by 、); `params`; `forward` {`stats`: `forward_stats` rows, `buy_conversion`} |
 | `funnel.json` `params` | `score.PARAMS` plus `shortlist` {enter, stay, cap, left_n, tier_a_proxy}. The method text, the layer notes, and the leads print their numbers from here. |
 | `shortlist.json` | `actionable`, `left_watch`: rows {code, name, industry, rank, rank_trend, composite, groups {growth, valuation, quality, flow, persistence}, flags, deep, buy_proxy, proxy_basis, cb_dilution_pct, tier, command}; `tier_a`: codes |
 | `diff.json` | `entered`, `exited`, `rank_delta`, `streak`, `composite_delta`, `reports` |

@@ -253,11 +253,15 @@ def run(args, fetcher, finmind, build, today):
     day = days[asof]
 
     # Step 3: monthly revenue and quarterly income.
-    by_month = {ym: mops.fetch_revenue(fetcher, *ym, cutoff, today, live) for ym in months}
+    stale = []
+    by_month = {ym: mops.fetch_revenue(fetcher, *ym, cutoff, today, live, stale=stale) for ym in months}
     rev = mops.revenue_rows(by_month)
     latest_rows = {r["code"]: dict(r, month=f"{y:04d}-{m:02d}") for (y, m) in sorted(by_month)
                    for r in by_month[(y, m)] if r["revenue"] is not None}
-    incomes = [mops.fetch_income(fetcher, y, s, cutoff, today, live) for y, s in seasons]
+    incomes = [mops.fetch_income(fetcher, y, s, cutoff, today, live, stale=stale) for y, s in seasons]
+    if stale:
+        print(f"MOPS: {len(stale)} page{'s' * (len(stale) > 1)} kept an older copy: "
+              + ", ".join(f"{s['page']} ({s['copy']})" for s in stale), flush=True)
     quarters = mops.standalone({ys: general for ys, (general, _) in zip(seasons, incomes)})
     non_general = set().union(*(other for _, other in incomes)) - set(incomes[-1][0])
 
@@ -334,6 +338,7 @@ def run(args, fetcher, finmind, build, today):
     tracked = kept + [dict(r, week=week, asof=asof) for r in new_rows]
     look = PanelLookup(panel, root)
     funnel = {"counts": counts, "statuses": statuses, "sectors": sectors, "regime": regime, "closed_dates": closed,
+              "stale_pages": stale,
               "params": dict(score.PARAMS, shortlist=dict(SHORTLIST, tier_a_proxy=sl.TIER_A_PROXY)),
               "forward": {"stats": hs.forward_stats(tracked, look.close_at, look.taiex_at, look.universe_ret),
                           "buy_conversion": hs.buy_conversion(tracked, report_hist)}}
@@ -363,6 +368,9 @@ def main(argv=None, *, fetcher=None, finmind=shared.finmind_fetch, build=shared.
     except shared.QuotaError as e:
         print(f"FinMind quota exhausted: {e}")
         return EXIT_QUOTA
+    except mops.ThrottledError as e:
+        print(f"MOPS throttled: {e}; rerun later, and the cache resumes")
+        return EXIT_UNPUBLISHED
     except (NoDataError, shared.NotPublishedError) as e:
         print(f"not published yet: {e}")
         return EXIT_UNPUBLISHED

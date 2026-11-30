@@ -1,6 +1,6 @@
 # Known Issues
 
-Open defects and gaps in `tw-equity-screener`, kept here so they can be scheduled and fixed. Most come from the final code review of 2026-11-25 (commits `ab378ab..fbca79a`), whose blocking findings I1, I2, I3, and I5 were fixed in `2b1fbb5`. M20 comes from the first live backfill (2026-11-28), and M23 from methodology 1.3. Everything below is still open.
+Open defects and gaps in `tw-equity-screener`, kept here so they can be scheduled and fixed. Most come from the final code review of 2026-11-25 (commits `ab378ab..fbca79a`), whose blocking findings I1, I2, I3, and I5 were fixed in `2b1fbb5`. M23 comes from methodology 1.3. Everything below is still open.
 
 **Using this file:**
 - Each entry names the function, not a line number, because line numbers drift.
@@ -20,9 +20,7 @@ Open defects and gaps in `tw-equity-screener`, kept here so they can be schedule
 | --- | --- | --- | --- | --- |
 | I4 | forward stats | Only cohorts inside the 270-date panel are priced. | deadline | yes |
 | D1 | validation | There is no measure of each group's forward contribution. | deadline | no (new tool) |
-| M9 | MOPS | A failed refresh exits 3 even when a cached copy exists. | normal | no |
 | M19 | cache | Nothing ever prunes the raw cache, so it grows about 5-8 MB a week. | normal | no |
-| M20 | MOPS | A throttle page during a cold backfill exits 3 as "not published". | normal | no |
 | M23 | BUY proxy | CB dilution uses the conversion price at issuance. | normal | yes |
 
 ## Deferred with a deadline
@@ -42,12 +40,6 @@ Open defects and gaps in `tw-equity-screener`, kept here so they can be schedule
 
 ## Minor issues
 
-### M9. A failed MOPS refresh exits 3 despite a cached copy
-
-- **Where:** `scripts/mops.py` `fetch_revenue` and `fetch_income`.
-- **Effect:** when a refresh fails validation, for example on a MOPS throttle page, the whole run exits 3 even though an older cached copy of the page exists.
-- **Fix:** fall back to the cached copy and record a gap in the week's output.
-
 ### M19. Nothing ever prunes the raw cache
 
 - **Where:** `scripts/cache.py` `Fetcher`, and `scripts/shortlist.py` `deep_metrics`. Neither deletes old entries. The cache lives at `TW_SCREENER_CACHE`, or `~/.cache/tw-equity-screener` by default.
@@ -61,12 +53,6 @@ Open defects and gaps in `tw-equity-screener`, kept here so they can be schedule
   - Keep the daily tables inside the 270-date window, and keep the TAIEX close of every date, which the I4 fix needs.
   - Keep the ISIN lists, snapshots, and `finmind/{asof}/` folders for the latest N weeks. Deleting them makes a rerun of that week exit 4, so choose N, and print what was pruned.
   - Set N after the first live run shows real sizes.
-
-### M20. A MOPS throttle page during a backfill exits 3 as "not published"
-
-- **Where:** `scripts/cache.py` `Fetcher.get`, which raises `NoDataError` when a page fails validation, and `scripts/run.py` `main`, which reports every `NoDataError` as exit 3.
-- **Effect:** the first live backfill (2026-11-28) exited 3 on `rev_sii_0/2026-09` after about 115 MOPS requests, although that month had been out since October. A manual fetch of the same URL moments later returned the full table. MOPS had served a throttle page, and nothing backs off and retries it. A rerun resumes from the cache.
-- **Fix:** for MOPS months and seasons whose publication date has passed, treat a failed validation as a throttle: wait and retry with backoff, and if it still fails, exit with a message that names throttling, not "not published".
 
 ### M23. CB dilution uses the conversion price at issuance
 

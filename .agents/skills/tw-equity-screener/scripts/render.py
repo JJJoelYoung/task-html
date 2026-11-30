@@ -394,6 +394,9 @@ def sec_method(d):
                  f"左側觀察取趨勢未通過的前 {n['left_n']} 檔"),
         ("大盤", f"加權指數 {fixed(r.get('close'))}，季線 {fixed(r.get('ma60'))}，12 個月報酬 {fixed(r.get('ret12m'), 1, '%')}"),
     ]
+    if f.get("stale_pages"):
+        facts.append(("資料", "MOPS 更新失敗，沿用較早的副本："
+                      + "、".join(f"{s['page']}（{s['copy']}）" for s in f["stale_pages"])))
     rows = "".join(f"<div><dt>{esc(label)}</dt><dd>{esc(value)}</dd></div>" for label, value in facts)
     return f'<section id="method"><h2>方法</h2><dl class="particulars">{rows}</dl></section>'
 
