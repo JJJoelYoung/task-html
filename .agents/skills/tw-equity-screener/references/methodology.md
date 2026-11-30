@@ -1,6 +1,6 @@
 # Methodology
 
-`methodology_version`: 1.3
+`methodology_version`: 1.4
 
 The rules and parameters of the weekly screen. The scripts implement them, and each week's `funnel.json` `params` records the values that week used. Change a rule here and in its script together, with a unit test, under section 10. [J] marks a value set by judgment rather than evidence, as the research document's sections 4 and 5 tag it; each is a candidate for review under the adoption bar.
 
@@ -144,7 +144,7 @@ Per industry, over its members that pass L2:
 ## 7. BUY proxy and tiers (L6)
 
 - **BUY proxy** = (min(PER leg, PBR leg) − 1) × 100.
-  - **PER leg** = NTM core baseline EPS ÷ (1 + CB dilution) × own 5-year PER P50 ÷ close.
+  - **PER leg** = NTM core baseline EPS ÷ (1 + CB dilution) × own 5-year PER P50 ÷ close. The NTM EPS applies the 6-month YoY median capped to ±50% (`tw-equity-report` methodology section 4).
   - **CB dilution** (`cb_dilution_pct` ÷ 100) = Σ outstanding amount ÷ conversion price over the stock's NT$ convertible bonds whose conversion price is below the close and whose conversion period has not ended before `asof`, divided by shares outstanding. It is 0 when the snapshot lists no NT$ bond for the stock; otherwise it is null when the close or the shares are missing. It is also null for every stock when the CB snapshot is missing, empty, unreadable, or its fetch failed. A null dilution leaves EPS undiluted and adds a gap. The snapshot gives only the conversion price at issuance, so a bond whose price was reset is understated (known issue M23).
   - **PBR leg** = own 5-year PBR P90 ÷ current PBR, undiluted. It mirrors the implied cross-multiple check in `tw-equity-report` methodology section 6, where a Base case above the other band's P90 needs a written basis that a script cannot supply.
   - `proxy_basis` names the binding leg: `pbr_p90` when the PBR leg is strictly lower, else `per_p50`.
@@ -191,3 +191,4 @@ Per industry, over its members that pass L2:
 | 1.2 | 2026-11-30 | An Emerging-to-listed move is a listing, not a transfer (known issue M2), and a skipped week restarts every streak (M16). Version 1.1 counted most IPOs as transfers and carried streaks across a missing week. |
 | 1.3 | 2026-11-30 | The BUY proxy takes the lower of the PER P50 leg and a PBR P90 leg (PBR P90 ÷ current PBR), mirroring the implied cross-multiple check in tw-equity-report methodology section 6 (known issue M22). The PER leg's NTM EPS is divided by 1 + the in-the-money CB share fraction, taken at the conversion price at issuance (known issue M23 tracks the gap). Variants compared on w48: PBR P90 (adopted; 9933 +10.6% against its report's Base +12.6%), PBR P75 (9933 +1.5%, 2618 +15.6%), the industry median PER (9933 +46.3%, 3293 +4.7%), and the PER P50 of days at a similar implied ROE (6782 +166% on 12 days). The cap mirrors an existing report rule rather than adding a factor, so the adoption bar does not apply. Version 1.2 used the PER P50 alone. |
 | 1.3 | 2026-11-30 | Price returns divide out corporate actions (known issue M6). momentum_6_1 (so persist13) and ret13w (so rel_ret13) divide by the product of reference price ÷ prior close over the ex-rights and ex-dividend dates, capital reductions, and par-value changes inside their window, from TWT49U, TWTAUU, exDailyQ, revivt, and FinMind TaiwanStockParValueChange. Rejected: close − 漲跌價差 (the TWSE quotes print X and 0.00 on ex-days, and TPEx prints text), and flagging names with an event (69% of full-track stocks had one in the w48 momentum window). The trend filter, adv20, the price floor, the regime, and forward returns stay unadjusted. A data correction, not a new factor. Version 1.2 used unadjusted closes. |
+| 1.4 | 2026-11-30 | The NTM and CY core baseline apply the 6-month revenue YoY median capped to ±50% (known issue M21; `tw-equity-report` `metrics.GROWTH_CAP_PCT`). Version 1.3 applied the full median, so after a multi-fold ramp the TTM revenue, which already holds most of it, was grown by it again: in week 2026-w48, 5289 had a median of 606% and an NTM EPS of 2,032 against a close of 784. Only names above the high-volatility threshold change, and the PBR P90 leg already capped most of them. Deep metrics cached under `finmind/{asof}/` keep the NTM EPS they were built with, so a rerun of an earlier week changes only if that folder is fetched again. |

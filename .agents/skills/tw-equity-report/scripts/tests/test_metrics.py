@@ -276,7 +276,20 @@ class CoreBaseline(unittest.TestCase):
         self.assertEqual(cb["cy_eps"], round(144000 * 0.1275 / 1000, 2))
         # ntm_rev = (2*10000 + 10*12000) * 1.2 = 140000 * 1.2 = 168000 -> ntm_eps = 168000 * 0.1275 / 1000 = 21.42
         self.assertEqual(cb["ntm_eps"], 21.42)
+        self.assertEqual(cb["growth_applied_pct"], 20.0)
         self.assertFalse(cb["high_volatility"])
+
+    def test_growth_applied_is_capped_at_50pct(self):     # screener known issue M21: TTM already holds the ramp
+        cb = mt.core_baseline(self._rev(yoy=60.0, rev=10000.0), self._fin())
+        self.assertEqual((cb["yoy6_median_pct"], cb["growth_applied_pct"]), (60.0, 50.0))
+        # TTM = 2 × 10000 + 10 × 16000; YTD = 10 × 16000, plus 2 remaining months of 10000
+        self.assertEqual(cb["ntm_revenue"], round(180000 * 1.5))
+        self.assertEqual(cb["cy_revenue"], round(160000 + 20000 * 1.5))
+        self.assertIn("yoy_gt_50pct", cb["volatility_reasons"])
+        cb = mt.core_baseline(self._rev(yoy=-60.0, rev=10000.0), self._fin())
+        self.assertEqual((cb["yoy6_median_pct"], cb["growth_applied_pct"]), (-60.0, -50.0))
+        self.assertEqual(cb["ntm_revenue"], round(60000 * 0.5))
+        self.assertIn("yoy_gt_50pct", cb["volatility_reasons"])
 
     def test_fallback_guards_and_share_tiers(self):
         rev = self._rev(yoy=20.0, rev=10000.0)

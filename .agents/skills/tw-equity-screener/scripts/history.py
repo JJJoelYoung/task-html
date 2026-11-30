@@ -15,7 +15,7 @@ from statistics import median
 
 from snapshots import EXCLUDE_TAGS, FLAG_TAGS
 
-METHODOLOGY_VERSION = "1.3"
+METHODOLOGY_VERSION = "1.4"
 STAMP = ("asof", "week", "methodology_version")
 WEEK_RE = re.compile(r"^\d{4}-w\d{2}$")
 TEXT_COLUMNS = {"asof", "week", "methodology_version", "key", "code", "name", "market", "board", "industry",

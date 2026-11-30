@@ -381,6 +381,11 @@ def yoy6_median(rev):
     return percentile(sorted(r["yoy_pct"] for r in last12[-6:] if r.get("yoy_pct") is not None), 50)
 
 
+# The growth CY and NTM revenue apply, capped where the high-volatility flag starts (|6M YoY median| > 50%): after a
+# multi-fold ramp, the TTM already holds most of the growth, so applying the full median counts it twice.
+GROWTH_CAP_PCT = 50.0
+
+
 def core_baseline(rev, fin):
     """Dual CY and rolling NTM core operating run-rate baseline EPS (methodology section 4)."""
 
@@ -389,6 +394,7 @@ def core_baseline(rev, fin):
             "applicable": False,
             "reason": reason,
             "yoy6_median_pct": None,
+            "growth_applied_pct": None,
             "ttm_opm_pct": None,
             "effective_tax_rate_pct": None,
             "tax_source": None,
@@ -465,6 +471,7 @@ def core_baseline(rev, fin):
         parent_ratio, parent_src = 1.0, "default_100pct"
 
     core_margin = ttm_opm * (1.0 - eff_tax) * parent_ratio
+    growth = max(-GROWTH_CAP_PCT, min(GROWTH_CAP_PCT, med_yoy))
 
     cy_rev, cy_late_year = None, None
     latest_period = (rev or {}).get("latest_period")
@@ -479,10 +486,10 @@ def core_baseline(rev, fin):
             rem_keys = [f"{ly - 1}-{m:02d}" for m in range(lm + 1, 13)]
             if all(by_p.get(k) is not None for k in rem_keys):
                 rem_rev = sum(by_p[k] for k in rem_keys)
-                cy_rev = ytd + rem_rev * (1.0 + med_yoy / 100.0)
+                cy_rev = ytd + rem_rev * (1.0 + growth / 100.0)
 
     ntm_rev = (
-        sum(r["revenue"] for r in last12) * (1.0 + med_yoy / 100.0)
+        sum(r["revenue"] for r in last12) * (1.0 + growth / 100.0)
         if len(last12) == 12 and all(r.get("revenue") is not None for r in last12)
         else None
     )
@@ -501,6 +508,7 @@ def core_baseline(rev, fin):
         "applicable": True,
         "reason": None,
         "yoy6_median_pct": r1(med_yoy),
+        "growth_applied_pct": r1(growth),
         "ttm_opm_pct": r2(ttm_opm * 100),
         "effective_tax_rate_pct": r2(eff_tax * 100),
         "tax_source": tax_src,
