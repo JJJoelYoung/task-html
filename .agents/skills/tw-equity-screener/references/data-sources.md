@@ -5,6 +5,7 @@ Every endpoint the screen reads, and how it reads each one. `scripts/cache.py` f
 ## 0. Fetch rules
 
 - Requests to `twse.com.tw`, `tpex.org.tw`, `mopsov.twse.com.tw`, and `isin.twse.com.tw` are spaced at least 3 s apart, sent with User-Agent `Mozilla/5.0 (compatible; tw-equity-screener)`, and time out after 60 s. A network error or HTTP 5xx is retried 3 times, after 10, 30, and 90 s.
+- A network error left after those retries, any other HTTP error, or a FinMind network error ends the run with exit 3 and `network error on {source}/{key}: {url}: {error}; rerun later, and the cache resumes` (FinMind errors name no page). The run had written nothing, and everything fetched stays cached. Two sources do not end the run: the optional CB snapshot is skipped, and a MOPS page with an older copy falls back to it.
 - TLS uses Python's default context, except that `mopsov.twse.com.tw` also gets the cipher `AES256-GCM-SHA384` (`EXTRA_CIPHER_HOSTS` in `scripts/cache.py`); certificates and host names are always verified.
 - The raw cache is `raw/{source}/{key}.gz` under `TW_SCREENER_CACHE`, or under `~/.cache/tw-equity-screener` when that is unset. It is never committed.
 - After each live run, `scripts/prune.py` deletes what no rerun of the last 13 weeks (`KEEP_WEEKS`) reads, and the run prints `cache prune: {files} files, {MB} MB`. An `--asof` run never prunes. A source without a rule below is never touched.

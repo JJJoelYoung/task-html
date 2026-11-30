@@ -1,5 +1,6 @@
 """End-to-end tests for run.py on a synthetic market served by in-memory fakes (no network)."""
 
+import http.client
 import io
 import json
 import math
@@ -432,6 +433,31 @@ class Guards(unittest.TestCase):
         self.assertIn("twse_quotes/2026-11-10", out)
         self.assertFalse(screens_dir(self.root).exists())
 
+    def test_network_error_exits_3_with_rerun_message(self):    # known issue M24: it once ended in a traceback
+        def blocked(exc):
+            class Blocked(World):
+                def twse_quotes(self, d):
+                    raise exc
+            return Blocked()
+
+        def offline(dataset, data_id, start, end=None):
+            raise urllib.error.URLError("getaddrinfo failed")
+
+        redirect = urllib.error.HTTPError("https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX", 307,
+                                          "Temporary Redirect", None, None)
+        cases = (("HTTP 307", blocked(redirect), finmind, "HTTPError: HTTP Error 307: Temporary Redirect"),
+                 ("dropped", blocked(http.client.RemoteDisconnected("Remote end closed connection without response")),
+                  finmind, "RemoteDisconnected: Remote end closed connection without response"),
+                 ("FinMind", World(), offline, "URLError: <urlopen error getaddrinfo failed>"))
+        for label, world, source, error in cases:
+            with self.subTest(label):
+                code, out = run_main(["--backfill", "--root", str(self.root)], MemoryFetcher(world, self.cache),
+                                     "2026-11-21", finmind=source)
+                self.assertEqual(code, 3, out)
+                self.assertIn(error, out)
+                self.assertIn("rerun later, and the cache resumes", out)
+                self.assertFalse(screens_dir(self.root).exists())
+
 
 class PanelCodes(unittest.TestCase):    # the price panel keeps only the codes a run reads
     def test_master_alone_without_forward_rows(self):
@@ -685,8 +711,12 @@ class Pipeline(unittest.TestCase):
                 raise urllib.error.HTTPError("https://www.tpex.org.tw/openapi/v1/bond_ISSBD5_data", 404, "Not Found",
                                              None, None)
 
+        class Unreachable(World):                       # known issue M24: a dropped connection once ended the run
+            def convertibles(self, key):
+                raise urllib.error.URLError("timed out")
+
         for label, world in (("empty", World(bonds=[])), ("renamed fields", World(bonds=[{"Issuer": "2330"}])),
-                             ("retired", Retired())):
+                             ("retired", Retired()), ("unreachable", Unreachable())):
             with self.subTest(label):
                 root = Path(tempfile.mkdtemp(dir=self.tmp.name))
                 f = self.copy_fetcher(world, keep=lambda key: key[0] != "convertibles")

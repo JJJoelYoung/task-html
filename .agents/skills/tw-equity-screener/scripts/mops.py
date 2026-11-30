@@ -6,13 +6,11 @@ as 公司<br>代號, so the "has data" check strips tags before it looks for 公
 """
 
 import html
-import http.client
 import re
-import urllib.error
 from collections import defaultdict
 from datetime import date, timedelta
 
-from cache import NoDataError
+from cache import NETWORK_ERRORS, NoDataError
 from exchange import num
 
 REVENUE_URL = "https://mopsov.twse.com.tw/nas/t21/{board}/t21sc03_{roc}_{month}_{kind}.html"
@@ -194,8 +192,8 @@ def page(fetcher, source, key, url, *, encoding, form=None, refresh, cutoff, tod
             waited = f", waiting {', '.join(map(str, waits))} s" if waits else ""
             raise ThrottledError(f"{source}/{key}: no table after {len(waits) + 1} attempt"
                                  f"{'s' * bool(waits)}{waited} ({e})") from e
-    except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.IncompleteRead):
-        if older is None:          # the errors Fetcher retries, so it already did
+    except NETWORK_ERRORS:
+        if older is None:          # Fetcher already retried these
             raise
     if stale is not None:
         stale.append({"page": f"{source}/{key}", "copy": older[0] or "legacy"})

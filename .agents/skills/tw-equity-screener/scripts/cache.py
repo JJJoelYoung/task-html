@@ -19,6 +19,9 @@ from pathlib import Path
 USER_AGENT = "Mozilla/5.0 (compatible; tw-equity-screener)"
 RETRY_WAITS_S = (10, 30, 90)
 TIMEOUT_S = 60
+# The network failures `Fetcher` retries; HTTPError is a URLError. A caller that catches them knows the fetcher
+# already waited out RETRY_WAITS_S.
+NETWORK_ERRORS = (urllib.error.URLError, TimeoutError, ConnectionError, http.client.IncompleteRead)
 
 
 def cache_root():
@@ -77,6 +80,9 @@ class Fetcher:
             text = self._request(url, form).decode(encoding)
         except UnicodeDecodeError as e:
             raise NoDataError(f"{source}/{key}: the body is not {encoding} ({e.reason}) in {url}") from e
+        except NETWORK_ERRORS as e:
+            e.add_note(f"{source}/{key}: {url}")       # the error alone does not say which page failed
+            raise
         if not validate(text):
             raise NoDataError(f"{source}/{key}: no expected table in {url}")
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -96,7 +102,7 @@ class Fetcher:
             except urllib.error.HTTPError as e:
                 if e.code < 500 or attempt == len(RETRY_WAITS_S):
                     raise
-            except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.IncompleteRead):
+            except NETWORK_ERRORS:
                 if attempt == len(RETRY_WAITS_S):
                     raise
             self.sleep(RETRY_WAITS_S[attempt])

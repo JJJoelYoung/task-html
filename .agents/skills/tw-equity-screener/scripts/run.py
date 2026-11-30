@@ -6,14 +6,13 @@ Exit codes:
   0  the week folder is written
   1  an invariant failed; nothing is written
   2  the FinMind quota is exhausted; cached work is kept, so a rerun resumes
-  3  a source has not published `asof` yet
+  3  a source has not published `asof` yet, is throttling, or refused the connection; a rerun resumes
   4  a past `asof` lacks the ISIN lists or OpenAPI snapshots that a live run would have cached
   5  the daily tables need a backfill; rerun with --backfill
 """
 
 import argparse
 import sys
-import urllib.error
 from bisect import bisect_right
 from datetime import date, timedelta
 from pathlib import Path
@@ -31,7 +30,7 @@ import shortlist as sl
 import snapshots as sn
 import universe as un
 import watch as wa
-from cache import Fetcher, NoDataError
+from cache import NETWORK_ERRORS, Fetcher, NoDataError
 
 TRADING_DATE_DAYS = 450         # calendar days of TaiwanStockTradingDate before the anchor date
 PANEL_DATES = 270               # trading dates of daily tables (the regime flag needs 270 closes)
@@ -106,7 +105,7 @@ def convertibles(fetcher, asof, cutoff, live, today):
     except sn.SnapshotMissing:
         print(f"no convertibles copy fetched between {asof} and {cutoff}: BUY proxies use undiluted EPS", flush=True)
         return None
-    except (NoDataError, urllib.error.HTTPError) as e:
+    except (NoDataError, *NETWORK_ERRORS) as e:
         print(f"convertibles snapshot unusable for {asof} ({e}): BUY proxies use undiluted EPS", flush=True)
         return None
     if not bonds:
@@ -385,6 +384,10 @@ def main(argv=None, *, fetcher=None, finmind=shared.finmind_fetch, build=shared.
     except sn.SnapshotMissing as e:
         print(f"no archived snapshot: {e}")
         return EXIT_SNAPSHOT
+    except NETWORK_ERRORS as e:     # a block or a dropped connection; Fetcher already retried its own requests
+        where = "".join(f" on {note}" for note in getattr(e, "__notes__", []))
+        print(f"network error{where}: {type(e).__name__}: {e}; rerun later, and the cache resumes")
+        return EXIT_UNPUBLISHED
 
 
 if __name__ == "__main__":

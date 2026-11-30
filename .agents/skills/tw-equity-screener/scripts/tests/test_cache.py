@@ -110,6 +110,12 @@ class FetcherTest(unittest.TestCase):
             self.get(f)
         self.assertEqual((self.sleeps, len(opener.requests)), ([10, 30, 90], 4))
 
+    def test_network_error_names_the_page(self):     # known issue M24: run.main prints the note
+        f = self.fetcher(FakeOpener(TimeoutError("slow")))
+        with self.assertRaises(TimeoutError) as caught:
+            self.get(f)
+        self.assertEqual(caught.exception.__notes__, [f"src/2026-11-20: {URL}"])
+
     def test_http_404_not_retried(self):
         opener = FakeOpener(http_error(404))
         f = self.fetcher(opener)
