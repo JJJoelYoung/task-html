@@ -22,7 +22,6 @@ Open defects and gaps in `tw-equity-screener`, kept here so they can be schedule
 | D1 | validation | There is no measure of each group's forward contribution. | deadline | no (new tool) |
 | M7 | watch track | Long-suspended old stocks show as new listings. | normal | yes |
 | M9 | MOPS | A failed refresh exits 3 even when a cached copy exists. | normal | no |
-| M14 | run timing | A Friday-afternoon run keeps exiting 3. | normal | no |
 | M15 | point in time | The MOPS refresh keys on asof, so later data leaks into past weeks. | normal | yes |
 | M19 | cache | Nothing ever prunes the raw cache, so it grows about 5-8 MB a week. | normal | no |
 | M20 | MOPS | A throttle page during a cold backfill exits 3 as "not published". | normal | no |
@@ -57,12 +56,6 @@ Open defects and gaps in `tw-equity-screener`, kept here so they can be schedule
 - **Where:** `scripts/mops.py` `fetch_revenue` and `fetch_income`.
 - **Effect:** when a refresh fails validation, for example on a MOPS throttle page, the whole run exits 3 even though an older cached copy of the page exists.
 - **Fix:** fall back to the cached copy and record a gap in the week's output.
-
-### M14. A Friday-afternoon run keeps exiting 3
-
-- **Where:** `scripts/exchange.py` `resolve_asof`, which checks only MI_INDEX.
-- **Effect:** a run on Friday afternoon resolves asof to that Friday, then exits 3 until T86, MI_QFIIS, and the PER tables are out.
-- **Fix:** have `resolve_asof` require every daily table, or state a safe run time in SKILL.md (Saturday works today).
 
 ### M15. Later data leaks into past weeks
 

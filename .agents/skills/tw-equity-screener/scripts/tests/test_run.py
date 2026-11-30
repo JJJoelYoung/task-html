@@ -96,8 +96,9 @@ class World:
     """Every source a run reads, generated from STOCKS. The switches break one source each."""
 
     def __init__(self, duplicate_isin=False, tpex_per_lag=False, closed=(), twse_missing=(), bonds=(OTM_BOND,),
-                 events=(), transfers=None):
+                 events=(), transfers=None, per_lag_dates=None):
         self.duplicate_isin, self.tpex_per_lag, self.bonds = duplicate_isin, tpex_per_lag, list(bonds)
+        self.per_lag_dates = per_lag_dates      # the dates tpex_per_lag applies to; None means every date
         self.transfers = dict(transfers or {})  # code -> (ISO date, new ISIN market); MOPS keeps the old board
         self.events = list(events)              # (corporate source, ISO date, code, prior close, reference)
         self.closed, self.twse_missing = set(closed), set(twse_missing)     # no quotes on both boards / on TWSE
@@ -231,7 +232,8 @@ class World:
     def tpex_per(self, d):
         rows = [[s["code"], s["name"], per, "1.0", 114, "3.00", pbr, "115Q3"]
                 for s in self.on(d, "otc") for per, pbr in [self.valuation(s)]]
-        return {"stat": "ok", "date": "19000101" if self.tpex_per_lag else d.replace("-", ""),
+        lag = self.tpex_per_lag and (self.per_lag_dates is None or d in self.per_lag_dates)
+        return {"stat": "ok", "date": "19000101" if lag else d.replace("-", ""),
                 "tables": [{"fields": TPEX_PER_FIELDS, "data": rows}]}
 
     def isin(self, mode, asof):
@@ -355,10 +357,10 @@ class Guards(unittest.TestCase):
         f = MemoryFetcher(World(), self.cache)
         code, out = run_main(["--root", str(self.root)], f, "2026-11-21")
         self.assertEqual(code, 5, out)
-        # 269 TWSE and 270 TPEx quote tables, 30 × 3 flow tables, 25 × 5 revenue files, 9 × 2 income pages,
+        # 269 quote tables per board, 29 × 3 flow tables, 25 × 5 revenue files, 9 × 2 income pages,
         # and 13 months × 4 corporate-action tables
-        self.assertIn("270 of 270 trading dates are not cached; about 824 requests, 41 minutes at 3 s each", out)
-        self.assertEqual(f.network_calls, 1)                # only the asof probe ran
+        self.assertIn("269 of 270 trading dates are not cached; about 820 requests, 41 minutes at 3 s each", out)
+        self.assertEqual(f.network_calls, 7)                # only the asof probe ran, over ASOF_TABLES
         self.assertFalse(screens_dir(self.root).exists())
 
     def test_past_asof_anchors_the_calendar(self):  # 450 days before asof, not before today
@@ -366,7 +368,7 @@ class Guards(unittest.TestCase):
                              "2026-11-21")
         self.assertEqual(code, 5, out)
         self.assertIn("asof 2025-12-31, week 2026-w01, archived snapshots", out)
-        self.assertIn("270 of 270 trading dates", out)
+        self.assertIn("269 of 270 trading dates", out)
 
     def test_past_asof_without_archived_lists_exits_4(self):
         f = MemoryFetcher(World(), self.cache)
@@ -375,11 +377,13 @@ class Guards(unittest.TestCase):
         self.assertIn("no ISIN lists cached for 2026-11-13", out)
         self.assertFalse(any(source.startswith("isin") for source, _ in f.cache))   # today's lists never land there
 
-    def test_unpublished_valuation_exits_3(self):    # Review Focus 2
+    def test_unpublished_valuation_steps_asof_back(self):    # known issue M14: asof needs every daily table
         code, out = run_main(["--backfill", "--root", str(self.root)],
-                             MemoryFetcher(World(tpex_per_lag=True), self.cache), "2026-11-21")
-        self.assertEqual(code, 3, out)
-        self.assertIn("tpex_per/2026-11-20", out)
+                             MemoryFetcher(World(tpex_per_lag=True, per_lag_dates={"2026-11-20"}), self.cache),
+                             "2026-11-21")
+        self.assertEqual(code, 0, out)
+        self.assertIn("asof: 2026-11-20 is incomplete (tpex_per/2026-11-20", out)
+        self.assertIn("asof 2026-11-19, week 2026-w47", out)
 
     def test_calendar_closure_is_skipped(self):      # final review I1: a typhoon day the calendar still lists
         f = MemoryFetcher(World(closed={"2026-11-10"}), self.cache)

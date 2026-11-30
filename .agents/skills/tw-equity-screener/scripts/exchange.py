@@ -208,15 +208,24 @@ def traded(fetcher, date):
     return False
 
 
+# Every table a run reads for `asof` itself, with the validator fetch_day and fetch_valuation use, so a check here
+# caches the same answer the run then reads.
+ASOF_TABLES = (("twse_quotes", TWSE_QUOTES, twse_ok), ("tpex_quotes", TPEX_QUOTES, tpex_ok),
+               ("twse_t86", TWSE_T86, twse_ok), ("tpex_insti", TPEX_INSTI, tpex_ok),
+               ("twse_qfiis", TWSE_QFIIS, twse_ok), ("twse_per", TWSE_PER, twse_ok), ("tpex_per", TPEX_PER, tpex_ok))
+
+
 def resolve_asof(fetcher, today, trading_dates):
-    """The latest trading date on or before `today` whose TWSE quotes validate and are dated that day, stepping back
-    at most 3 dates."""
+    """The latest trading date on or before `today` whose every ASOF_TABLES table validates and is dated that day,
+    stepping back at most 3 dates. On a Friday afternoon the quotes are out before T86 and the PER tables."""
     candidates = sorted((d for d in trading_dates if d <= today), reverse=True)[:ASOF_STEP_BACKS + 1]
     for i, day in enumerate(candidates):
         try:
-            _fetch(fetcher, "twse_quotes", TWSE_QUOTES, day, _dated(twse_ok, day.replace("-", "")))
+            for source, template, ok in ASOF_TABLES:
+                _fetch(fetcher, source, template, day, _dated(ok, day.replace("-", "")))
             return day
-        except NoDataError:
+        except NoDataError as e:
             if i == len(candidates) - 1:
                 raise
+            print(f"asof: {day} is incomplete ({e}); trying {candidates[i + 1]}", flush=True)
     raise NoDataError(f"no trading date on or before {today}")

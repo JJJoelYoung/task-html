@@ -63,7 +63,7 @@ On a non-zero exit:
 |---|---|
 | 1 | An invariant failed (the output names it), or a script raised an error such as a changed table layout. The week folder was not written. Report the message and stop. |
 | 2 | The FinMind quota is exhausted. Tell the user it resets within the hour; a rerun then resumes from the cache. |
-| 3 | A source has not published `asof` yet. Rerun later; on Saturday every Friday table is out. An earlier `--asof` works only for a date a live run cached. |
+| 3 | A source has not published a table the run needs. `asof` already steps back past a date whose daily tables are not all out (a Friday afternoon writes Thursday's week), so this means four dates in a row were incomplete, a past date's table is missing, or a MOPS page failed. Rerun later; on Saturday every Friday table is out. An earlier `--asof` works only for a date a live run cached. |
 | 4 | No ISIN list or snapshot is cached for that date. Rerun without `--asof`, or with a date a live run covered. |
 | 5 | Show the printed backfill estimate, and ask before rerunning with `--backfill`. |
 

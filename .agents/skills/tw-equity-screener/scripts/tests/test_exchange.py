@@ -5,11 +5,12 @@ import json
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from cache import Fetcher, NoDataError  # noqa: E402
-from exchange import (fetch_day, fetch_valuation, num, parse_qfiis, parse_t86, parse_taiex,  # noqa: E402
+from exchange import (ASOF_TABLES, fetch_day, fetch_valuation, num, parse_qfiis, parse_t86, parse_taiex,  # noqa: E402
                       parse_tpex_insti, parse_tpex_quotes, parse_twse_quotes, parse_valuation, resolve_asof, traded,
                       trim_day)
 from helpers import fixture, fx  # noqa: E402
@@ -57,18 +58,20 @@ class FixtureFetcher:
 class AsofFetcher:
     """Answers TWSE quotes with "no data" for the unpublished dates and a bare OK otherwise."""
 
-    def __init__(self, unpublished, dated=None):
+    def __init__(self, unpublished, dated=None, missing=()):
         self.unpublished = set(unpublished)
         self.dated = dated or {}            # {ISO key: the payload date when it differs from the key}
+        self.missing = set(missing)         # {(source, ISO key)}: that one table is not out yet
         self.calls = []
 
     def get(self, source, key, url, *, encoding, validate, **kw):
         self.calls.append((source, key))
         published = json.dumps({"stat": "OK", "date": self.dated.get(key, key.replace("-", "")),
                                 "tables": [{"title": "每日收盤行情", "data": [["2330"]]}]})
-        text = '{"stat": "很抱歉，沒有符合條件的資料!"}' if key in self.unpublished else published
+        out = key in self.unpublished or (source, key) in self.missing
+        text = '{"stat": "很抱歉，沒有符合條件的資料!"}' if out else published
         if not validate(text):
-            raise NoDataError(key)
+            raise NoDataError(f"{source}/{key}")        # the source/key prefix Fetcher.get puts on its message
         return text
 
 
@@ -263,11 +266,24 @@ class ResolveAsof(unittest.TestCase):
         f = AsofFetcher({"2026-11-23"})
         self.assertEqual(resolve_asof(f, "2026-11-23", ["2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24"]),
                          "2026-11-20")
-        self.assertEqual(f.calls, [("twse_quotes", "2026-11-23"), ("twse_quotes", "2026-11-20")])
+        self.assertEqual(f.calls, [("twse_quotes", "2026-11-23")] + [(s, "2026-11-20") for s, _, _ in ASOF_TABLES])
 
     def test_resolve_asof_steps_back_past_another_days_table(self):
         f = AsofFetcher(set(), dated={"2026-11-23": "20261120"})
         self.assertEqual(resolve_asof(f, "2026-11-23", self.DATES), "2026-11-20")
+
+    def test_resolve_asof_requires_every_daily_table(self):     # known issue M14: T86 comes out after the quotes
+        for source, _, _ in ASOF_TABLES:
+            with self.subTest(source=source):
+                f = AsofFetcher(set(), missing={(source, "2026-11-20")})
+                with redirect_stdout(io.StringIO()) as out:
+                    self.assertEqual(resolve_asof(f, "2026-11-20", self.DATES), "2026-11-19")
+                self.assertIn(f"asof: 2026-11-20 is incomplete ({source}/2026-11-20", out.getvalue())
+                self.assertIn("trying 2026-11-19", out.getvalue())
+
+    def test_asof_tables_are_what_a_run_reads_on_asof(self):
+        self.assertEqual([s for s, _, _ in ASOF_TABLES], ["twse_quotes", "tpex_quotes", "twse_t86", "tpex_insti",
+                                                         "twse_qfiis", "twse_per", "tpex_per"])
 
     def test_resolve_asof_gives_up_after_three_steps(self):
         f = AsofFetcher(self.DATES)
