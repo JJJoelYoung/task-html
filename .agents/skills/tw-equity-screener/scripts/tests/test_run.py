@@ -699,6 +699,21 @@ class Pipeline(unittest.TestCase):
                 self.assertTrue(all(r["cb_dilution_pct"] is None and CB_GAP in r["deep"]["gaps"]
                                     and r["buy_proxy"] == 25.0 for r in listed))
 
+    def test_prune_runs_only_after_a_live_run(self):       # known issue M19
+        root = Path(tempfile.mkdtemp(dir=self.tmp.name))
+        with mock.patch("prune.prune", return_value=(3, 2_500_000)) as pr:
+            code, out = run_main(["--asof", "2026-11-13", "--root", str(root)], self.copy_fetcher(World()),
+                                 "2026-11-21")
+            self.assertEqual((code, pr.call_count), (0, 0), out)
+            f = self.copy_fetcher(World())
+            code, out = run_main(["--root", str(root)], f, "2026-11-21")
+            self.assertEqual((code, pr.call_count), (0, 1), out)
+            self.assertEqual(pr.call_args.args, (f.root, "2026-11-20", ["2026-11-13", "2026-11-20"]))
+            self.assertIn("cache prune: 3 files, 2.5 MB", out)
+            cold = MemoryFetcher(World(tpex_per_lag=True), Path(tempfile.mkdtemp(dir=self.tmp.name)))
+            code, out = run_main(["--backfill", "--root", str(root)], cold, "2026-11-21")
+            self.assertEqual((code, pr.call_count), (3, 1), out)
+
     def test_blocked_refresh_keeps_older_copy(self):       # known issue M20: a live run goes on with the last copy
         class Throttled(World):
             def revenue(self, board, kind, y, m):

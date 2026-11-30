@@ -7,6 +7,11 @@ Every endpoint the screen reads, and how it reads each one. `scripts/cache.py` f
 - Requests to `twse.com.tw`, `tpex.org.tw`, `mopsov.twse.com.tw`, and `isin.twse.com.tw` are spaced at least 3 s apart, sent with User-Agent `Mozilla/5.0 (compatible; tw-equity-screener)`, and time out after 60 s. A network error or HTTP 5xx is retried 3 times, after 10, 30, and 90 s.
 - TLS uses Python's default context, except that `mopsov.twse.com.tw` also gets the cipher `AES256-GCM-SHA384` (`EXTRA_CIPHER_HOSTS` in `scripts/cache.py`); certificates and host names are always verified.
 - The raw cache is `raw/{source}/{key}.gz` under `TW_SCREENER_CACHE`, or under `~/.cache/tw-equity-screener` when that is unset. It is never committed.
+- After each live run, `scripts/prune.py` deletes what no rerun of the last 13 weeks (`KEEP_WEEKS`) reads, and the run prints `cache prune: {files} files, {MB} MB`. An `--asof` run never prunes. A source without a rule below is never touched.
+  - Daily tables (the seven `ASOF_TABLES` sources): the newest 270 + 5 × 13 = 335 dates per source, the panel of a rerun 13 weeks back, plus every `asof` in `forward.csv`, whose forward returns start there. Quote tables take most of the cache, about 400 KB a date.
+  - ISIN lists, OpenAPI snapshots, and `finmind/{asof}/` folders: those from the last 91 days, since a rerun reads only copies from its own week.
+  - MOPS pages: per page, every copy fetched in the last 91 days plus the newest one before them, which is the copy a rerun 13 weeks back reads.
+  - Corporate-action months: a final month that ended before the oldest kept daily date goes, since no kept panel date reaches it. A `-partial` month is never deleted.
 - A response is cached only after it validates. A holiday, an unpublished date, or a block page fails validation, raises `NoDataError` (exit 3), and is never cached.
 - A cached response is served without a request, except for the MOPS rows marked as refreshed and the partial corporate-action months (section 2).
 - A MOPS page is cached as `{key}@{fetch date}`, one copy per fetch date. A live run fetches a page again inside its refresh window (section 5). Otherwise a run reads the newest copy fetched on or before its cutoff, else the oldest copy, and fetches only when no copy exists. A copy cached before methodology 1.4 is keyed `{key}` alone and counts as the oldest.

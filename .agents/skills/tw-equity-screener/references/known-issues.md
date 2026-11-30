@@ -1,6 +1,6 @@
 # Known Issues
 
-Open defects and gaps in `tw-equity-screener`, kept here so they can be scheduled and fixed. Most come from the final code review of 2026-11-25 (commits `ab378ab..fbca79a`), whose blocking findings I1, I2, I3, and I5 were fixed in `2b1fbb5`. M23 comes from methodology 1.3. Everything below is still open.
+Open defects and gaps in `tw-equity-screener`, kept here so they can be scheduled and fixed. They come from the final code review of 2026-11-25 (commits `ab378ab..fbca79a`) and later work; M23 comes from methodology 1.3. Everything below is still open.
 
 **Using this file:**
 - Each entry names the function, not a line number, because line numbers drift.
@@ -20,7 +20,6 @@ Open defects and gaps in `tw-equity-screener`, kept here so they can be schedule
 | --- | --- | --- | --- | --- |
 | I4 | forward stats | Only cohorts inside the 270-date panel are priced. | deadline | yes |
 | D1 | validation | There is no measure of each group's forward contribution. | deadline | no (new tool) |
-| M19 | cache | Nothing ever prunes the raw cache, so it grows about 5-8 MB a week. | normal | no |
 | M23 | BUY proxy | CB dilution uses the conversion price at issuance. | normal | yes |
 
 ## Deferred with a deadline
@@ -39,20 +38,6 @@ Open defects and gaps in `tw-equity-screener`, kept here so they can be schedule
 - **Fix:** add a script that measures each group's contribution to forward excess return, for example by the rank IC of each `g_<group>` column in `scores.csv` against forward returns. Report it with the forward stats.
 
 ## Minor issues
-
-### M19. Nothing ever prunes the raw cache
-
-- **Where:** `scripts/cache.py` `Fetcher`, and `scripts/shortlist.py` `deep_metrics`. Neither deletes old entries. The cache lives at `TW_SCREENER_CACHE`, or `~/.cache/tw-equity-screener` by default.
-- **Effect:** the cache grows without limit. The estimates below come from the sizes of live sample files:
-  - the first backfill writes about 100-150 MB of exchange daily tables;
-  - each later week adds about 2-3 MB of daily tables, about 1 MB of ISIN lists and OpenAPI snapshots, and up to 4 MB of FinMind deep metrics (up to 40 names at about 100 KB each).
-  - That is about 5-8 MB a week, or 300-400 MB a year.
-  - Daily tables older than the 270-date panel are never read again. ISIN lists, snapshots, and deep metrics are read again only to rerun their week.
-  - MOPS pages are keyed by month or quarter, and a refresh overwrites them, so they stay bounded.
-- **Fix:** add a prune step that runs after a successful run.
-  - Keep the daily tables inside the 270-date window, and keep the TAIEX close of every date, which the I4 fix needs.
-  - Keep the ISIN lists, snapshots, and `finmind/{asof}/` folders for the latest N weeks. Deleting them makes a rerun of that week exit 4, so choose N, and print what was pruned.
-  - Set N after the first live run shows real sizes.
 
 ### M23. CB dilution uses the conversion price at issuance
 

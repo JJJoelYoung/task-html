@@ -132,7 +132,7 @@ Leave out a part that has no rows. When the file lists no open issues, leave out
 
 - Change a rule or parameter only after the user approves: edit the script and its tests, bump `METHODOLOGY_VERSION` in `scripts/history.py`, and add a changelog line to methodology.md. A new factor or threshold must also clear the adoption bar there.
 - The tests run offline from the repo root: `python -m unittest discover -s .agents/skills/tw-equity-screener/scripts/tests`.
-- Never commit the raw cache.
+- Never commit the raw cache. A live run prunes it to what reruns of the last 13 weeks read (`data-sources.md` section 0).
 
 ## Post-Execution Consistency Check
 

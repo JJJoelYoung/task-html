@@ -8,7 +8,7 @@
 |---|---|---|
 | 第一次 | `/tw-equity-screener --backfill` | 第一次手動跑，建議在週六 |
 | 每週例行 | `/tw-equity-screener` | 每週六以後執行一次，或交給排程 |
-| 重跑過去某天 | `/tw-equity-screener --asof YYYY-MM-DD` | 只限之前跑過、有快取的日期 |
+| 重跑過去某天 | `/tw-equity-screener --asof YYYY-MM-DD` | 只限之前跑過、有快取的日期；每次正常執行後，快取只保留最近 13 週重跑需要的資料 |
 | 加板塊研究 | `/tw-equity-screener --deep-research sector` | 想看強勢產業的景氣循環時 |
 | 加個股研究 | `/tw-equity-screener --deep-research finalists` | 想先研究 Tier A 前 3 名時 |
 

@@ -24,6 +24,7 @@ import exchange as ex
 import factors as fa
 import history as hs
 import mops
+import prune
 import score
 import shared
 import shortlist as sl
@@ -348,6 +349,10 @@ def run(args, fetcher, finmind, build, today):
     hs.append_forward(forward_path, week, asof, new_rows)
     print(f"week folder: {folder.as_posix()}")
     print("funnel: " + ", ".join(f"{k} {v:,}" for k, v in counts.items()))
+    if live and getattr(fetcher, "root", None) is not None:      # a past asof leaves the cache as it found it
+        forward_dates = sorted({r["asof"] for r in hs.read_csv(forward_path)} if forward_path.exists() else set())
+        files, removed = prune.prune(fetcher.root, asof, forward_dates)
+        print(f"cache prune: {files} files, {removed / 1e6:.1f} MB")
     return 0
 
 
