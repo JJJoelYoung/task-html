@@ -33,7 +33,7 @@ Read these when the task needs them:
 | Argument | Default | Effect |
 |---|---|---|
 | `--asof YYYY-MM-DD` | The latest published trading day | Replays a past date. The ISIN lists and snapshots serve only today, so a past date works only if a live run cached them (exit 4 otherwise). |
-| `--backfill` | Off | Lets the run fetch more than 30 uncached trading dates. The first run needs it: about 770 requests, at least 40 minutes. |
+| `--backfill` | Off | Lets the run fetch more than 30 uncached trading dates. The first run needs it: about 830 requests, at least 40 minutes. |
 | `--deep-research off\|sector\|finalists` | `off` | Step 3. Handled by you, never passed to a script. |
 
 ## Workflow

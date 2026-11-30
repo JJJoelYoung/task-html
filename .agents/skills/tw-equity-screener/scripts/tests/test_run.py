@@ -7,12 +7,14 @@ import shutil
 import sys
 import tempfile
 import unittest
+import urllib.parse
 from contextlib import redirect_stdout
 from datetime import date, timedelta
 from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import corporate as corp  # noqa: E402
 import run  # noqa: E402
 import shared  # noqa: E402
 from cache import NoDataError  # noqa: E402
@@ -88,12 +90,15 @@ def html_table(head, rows):
 class World:
     """Every source a run reads, generated from STOCKS. The switches break one source each."""
 
-    def __init__(self, duplicate_isin=False, tpex_per_lag=False, closed=(), twse_missing=(), bonds=()):
+    def __init__(self, duplicate_isin=False, tpex_per_lag=False, closed=(), twse_missing=(), bonds=(), events=()):
         self.duplicate_isin, self.tpex_per_lag, self.bonds = duplicate_isin, tpex_per_lag, list(bonds)
+        self.events = list(events)              # (corporate source, ISO date, code, prior close, reference)
         self.closed, self.twse_missing = set(closed), set(twse_missing)     # no quotes on both boards / on TWSE
         self.stocks = [dict(zip(FIELDS, s)) for s in STOCKS]
 
-    def respond(self, source, key):
+    def respond(self, source, key, url):
+        if source in corp.SOURCES:
+            return json.dumps(self.corporate(source, url), ensure_ascii=False)
         if source.startswith("isin"):
             return self.isin(int(source[4:]), key)
         if source.startswith("rev_"):
@@ -108,6 +113,34 @@ class World:
 
     def convertibles(self, key):        # TPEx bond_ISSBD5_data, outside OPENAPI
         return self.bonds
+
+    def corporate(self, source, url):
+        """A corporate-action table for the URL's range, echoed as the live answers do. TWT49U always lists ETF 0050
+        on the range's first day, since a past TWT49U month always has rows."""
+        q = {k: v[0] for k, v in urllib.parse.parse_qs(urllib.parse.urlsplit(url).query).items()}
+
+        def iso(x):                     # 20261001, 2026/10/01, or ROC 115/10/01
+            y, m, d = (int(n) for n in x.split("/")) if "/" in x else (int(x[:4]), int(x[4:6]), int(x[6:]))
+            return date(y + 1911 if y < 1911 else y, m, d).isoformat()
+
+        a, b = (iso(q["d"]), iso(q["ed"])) if "d" in q else (iso(q["startDate"]), iso(q["endDate"]))
+
+        def cell(iso):
+            d = date.fromisoformat(iso)
+            y = d.year - 1911
+            return {"twse_twt49u": f"{y}年{d.month:02d}月{d.day:02d}日", "tpex_revivt": f"{y}{d.month:02d}{d.day:02d}"
+                    }.get(source, f"{y}/{d.month:02d}/{d.day:02d}")
+
+        rows = [[cell(d), code, f"{before:.2f}", f"{ref:.2f}"] + ["--"] * (source in ("twse_twtauu", "tpex_revivt"))
+                for src, d, code, before, ref in self.events if src == source and a <= d <= b]
+        if source == "twse_twt49u":
+            rows.append([cell(a), "0050", "100.00", "99.00"])
+        fields = [f for f in corp.FIELDS[source] if f]
+        a8, b8 = a.replace("-", ""), b.replace("-", "")
+        if source.startswith("twse"):
+            return ({"stat": "OK", "fields": fields, "data": rows, "strDate": a8, "endDate": b8} if rows
+                    else {"stat": corp.NO_DATA})
+        return {"date": f"{a8}~{b8}", "stat": "ok", "tables": [{"fields": fields, "data": rows}]}
 
     @staticmethod
     def listed(s):
@@ -240,7 +273,7 @@ class MemoryFetcher:
         if not refresh and (source, key) in self.cache:
             return self.cache[(source, key)]
         self.network_calls += 1
-        text = self.world.respond(source, key)
+        text = self.world.respond(source, key, url)
         if not validate(text):
             raise NoDataError(f"{source}/{key}")
         self.cache[(source, key)] = text
@@ -252,6 +285,8 @@ def finmind(dataset, data_id, start, end=None):
         return [{"date": d} for d in weekdays(start, LAST_DATE)]
     if dataset == "TaiwanStockInfo":
         return [{"stock_id": s[0], "stock_name": s[1], "date": "2026-11-20"} for s in STOCKS]
+    if dataset == "TaiwanStockParValueChange":
+        return []
     raise AssertionError(dataset)
 
 
@@ -265,7 +300,7 @@ def deep(code, peers, asof):
             "institutional": {"cost_zone": None}, "gaps": []}
 
 
-def run_main(args, fetcher, today, build=deep):
+def run_main(args, fetcher, today, build=deep, finmind=finmind):
     out = io.StringIO()
     with redirect_stdout(out):
         code = main(args, fetcher=fetcher, finmind=finmind, build=build, today=today)
@@ -305,8 +340,9 @@ class Guards(unittest.TestCase):
         f = MemoryFetcher(World(), self.cache)
         code, out = run_main(["--root", str(self.root)], f, "2026-11-21")
         self.assertEqual(code, 5, out)
-        # 269 TWSE and 270 TPEx quote tables, 30 × 3 flow tables, 25 × 5 revenue files, 9 × 2 income pages
-        self.assertIn("270 of 270 trading dates are not cached; about 772 requests, 39 minutes at 3 s each", out)
+        # 269 TWSE and 270 TPEx quote tables, 30 × 3 flow tables, 25 × 5 revenue files, 9 × 2 income pages,
+        # and 13 months × 4 corporate-action tables
+        self.assertIn("270 of 270 trading dates are not cached; about 824 requests, 41 minutes at 3 s each", out)
         self.assertEqual(f.network_calls, 1)                # only the asof probe ran
         self.assertFalse(screens_dir(self.root).exists())
 
@@ -587,6 +623,31 @@ class Pipeline(unittest.TestCase):
         self.assertTrue(listed)
         self.assertTrue(all(r["cb_dilution_pct"] is None and CB_GAP in r["deep"]["gaps"] and r["buy_proxy"] == 25.0
                             for r in listed))
+
+    def test_panel_carries_corporate_events(self):     # Review Focus 5: an ex-date after asof never adjusts
+        events = [("twse_twtauu", "2026-07-01", "1301", 70.0, 140.0),
+                  ("tpex_exdailyq", "2026-08-03", "6488", 150.0, 147.0),
+                  ("twse_twt49u", "2026-11-21", "2330", 1000.0, 990.0)]     # after asof 11-20, inside the partial month
+
+        def with_par_value(dataset, data_id, start, end=None):
+            if dataset == "TaiwanStockParValueChange":
+                return [{"date": "2026-09-07", "stock_id": "2454", "before_close": 400.0, "after_ref_close": 40.0}]
+            return finmind(dataset, data_id, start, end)
+
+        panels, real = [], run.fa.Panel
+
+        def capture(**kw):
+            panels.append(real(**kw))
+            return panels[-1]
+
+        root = Path(tempfile.mkdtemp(dir=self.tmp.name))
+        f = self.copy_fetcher(World(events=events), keep=lambda key: key[0] not in corp.SOURCES)
+        with mock.patch.object(run.fa, "Panel", side_effect=capture):
+            code, out = run_main(["--root", str(root)], f, "2026-11-21", finmind=with_par_value)
+        self.assertEqual(code, 0, out)
+        self.assertEqual({c: v for c, v in panels[0].events.items() if c != "0050"},
+                         {"1301": [("2026-07-01", 2.0)], "6488": [("2026-08-03", 0.98)], "2454": [("2026-09-07", 0.1)]})
+        self.assertIn("corporate actions: ", out)
 
     def test_panel_drops_codes_outside_the_master(self):     # warrants once made the panel about 1.8 GB
         class WarrantWorld(World):

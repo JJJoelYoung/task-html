@@ -20,7 +20,6 @@ Open defects and gaps in `tw-equity-screener`, kept here so they can be schedule
 | --- | --- | --- | --- | --- |
 | I4 | forward stats | Only cohorts inside the 270-date panel are priced. | deadline | yes |
 | D1 | validation | There is no measure of each group's forward contribution. | deadline | no (new tool) |
-| M6 | factors | Price factors use unadjusted closes. | methodology | yes |
 | M7 | watch track | Long-suspended old stocks show as new listings. | normal | yes |
 | M9 | MOPS | A failed refresh exits 3 even when a cached copy exists. | normal | no |
 | M11 | page | The Tier A row omits the BUY proxy inputs. | normal | no |
@@ -39,6 +38,7 @@ Open defects and gaps in `tw-equity-screener`, kept here so they can be schedule
 - **Where:** `scripts/run.py` builds the forward prices through `PanelLookup`. `scripts/history.py` `forward_stats` uses them.
 - **Effect:** a cohort whose TAIEX close at either end falls outside the 270-date panel is skipped. Every horizon becomes a rolling window of about 56 weeks, and the 52-week row holds only 2 or 3 cohorts. Nothing differs before about week 52 (2027-11). Methodology section 9 states the limit, and the page shows each row's cohort count.
 - **Fix:** price closes outside the panel from the exchanges' past daily tables, through the cache. `forward.csv` already keeps every entry close, so no data is lost.
+- **Also:** forward returns use unadjusted closes against the TAIEX price index, so a dividend, reduction, or par-value change inside a horizon distorts the excess return. With this fix, decide whether to divide by the `scripts/corporate.py` ratios and compare against MI_INDEX's total-return index (發行量加權股價報酬指數).
 
 ### D1. No per-group forward contribution measure
 
@@ -47,12 +47,6 @@ Open defects and gaps in `tw-equity-screener`, kept here so they can be schedule
 - **Fix:** add a script that measures each group's contribution to forward excess return, for example by the rank IC of each `g_<group>` column in `scores.csv` against forward returns. Report it with the forward stats.
 
 ## Minor issues
-
-### M6. Price factors use unadjusted closes
-
-- **Where:** `scripts/factors.py` `momentum_6_1`, `persistence`, and the `ret13w` calculation in `stock_factors`.
-- **Effect:** a capital reduction (減資) or a rights issue fakes a return of tens of percent, up or down. Ex-dividend days bias these returns against high-yield names.
-- **Fix:** keep the quote's 漲跌價差 cell, since close minus change gives the day's reference price, and chain an adjustment factor from it. A cheaper option is to flag names with an ex-rights event in the window.
 
 ### M7. Long-suspended old stocks show as new listings
 

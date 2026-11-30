@@ -7,7 +7,7 @@ Every endpoint the screen reads, and how it reads each one. `scripts/cache.py` f
 - Requests to `twse.com.tw`, `tpex.org.tw`, `mopsov.twse.com.tw`, and `isin.twse.com.tw` are spaced at least 3 s apart, sent with User-Agent `Mozilla/5.0 (compatible; tw-equity-screener)`, and time out after 60 s. A network error or HTTP 5xx is retried 3 times, after 10, 30, and 90 s.
 - The raw cache is `raw/{source}/{key}.gz` under `TW_SCREENER_CACHE`, or under `~/.cache/tw-equity-screener` when that is unset. It is never committed.
 - A response is cached only after it validates. A holiday, an unpublished date, or a block page fails validation, raises `NoDataError` (exit 3), and is never cached.
-- A cached response is served without a request, except for the MOPS rows marked as refreshed.
+- A cached response is served without a request, except for the MOPS rows marked as refreshed and the partial corporate-action months (section 2).
 - The ISIN and OpenAPI sources answer only the current state. They are cached under the run's `asof`, and only a live run fetches them; a past `asof` without them exits 4. The exception is the optional `convertibles` snapshot: a past `asof` without it runs on, with undiluted EPS and a gap.
 
 ## 1. Exchange daily tables (by date)
@@ -26,7 +26,25 @@ All are GET requests answering UTF-8 JSON. In the URLs, `{ymd}` is `YYYYMMDD`, `
 
 Quotes are fetched for the last 270 trading dates, the institutional and holding tables for the last 30, and valuation for `asof` only. A cell is a number once commas and spaces are stripped; `--`, `N/A`, and other text read as null.
 
-## 2. OpenAPI snapshots (current state only)
+## 2. Corporate-action tables (by month)
+
+`scripts/corporate.py` reads four date-range tables, one request per table and calendar month, from the first panel date's month to `asof`'s. All are GET requests answering UTF-8 JSON. `{a}` and `{b}` are the span's first and last dates. Columns name the date, code, prior close, and reference fields, in that order.
+
+| Source | URL | Valid when | Fields |
+|---|---|---|---|
+| `twse_twt49u` | `https://www.twse.com.tw/rwd/zh/exRight/TWT49U?startDate={a:YYYYMMDD}&endDate={b:YYYYMMDD}&response=json` | `stat` is `OK`, `strDate` and `endDate` equal the request, and the fields are present. For a partial month only, `stat` `很抱歉，沒有符合條件的資料!` (no rows) is also valid. | 資料日期, 股票代號, 除權息前收盤價, 除權息參考價 |
+| `twse_twtauu` | `https://www.twse.com.tw/rwd/zh/reducation/TWTAUU?startDate={a:YYYYMMDD}&endDate={b:YYYYMMDD}&response=json` | As TWT49U, but the no-data answer is valid for any month | 恢復買賣日期, 股票代號, 停止買賣前收盤價格, 恢復買賣參考價. A positive 除權參考價 replaces the reference. |
+| `tpex_exdailyq` | `https://www.tpex.org.tw/web/stock/exright/dailyquo/exDailyQ_result.php?l=zh-tw&d={a:ROC yyy/mm/dd}&ed={b:ROC yyy/mm/dd}&o=json` | `stat` is `ok` in any case, `date` equals `{a:YYYYMMDD}~{b:YYYYMMDD}`, and the first table has the fields | 除權息日期, 代號, 除權息前收盤價, 除權息參考價 |
+| `tpex_revivt` | `https://www.tpex.org.tw/www/zh-tw/bulletin/revivt?startDate={a:YYYY/MM/DD}&endDate={b:YYYY/MM/DD}&response=json` | As exDailyQ | 恢復買賣日期, 股票代號, 最後交易日之收盤價格, 減資恢復買賣開始日參考價格. A positive 除權參考價 replaces the reference. |
+
+- **Months**: a month whose last day is before the fetch date (today, not `asof`) is final, cached at `{source}/{YYYY-MM}`, and never fetched again. The month holding the fetch date is partial: it is requested up to the fetch date, cached at `{source}/{YYYY-MM}-partial`, and fetched again by every run.
+- **TWT49U rule**: TWT49U lists ETF distributions, so every past month had rows (40 to 425 a month over 2025-10 to 2026-11). An empty final month therefore means the table changed or was blocked: it fails validation (exit 3) and is not cached. TWTAUU, by contrast, was empty in 5 of those 14 months.
+- **Echo**: the date echo catches a parameter the server ignored. It covers every TPEx answer, and every TWSE answer that has rows.
+- **Ratio**: each event's ratio is the reference price ÷ the prior close. Rows whose date cannot be read, or whose prices are missing or not positive, are skipped. Par-value changes come from FinMind `TaiwanStockParValueChange` (section 6).
+- **One event per code and date**: a reduction table wins over a par-value change, which wins over an ex-rights table; each drop is printed. No two sources listed the same code on the same date over 2025-10-17 to 2026-11-27.
+- Only events dated on or before `asof` are returned. They adjust the momentum and 13-week returns (methodology section 1).
+
+## 3. OpenAPI snapshots (current state only)
 
 GET requests answering UTF-8 JSON; a response validates when it is a JSON list. The cache key is `{name}/{asof}`. TWSE paths are under `https://openapi.twse.com.tw/v1/` and TPEx paths under `https://www.tpex.org.tw/openapi/v1/`.
 
@@ -51,7 +69,7 @@ GET requests answering UTF-8 JSON; a response validates when it is a JSON list. 
 
 Dates arrive as ROC (`1151120`, `115/11/20`) or Gregorian (`20261029`), and periods as `start～end` or `start~end`. A date that cannot be read leaves the status in force.
 
-## 3. ISIN security master (current state only)
+## 4. ISIN security master (current state only)
 
 | Source (cache key) | URL | Encoding | Validation | Fields used |
 |---|---|---|---|---|
@@ -59,7 +77,7 @@ Dates arrive as ROC (`1151120`, `115/11/20`) or Gregorian (`20261029`), and peri
 
 市場別 sets the market and board: 上市 is TWSE main, 上市臺灣創新板 is TWSE `tib`, 上櫃 is TPEx, and 興櫃 is Emerging. Any other value stops the run.
 
-## 4. MOPS revenue and income (by month and season)
+## 5. MOPS revenue and income (by month and season)
 
 | Source (cache key) | Request | Encoding | Validation | Fields used | Refreshed |
 |---|---|---|---|---|---|
@@ -68,17 +86,18 @@ Dates arrive as ROC (`1151120`, `115/11/20`) or Gregorian (`20261029`), and peri
 
 Revenue is in thousand NT$. Income is year to date, so standalone quarters are differenced. An income row whose cell count differs from its header stops the run.
 
-## 5. FinMind (through `tw-equity-report`)
+## 6. FinMind (through `tw-equity-report`)
 
 | Dataset | Request | Use | Cache |
 |---|---|---|---|
 | `TaiwanStockTradingDate` | `data_id` empty, from 450 days before the earlier of today and `asof` | The trading calendar | None |
 | `TaiwanStockInfo` | `data_id` empty | Reconciliation against the ISIN master | None |
+| `TaiwanStockParValueChange` | `data_id` empty, from the first panel date to `asof` | Par-value changes on both boards, as `after_ref_close` ÷ `before_close` (section 2) | None |
 | The 9 Free datasets of `fetch.build` | One build per shortlisted stock, at most 40 | Deep metrics (methodology.md section 6) | `finmind/{asof}/{code}.json` under the raw cache root |
 
 The token comes from `FINMIND_TOKEN` when it is set. A quota error exits 2; deep metrics already cached are kept, so a rerun resumes.
 
-## 6. Quirks
+## 7. Quirks
 
 | Quirk | Handling |
 |---|---|
@@ -99,3 +118,10 @@ The token comes from `FINMIND_TOKEN` when it is set. A quota error exits 2; deep
 | **Reused codes and transfers**: codes are reused after a delisting, and a board transfer resets 上市日. | Securities are keyed `{code}@{listing_date}`. A code that changed market is one transfer event, and its price history counts across boards. |
 | **No quote row**: a suspended or untraded stock has no row that day. | Its close is null (`excluded_no_quote` on `asof`), and its traded value counts as 0 in `adv20`. |
 | **Conversion price at issuance**: `bond_ISSBD5_data` has no current conversion price. 9933 中鼎二 shows 51.80, while its price after resets is 43.6. | The dilution understates a reset bond (known issue M23). |
+| **X on TWSE ex-days**: the TWSE quotes print the change sign as `<p>X</p>` with 漲跌價差 0.00 on an ex-day, and X also marks other days without a corporate action (477 of them in the check of 2026-11-30). | Never derive events from the quotes; read the event tables (section 2). |
+| **TPEx change-cell text**: the TPEx quotes print 除權, 除息, or 除權息 in the change cell on an ex-day. | As above. |
+| **TWSE no-data answer**: TWT49U and TWTAUU answer a range without events with `{"stat": "很抱歉，沒有符合條件的資料!"}` and no date echo. TPEx answers `stat` ok with an empty table. | Valid, except for a final TWT49U month (section 2). |
+| **TWT49U leaves out combined cases**: 本表不含除息併案辦理退還股款減資或分割減資之資料. | TWTAUU lists them, so both tables are read. |
+| **Events on dates without a close**: some events fall on a market closure (2026-07-10 for 8 stocks; 2026-10-23 for 2028 and 6931), others on a day the stock did not trade. | The event takes effect at the stock's next close (methodology section 1). |
+| **No TPEx par-value table**: `bulletin/parValueChange` returns 404. | FinMind `TaiwanStockParValueChange` covers both boards; TWSE's TWTB8U is not read, so no change counts twice. |
+| **FinMind capital reductions refused**: `TaiwanStockCapitalReductionReferencePrice` is refused at the register level, although the FinMind docs mark it Free. | The exchange reduction tables are read instead. |

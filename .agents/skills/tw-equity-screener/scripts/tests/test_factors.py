@@ -80,6 +80,26 @@ class PanelHelpers(unittest.TestCase):
         self.assertAlmostEqual(momentum_6_1(p, "X", 129), 109 / 4 - 1)
         self.assertIsNone(momentum_6_1(p, "X", 125))         # close(−1) must not read the last date
 
+    def test_momentum_divides_out_an_event(self):              # a 1-for-2 split on date 150
+        p = panel_with("X", [100.0] * 150 + [50.0] * 50)
+        p.events = {"X": [(p.dates[150], 0.5)]}
+        self.assertAlmostEqual(momentum_6_1(p, "X", 199), 0.0)          # unadjusted: −0.5
+
+    def test_event_on_window_start_is_outside(self):
+        p = panel_with("X", [100.0] * 200)
+        p.events = {"X": [(p.dates[73], 0.5)]}
+        self.assertEqual((p.adjustment("X", 73, 178), p.adjustment("X", 72, 178)), (1.0, 0.5))
+        self.assertEqual((p.adjustment("Y", 0, 199), p.adjustment("X", 74, 199)), (1.0, 1.0))
+
+    def test_event_on_a_date_without_close_applies_at_next_close(self):     # Review Focus 3
+        p = panel_with("X", [100.0] * 150 + [50.0] * 50)
+        self.assertEqual((p.dates[149], p.dates[150]), ("2026-07-31", "2026-08-03"))
+        p.events = {"X": [("2026-08-01", 0.5)]}                 # a Saturday: no panel date, like a closure
+        self.assertAlmostEqual(momentum_6_1(p, "X", 199), 0.0)
+        q = panel_with("X", [100.0] * 150 + [None] * 5 + [50.0] * 45)      # untraded from the ex-date on
+        q.events = {"X": [(q.dates[150], 0.5)]}
+        self.assertAlmostEqual(momentum_6_1(q, "X", 199), 0.0)
+
     def test_price_rows_last_n_traded(self):
         p = panel_with("X", [10.0, None, 11.0, 12.0, 13.0])
         p.days[p.dates[4]]["quotes"]["X"]["close"] = None    # a "--" row: listed, not traded
@@ -96,6 +116,13 @@ class PanelHelpers(unittest.TestCase):
         q = multi_panel({"A": [100 * 1.01 ** i for i in range(200)], "B": [100 * 1.007 ** i for i in range(200)],
                          "C": [100 * 1.005 ** i for i in range(200)], "E": [100.0] * 200})
         self.assertEqual(persistence(q, ["A", "B", "C", "E"]), {"A": 13, "B": 13, "C": 0, "E": 0})  # ceil(4/3) = 2
+
+    def test_persistence_uses_adjusted_momentum(self):         # B's 10-to-1 reduction would fake a top-third run
+        p = multi_panel({"A": [100 * 1.01 ** i for i in range(200)], "B": [10.0] * 150 + [100.0] * 50,
+                         "C": [100.0] * 200})
+        self.assertEqual(persistence(p, ["A", "B", "C"])["B"], 6)        # unadjusted: B tops the 6 latest weeks
+        p.events = {"B": [(p.dates[150], 10.0)]}
+        self.assertEqual(persistence(p, ["A", "B", "C"]), {"A": 13, "B": 0, "C": 0})
 
 
 class StockFactors(unittest.TestCase):
@@ -145,6 +172,11 @@ class StockFactors(unittest.TestCase):
 
     def test_ret13w(self):
         self.assertAlmostEqual(factors_for(closes=[50.0] + [100.0] * 65)["ret13w"], 100.0)
+
+    def test_ret13w_divides_out_an_event(self):                # a reduction doubles the price on date 10
+        p = panel_with("X", [50.0] * 10 + [100.0] * 56)
+        p.events = {"X": [(p.dates[10], 2.0)]}
+        self.assertAlmostEqual(stock_factors("X", p, [], None, [], None, None, (2026, 10))["ret13w"], 0.0)
 
     def test_late_filer_revenue_inputs_null(self):           # Review Focus 5: latest month 2026-09, market month 2026-10
         f = factors_for(latest=(2026, 9), market=(2026, 10))

@@ -18,6 +18,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from statistics import mean
 
+import corporate as corp
 import exchange as ex
 import factors as fa
 import history as hs
@@ -178,6 +179,7 @@ def run(args, fetcher, finmind, build, today):
     months, seasons = revenue_months(asof), mops.due_seasons(asof)
     print(f"asof {asof}, week {week}, {'live' if live else 'archived snapshots'}", flush=True)
     missing, requests = uncached(fetcher, past, flow_dates, months, seasons)
+    requests += corp.uncached(fetcher, past[0], asof, today)
     if len(missing) > BACKFILL_FREE and not args.backfill:
         pause = getattr(fetcher, "pause_s", REQUEST_PAUSE_S)
         print(f"backfill needed: {len(missing)} of {len(past)} trading dates are not cached; about {requests} "
@@ -219,7 +221,9 @@ def run(args, fetcher, finmind, build, today):
     if closed:
         print(f"skipped {len(closed)} calendar date{'s' * (len(closed) > 1)} that neither board traded: "
               f"{', '.join(closed)}", flush=True)
-    panel = fa.Panel(dates=past, days=days)
+    corporate = corp.fetch_events(fetcher, finmind, past[0], asof, today)
+    print(f"corporate actions: {sum(map(len, corporate.values()))} events for {len(corporate)} codes", flush=True)
+    panel = fa.Panel(dates=past, days=days, events=corporate)
     day = days[asof]
 
     # Step 3: monthly revenue and quarterly income.

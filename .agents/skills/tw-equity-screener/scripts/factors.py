@@ -6,7 +6,7 @@ so only their ratios leave this module comparable across sources.
 """
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from statistics import mean, pstdev
 
@@ -17,6 +17,7 @@ from shared import mt
 class Panel:
     dates: list            # ascending ISO dates
     days: dict             # date -> exchange.fetch_day output
+    events: dict = field(default_factory=dict)      # code -> [(ISO date, reference ÷ prior close)], ascending
 
     def quote(self, code, i):
         """The code's quote row on date index i; None off the panel (no wrap-around for i < 0) or untraded."""
@@ -27,6 +28,16 @@ class Panel:
     def close(self, code, i):
         q = self.quote(code, i)
         return q["close"] if q else None
+
+    def adjustment(self, code, i, j):
+        """The product of the code's event ratios dated after dates[i] and on or before dates[j] (0 ≤ i ≤ j), or
+        1.0. An event on a date without a close (a closure, or a day the stock did not trade) so takes effect at the
+        stock's next close."""
+        a, b, out = self.dates[i], self.dates[j], 1.0
+        for d, ratio in self.events.get(code, ()):
+            if a < d <= b:
+                out *= ratio
+        return out
 
 
 def price_rows(panel, code, n=120):
@@ -71,9 +82,9 @@ def week_ends(panel, n=13):
 
 
 def momentum_6_1(panel, code, i):
-    """close(i − 21) / close(i − 126) − 1."""
+    """close(i − 21) / close(i − 126) / adjustment(i − 126, i − 21) − 1."""
     a, b = panel.close(code, i - 21), panel.close(code, i - 126)
-    return a / b - 1 if a is not None and b else None
+    return a / b / panel.adjustment(code, i - 126, i - 21) - 1 if a is not None and b else None
 
 
 def persistence(panel, codes):
@@ -191,7 +202,7 @@ def stock_factors(code, panel, rev, latest_row, quarters, val, shares, market_mo
         "book_yield": 100 / pbr if pbr and pbr > 0 else None,
         "flow20_pct": net / shares * 100 if shares else None,
         "trust_days20": sum(1 for f in flows if f and (f["trust"] or 0) > 0),
-        "ret13w": close / back * 100 - 100 if close is not None and back else None,
+        "ret13w": close / back / panel.adjustment(code, i - 65, i) * 100 - 100 if close is not None and back else None,
         "one_off": (bool(latest_row.get("note")) and (latest_row.get("yoy_pct") or 0) > 100
                     if latest_row is not None else None),
     }

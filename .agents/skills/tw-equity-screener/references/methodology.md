@@ -12,6 +12,7 @@ The rules and parameters of the weekly screen. The scripts implement them, and e
 - **Point in time**:
   - A quarterly season is used only on or after its deadline: Q1 May 15, Q2 Aug 14, Q3 Nov 14, and Q4 Mar 31 of the next year. The run reads the 9 latest due seasons.
   - The market's latest revenue month is the previous month from the 11th on, and the month before that until then. The run reads the 25 months up to it.
+  - Corporate-action tables are read by calendar month. A month is cached for good once it ended before the fetch date (today, not `asof`), and only events dated on or before `asof` adjust a return.
   - The ISIN lists and snapshot tables for a past `asof` come only from the cache of a live run on that date. Without the CB snapshot (`convertibles`), the CB dilution is null and EPS stays undiluted.
 - **Windows**: 270 trading dates of daily tables, with flows and holdings for the latest 30. A calendar date before `asof` that neither board traded (a typhoon closure the calendar still lists) is skipped, never cached, and listed in `funnel.json` `closed_dates`; the next older date takes its place.
 - **Units**: percent or percentage points, except `rev_surge` (a z-score) and counts. Revenue and income are in thousand NT$.
@@ -28,7 +29,10 @@ The rules and parameters of the weekly screen. The scripts implement them, and e
 | `adv20` | Median traded value over the last 20 dates; a date without a row or a trade counts as 0. |
 | `price_rows` | The last 120 dates with a close, in FinMind's row shape, for the trend filter. |
 | `week_ends` | The last date of each of the last 13 ISO weeks, the `asof` week included. |
-| `momentum_6_1` | close(i − 21) ÷ close(i − 126) − 1. |
+| `adjustment`(i, j) | The product of the stock's corporate-action ratios (reference price ÷ prior close) dated after date i and on or before date j, or 1. The events are ex-rights and ex-dividend dates, capital reductions, and par-value changes ([data-sources](data-sources.md) section 2). An event on a date without a close (a closure, or a day the stock did not trade) takes effect at the stock's next close. |
+| `momentum_6_1` | close(i − 21) ÷ close(i − 126) ÷ `adjustment`(i − 126, i − 21) − 1. |
+
+`price_rows` (the trend filter), `adv20`, the price floor, the regime, and forward returns read unadjusted closes. The trend filter matches `tw-equity-report`, whose FinMind prices are unadjusted.
 
 ## 2. Raw variables
 
@@ -46,7 +50,7 @@ The rules and parameters of the weekly screen. The scripts implement them, and e
 | `earnings_yield`, `book_yield` | 100 ÷ PER when PER > 0; 100 ÷ PBR when PBR > 0 | The `asof` valuation tables |
 | `flow20_pct` | Σ (foreign + investment trust) net shares over the last 20 dates ÷ shares outstanding × 100 | Shares outstanding |
 | `trust_days20` | Dates in the last 20 with investment-trust net buying above 0 | |
-| `ret13w` | close ÷ close 65 dates earlier × 100 − 100 | |
+| `ret13w` | close ÷ close 65 dates earlier ÷ `adjustment` over those dates × 100 − 100 | |
 | `persist13` [J] | Of the 13 week-ends, how many put the stock's `momentum_6_1` in the top third: rank ≤ ceil(n ÷ 3) among the full-track stocks with momentum that week | Momentum at all 13 week-ends |
 | `one_off` | The latest month has a 備註 note and a YoY above 100% | |
 
@@ -168,7 +172,7 @@ Per industry, over its members that pass L2:
   - `hit_rate`, the % of observations beating the TAIEX;
   - `median_excess_taiex`, and `median_excess_ew` against the equal-weight L1 universe of the cohort's week;
   - `turnover`, the mean weekly share of names replaced.
-- **Forward pricing**: a close missing on the horizon date falls back to the latest earlier close. A cohort whose TAIEX close at either end lies outside the 270-date panel is skipped, so the 52-week row covers only cohorts inside it. Returns exclude costs and dividends.
+- **Forward pricing**: a close missing on the horizon date falls back to the latest earlier close. A cohort whose TAIEX close at either end lies outside the 270-date panel is skipped, so the 52-week row covers only cohorts inside it. Returns use unadjusted closes and exclude costs and dividends.
 - **BUY conversion**, the primary metric: the share of covered Tier A stays whose report rated 買進 with an action other than 左側觀察. A stay is a run of consecutive recorded weeks in Tier A, so a name counts once per stay, however long. Its report is the first `tw-equity-report` dated on or after the stay's first `asof` and before the same code's next stay; a later report never rewrites it. A stay with no such report is not counted.
 
 ## 10. Change control and adoption bar
@@ -186,3 +190,4 @@ Per industry, over its members that pass L2:
 | 1.1 | 2026-11-29 | BUY conversion counts each Tier A stay once and keeps its first report (known issue M12). Version 1.0 counted every (week, code) row and used only each code's newest report. |
 | 1.2 | 2026-11-30 | An Emerging-to-listed move is a listing, not a transfer (known issue M2), and a skipped week restarts every streak (M16). Version 1.1 counted most IPOs as transfers and carried streaks across a missing week. |
 | 1.3 | 2026-11-30 | The BUY proxy takes the lower of the PER P50 leg and a PBR P90 leg (PBR P90 ÷ current PBR), mirroring the implied cross-multiple check in tw-equity-report methodology section 6 (known issue M22). The PER leg's NTM EPS is divided by 1 + the in-the-money CB share fraction, taken at the conversion price at issuance (known issue M23 tracks the gap). Variants compared on w48: PBR P90 (adopted; 9933 +10.6% against its report's Base +12.6%), PBR P75 (9933 +1.5%, 2618 +15.6%), the industry median PER (9933 +46.3%, 3293 +4.7%), and the PER P50 of days at a similar implied ROE (6782 +166% on 12 days). The cap mirrors an existing report rule rather than adding a factor, so the adoption bar does not apply. Version 1.2 used the PER P50 alone. |
+| 1.3 | 2026-11-30 | Price returns divide out corporate actions (known issue M6). momentum_6_1 (so persist13) and ret13w (so rel_ret13) divide by the product of reference price ÷ prior close over the ex-rights and ex-dividend dates, capital reductions, and par-value changes inside their window, from TWT49U, TWTAUU, exDailyQ, revivt, and FinMind TaiwanStockParValueChange. Rejected: close − 漲跌價差 (the TWSE quotes print X and 0.00 on ex-days, and TPEx prints text), and flagging names with an event (69% of full-track stocks had one in the w48 momentum window). The trend filter, adv20, the price floor, the regime, and forward returns stay unadjusted. A data correction, not a new factor. Version 1.2 used unadjusted closes. |
