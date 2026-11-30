@@ -1,5 +1,6 @@
 """Unit tests for mops.py on trimmed MOPS fixtures and a scripted fetcher (no network)."""
 
+import http.client
 import sys
 import unittest
 import urllib.error
@@ -172,6 +173,13 @@ class Copies(unittest.TestCase):       # known issue M15: a page is kept per fet
         self.assertEqual(f.fetched, [])
         self.assertEqual(f.keys("rev_sii_0"), ["2026-10@2026-11-14", "2026-10@2026-11-23"])
 
+    def test_stepped_back_live_run_reads_copy_before_cutoff(self):    # final review: a Monday run writing Friday
+        f = MopsFetcher({"rev_sii_0": fixture("mops_sii_115_10_0.html", "cp950")})
+        fetch_revenue(f, 2026, 10, "2026-11-22", "2026-11-21", True)      # the Saturday run
+        f.fetched.clear()
+        fetch_revenue(f, 2026, 10, "2026-11-22", "2026-11-23", True)      # inside the window, past the cutoff
+        self.assertEqual(f.fetched, [])
+
     def test_reads_newest_copy_on_or_before_cutoff(self):
         f = MopsFetcher({})
         a, b, c = (revenue_html(code, "x", "-") for code in ("2001", "2002", "2003"))
@@ -259,6 +267,16 @@ class Throttle(unittest.TestCase):     # known issues M9 and M20: MOPS answers a
         self.assertEqual((stale, f.sleeps), ([{"page": "rev_sii_0/2026-10", "copy": "legacy"}], []))
         with self.assertRaises(urllib.error.URLError):                  # the fetcher already retried
             self.read(Blocked(urllib.error.URLError("reset")))
+
+    def test_every_network_error_on_refresh_falls_back(self):   # final review: Fetcher retries these too
+        for exc in (TimeoutError("read"), http.client.RemoteDisconnected("closed"),
+                    http.client.IncompleteRead(b"<ta", 100)):
+            with self.subTest(exc=type(exc).__name__):
+                f = Blocked(exc)
+                f.store[("rev_sii_0", "2026-10")] = self.OLD
+                stale = []
+                self.assertEqual(self.read(f, stale=stale), self.OLD)
+                self.assertEqual((stale, f.sleeps), ([{"page": "rev_sii_0/2026-10", "copy": "legacy"}], []))
 
 
 if __name__ == "__main__":

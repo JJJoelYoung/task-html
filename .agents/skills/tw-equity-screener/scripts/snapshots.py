@@ -1,7 +1,7 @@
 """TWSE and TPEx OpenAPI snapshots: trading statuses and the listing pipeline.
 
 The OpenAPI answers only the current state, so a snapshot is cached under the
-run's `asof` and a past `asof` can use only what an earlier run cached. Status
+date it was fetched, and a run reads only a copy fetched by its cutoff (copy_key). Status
 rules follow research section 5 (L1); an unreadable date never hides a status,
 so a row whose date cannot be read counts as in force.
 """
@@ -45,7 +45,7 @@ PIPELINE_DAYS = 365
 
 
 class SnapshotMissing(RuntimeError):
-    """A non-live run asked for a snapshot that no earlier run cached for its `asof`."""
+    """A past run found no copy of a current-state source fetched between its `asof` and its cutoff."""
 
 
 def _json_list(text):
@@ -65,15 +65,20 @@ def _json_rows(text):
 
 def copy_key(fetcher, source, asof, cutoff, live, today):
     """The cache key of the copy of a current-state source (a snapshot or an ISIN list) that a run for `asof` reads.
-    A live run fetches today's copy. A past run reads the newest copy fetched between `asof` and `cutoff`, the day
-    before the next session, since a later copy already shows what happened after `asof`; these sources serve only
-    today, so with no such copy the run cannot go on. A copy from before methodology 1.4 is keyed by its `asof`."""
-    if live:
+
+    A live run on or before `cutoff`, the day before the next session, fetches today's copy. Any other run reads the
+    newest copy fetched between `asof` and `cutoff`, since a later copy already shows what happened after `asof`: a
+    past run, and a live run whose `asof` stepped back past an incomplete date (a Monday run before Monday's tables
+    are out writes Friday's week). These sources serve only today, so with no such copy a live run fetches today's
+    copy and a past run cannot go on. A copy from before methodology 1.4 is keyed by its `asof`."""
+    if live and today <= cutoff:
         return today
     keys = [k for k in fetcher.keys(source) if asof <= k[:10] <= cutoff]
-    if not keys:
-        raise SnapshotMissing(f"no {source} copy fetched between {asof} and {cutoff}, and the source serves only today")
-    return keys[-1]
+    if keys:
+        return keys[-1]
+    if live:
+        return today
+    raise SnapshotMissing(f"no {source} copy fetched between {asof} and {cutoff}, and the source serves only today")
 
 
 def snapshot(fetcher, name, key, refresh):

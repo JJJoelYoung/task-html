@@ -24,7 +24,7 @@ from exchange import T86_FIELDS  # noqa: E402
 from history import read_csv, screens_dir, write_week  # noqa: E402
 from mops import REVENUE_FILES  # noqa: E402
 from render import render  # noqa: E402
-from run import latest_month, main  # noqa: E402
+from run import latest_month, main, read_cutoff  # noqa: E402
 from shortlist import CB_GAP  # noqa: E402
 from snapshots import OPENAPI  # noqa: E402
 from test_exchange import TPEX_PER_FIELDS, TWSE_PER_FIELDS  # noqa: E402
@@ -698,6 +698,34 @@ class Pipeline(unittest.TestCase):
                 self.assertTrue(listed)
                 self.assertTrue(all(r["cb_dilution_pct"] is None and CB_GAP in r["deep"]["gaps"]
                                     and r["buy_proxy"] == 25.0 for r in listed))
+
+    def test_stepped_back_live_run_keeps_last_week(self):   # final review: a Monday run before every table is out
+        root = Path(tempfile.mkdtemp(dir=self.tmp.name)) / "repo"
+        shutil.copytree(self.root, root)
+        before = snapshot_files(root, "2026-w47")
+        f = self.copy_fetcher(World(tpex_per_lag=True, per_lag_dates={"2026-11-23"},
+                                    transfers={"7777": ("2026-11-23", "上櫃")}))     # listed after asof
+        code, out = run_main(["--root", str(root)], f, "2026-11-23")
+        self.assertEqual(code, 0, out)
+        self.assertIn("asof: 2026-11-23 is incomplete (tpex_per/2026-11-23", out)
+        self.assertIn("asof 2026-11-20, week 2026-w47, live", out)
+        self.assertEqual(snapshot_files(root, "2026-w47"), before)       # Monday's copies never reach Friday's week
+        self.assertNotIn("2026-11-23", f.keys("isin2"))
+        self.assertFalse(any(k.endswith("@2026-11-23") for k in f.keys("rev_sii_0")))
+
+    def test_read_cutoff(self):
+        dates = ["2026-11-26", "2026-11-27", "2026-11-30"]
+        self.assertEqual(read_cutoff("2026-11-27", dates, "2026-11-28"), "2026-11-29")   # the day before Monday
+        self.assertEqual(read_cutoff("2026-11-26", dates, "2026-11-28"), "2026-11-26")
+        self.assertEqual(read_cutoff("2026-11-30", dates, "2026-12-01"), "2026-12-01")   # no later date listed
+
+    def test_failed_prune_keeps_the_written_week(self):     # final review: exit 1 means the week was not written
+        root = Path(tempfile.mkdtemp(dir=self.tmp.name))
+        with mock.patch("prune.prune", side_effect=PermissionError("locked by another process")):
+            code, out = run_main(["--root", str(root)], self.copy_fetcher(World()), "2026-11-21")
+        self.assertEqual(code, 0, out)
+        self.assertIn("cache prune failed: locked by another process", out)
+        self.assertTrue((screens_dir(root) / "2026-w47" / "funnel.json").exists())
 
     def test_prune_runs_only_after_a_live_run(self):       # known issue M19
         root = Path(tempfile.mkdtemp(dir=self.tmp.name))

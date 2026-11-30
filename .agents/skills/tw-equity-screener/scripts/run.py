@@ -88,7 +88,7 @@ def load_master(fetcher, asof, cutoff, live, today):
     """The ISIN master. Like the OpenAPI, the ISIN lists serve only today, so a past `asof` needs a copy an earlier
     live run fetched before the next session."""
     keys = {mode: sn.copy_key(fetcher, f"isin{mode}", asof, cutoff, live, today) for mode in un.ISIN_MODES}
-    return un.load_master(fetcher, keys, live)
+    return un.load_master(fetcher, keys, live and today <= cutoff)
 
 
 def securities(rows):
@@ -102,7 +102,7 @@ def convertibles(fetcher, asof, cutoff, live, today):
     unreadable, or its fetch failed; BUY proxies then use undiluted EPS and carry a gap."""
     try:
         key = sn.copy_key(fetcher, "convertibles", asof, cutoff, live, today)
-        bonds = sn.parse_convertibles(sn.snapshot(fetcher, "convertibles", key, live))
+        bonds = sn.parse_convertibles(sn.snapshot(fetcher, "convertibles", key, live and today <= cutoff))
     except sn.SnapshotMissing:
         print(f"no convertibles copy fetched between {asof} and {cutoff}: BUY proxies use undiluted EPS", flush=True)
         return None
@@ -219,8 +219,8 @@ def run(args, fetcher, finmind, build, today):
     # Step 1: the master, statuses, valuation, and universe events.
     master = load_master(fetcher, asof, cutoff, live, today)
     info = finmind("TaiwanStockInfo", "", "")
-    snaps = {name: sn.snapshot(fetcher, name, sn.copy_key(fetcher, name, asof, cutoff, live, today), live)
-             for name in sn.OPENAPI}
+    snaps = {name: sn.snapshot(fetcher, name, sn.copy_key(fetcher, name, asof, cutoff, live, today),
+                               live and today <= cutoff) for name in sn.OPENAPI}
     bonds = convertibles(fetcher, asof, cutoff, live, today)
     val = ex.fetch_valuation(fetcher, asof)
     pipeline = sn.parse_pipeline(asof, snaps)
@@ -351,8 +351,11 @@ def run(args, fetcher, finmind, build, today):
     print("funnel: " + ", ".join(f"{k} {v:,}" for k, v in counts.items()))
     if live and getattr(fetcher, "root", None) is not None:      # a past asof leaves the cache as it found it
         forward_dates = sorted({r["asof"] for r in hs.read_csv(forward_path)} if forward_path.exists() else set())
-        files, removed = prune.prune(fetcher.root, asof, forward_dates)
-        print(f"cache prune: {files} files, {removed / 1e6:.1f} MB")
+        try:
+            files, removed = prune.prune(fetcher.root, asof, forward_dates)
+            print(f"cache prune: {files} files, {removed / 1e6:.1f} MB")
+        except OSError as e:        # the week is written: exit 1 would claim it was not
+            print(f"cache prune failed: {e}; the next live run prunes again")
     return 0
 
 

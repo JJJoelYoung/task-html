@@ -170,11 +170,18 @@ class Snapshot(unittest.TestCase):
         for key in ("2026-11-20", "2026-11-21", "2026-11-23"):
             snapshot(f, "notice", key, refresh=True)
         self.assertEqual(copy_key(f, "notice", "2026-11-20", "2026-11-22", False, "2026-11-30"), "2026-11-21")
-        self.assertEqual(copy_key(f, "notice", "2026-11-20", "2026-11-22", True, "2026-11-30"), "2026-11-30")
+        self.assertEqual(copy_key(f, "notice", "2026-11-20", "2026-11-22", True, "2026-11-22"), "2026-11-22")   # live
         g = self.fetcher({"notice": b"[]"})
         snapshot(g, "notice", "2026-11-23", refresh=True)          # fetched after the next session opened
         with self.assertRaisesRegex(SnapshotMissing, "no notice copy fetched between 2026-11-20 and 2026-11-22"):
             copy_key(g, "notice", "2026-11-20", "2026-11-22", False, "2026-11-30")
+
+    def test_stepped_back_live_run_reads_copy_before_cutoff(self):   # final review: a Monday run writing Friday
+        f = self.fetcher({"notice": b"[]"})
+        snapshot(f, "notice", "2026-11-21", refresh=True)               # the Saturday run's copy
+        self.assertEqual(copy_key(f, "notice", "2026-11-20", "2026-11-22", True, "2026-11-23"), "2026-11-21")
+        g = self.fetcher({"notice": b"[]"})                             # no copy by the cutoff: only today's exists
+        self.assertEqual(copy_key(g, "notice", "2026-11-20", "2026-11-22", True, "2026-11-23"), "2026-11-23")
 
     def test_legacy_asof_keyed_copy_is_read(self):      # copies before methodology 1.4 are keyed by asof
         f = self.fetcher({"notice": b'[{"x": 1}]'})

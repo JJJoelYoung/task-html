@@ -6,6 +6,7 @@ as 公司<br>代號, so the "has data" check strips tags before it looks for 公
 """
 
 import html
+import http.client
 import re
 import urllib.error
 from collections import defaultdict
@@ -193,8 +194,8 @@ def page(fetcher, source, key, url, *, encoding, form=None, refresh, cutoff, tod
             waited = f", waiting {', '.join(map(str, waits))} s" if waits else ""
             raise ThrottledError(f"{source}/{key}: no table after {len(waits) + 1} attempt"
                                  f"{'s' * bool(waits)}{waited} ({e})") from e
-    except urllib.error.URLError:
-        if older is None:
+    except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.IncompleteRead):
+        if older is None:          # the errors Fetcher retries, so it already did
             raise
     if stale is not None:
         stale.append({"page": f"{source}/{key}", "copy": older[0] or "legacy"})
@@ -202,9 +203,10 @@ def page(fetcher, source, key, url, *, encoding, form=None, refresh, cutoff, tod
 
 
 def fetch_revenue(fetcher, year, month, cutoff, today, live, *, stale=None):
-    """Every board's revenue rows for one month. A live run re-fetches a month until the 25th of the next month."""
+    """Every board's revenue rows for one month. A live run on or before its cutoff re-fetches a month until the
+    25th of the next month."""
     ny, nm = (year + 1, 1) if month == 12 else (year, month + 1)
-    refresh = live and today <= f"{ny:04d}-{nm:02d}-{REVENUE_REFRESH_DAY}"
+    refresh = live and today <= cutoff and today <= f"{ny:04d}-{nm:02d}-{REVENUE_REFRESH_DAY}"
     rows = []
     for board, kind in REVENUE_FILES:
         rows.extend(parse_revenue(page(fetcher, f"rev_{board}_{kind}", f"{year:04d}-{month:02d}",
@@ -215,9 +217,9 @@ def fetch_revenue(fetcher, year, month, cutoff, today, live, *, stale=None):
 
 def fetch_income(fetcher, year, season, cutoff, today, live, boards=INCOME_BOARDS, *, stale=None):
     """General-template YTD income by code and the codes on other templates, merged over `boards`.
-    A live run re-fetches a season until 30 days after its deadline, to pick up late filers."""
+    A live run on or before its cutoff re-fetches a season until 30 days after its deadline, to pick up late filers."""
     until = date.fromisoformat(deadline(year, season)) + timedelta(days=INCOME_REFRESH_DAYS)
-    refresh = live and today <= until.isoformat()
+    refresh = live and today <= cutoff and today <= until.isoformat()
     general, other = {}, set()
     for board in boards:
         g, o = parse_income(page(fetcher, f"inc_{board}", f"{year:04d}-Q{season}", INCOME_URL, encoding="utf-8",
