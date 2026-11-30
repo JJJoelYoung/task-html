@@ -2,6 +2,7 @@
 
 import io
 import json
+import re
 import shutil
 import sys
 import tempfile
@@ -28,6 +29,7 @@ PAGE_EDITS = [
     ('aria-label="往期週報"', 'aria-label="x"', "earlier-weeks nav"),
     ('data-code="2330"', 'data-code="2331"', "Tier A rows ['2331']"),
     ('<code>/tw-equity-report 2330</code>', '<code>/tw-equity-report</code>', "2330 lacks its report command"),
+    ('<a href="../equity/2330.html">', '<a href="../equity/x.html">', "2330 does not link its latest report"),
     ('--tw-down: oklch(72% 0.14 150)', '--tw-dn: oklch(72% 0.14 150)',
      "--tw-down not declared in prefers-color-scheme: dark"),
     ('--tw-up: oklch(53% 0.19 33)', '--tw-up: oklch(53% 0.19 250)', "is not an oklch red"),
@@ -161,6 +163,16 @@ class CheckScreen(unittest.TestCase):
                 root = self.fresh()
                 edit(root / "index.html", old, new)
                 self.assertFails(root, fragment)
+
+    def test_older_week_skips_the_portal(self):        # the portal follows the newest week only
+        root = self.fresh()
+        write_week(root, "2026-w48", {"funnel.json": {"counts": {}}}, "2026-11-27")
+        index = root / "index.html"
+        index.write_text(re.sub(r'<article class="artifact-card".*?</article>', "", index.read_text(encoding="utf-8"),
+                                flags=re.S), encoding="utf-8")      # checked, this portal would fail
+        code, out = run_check(root)
+        self.assertEqual(code, 0, out)
+        self.assertIn("portal: skipped, 2026-w48 is the newest week", out)
 
     def test_card_must_link_this_week(self):
         root = self.fresh()

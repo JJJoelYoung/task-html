@@ -55,7 +55,7 @@ python .agents/skills/tw-equity-screener/scripts/run.py [--asof YYYY-MM-DD] [--b
 
 - It fetches through a throttled raw cache outside the repo (`~/.cache/tw-equity-screener`, or `TW_SCREENER_CACHE`), reads the FinMind token from `FINMIND_TOKEN` when set, and writes the week folder `scripts/screens/{week}/` (`{week}` is `{yyyy}-w{ww}`) and `scripts/screens/forward.csv`. It prints `asof`, the week folder, and the funnel counts.
 - A normal week takes a few minutes, a backfill 40 or more. Run it in the background where the platform allows, and wait for it to exit. Never start a second run while one is running.
-- A rerun replaces the whole week folder, `review.json` and research files included. Move research files aside first and put them back after, then redo Step 2.
+- A rerun replaces the week folder but keeps `review.json` and the research files. Redo Step 2, since `review.json` describes the earlier run.
 
 On a non-zero exit:
 
@@ -92,7 +92,7 @@ Skip this step when `--deep-research` is `off`. Otherwise, first tell the user t
 python .agents/skills/tw-equity-screener/scripts/render.py scripts/screens/{week}
 ```
 
-It writes `reports/screens/tw-screen-{week}.html` and replaces the screener card in `index.html` and its row in `README.md`.
+It writes `reports/screens/tw-screen-{week}.html` and replaces the screener card in `index.html` and its row in `README.md`. For a week older than the newest week folder, it leaves the card and the row alone.
 
 ### Step 5: Check
 

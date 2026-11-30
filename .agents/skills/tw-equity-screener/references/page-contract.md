@@ -10,7 +10,7 @@ The weekly screen page, its portal entries, and what `check_screen.py` enforces.
 | Portal card | `index.html`, inside `<main class="artifacts-grid">` | `render.py` (`upsert_card`) |
 | README row | `README.md`, `Published Deliverables` table | `render.py` (`upsert_readme`) |
 
-`render.py <week-folder> [--root .]` reads `scripts/screens/{week}/` and fails when any of the seven week files is missing. A re-run of the same week replaces the page, the one screener card, and the one README row; duplicate screener cards or rows collapse to one. `index.html` and `README.md` keep their line endings.
+`render.py <week-folder> [--root .]` reads `scripts/screens/{week}/` and fails when any of the seven week files is missing. A re-run of the same week replaces the page, the one screener card, and the one README row; duplicate screener cards or rows collapse to one. The card and the row follow only the newest week folder under `scripts/screens/`: rendering an older week writes its page and leaves both alone. `index.html` and `README.md` keep their line endings.
 
 ## 2. Theme (fixed for every week)
 
@@ -36,7 +36,9 @@ Section ids, in order: `summary`, `tier-a`, `shortlist`, `changes`, `sectors`, `
 | `data-kpi="regime"` | summary | `regime_label(funnel.regime)`: 站上季線 or 跌破季線, plus （轉折） on a transition, or 資料不足 |
 | `data-layer="{layer}"` | funnel | the count of each of L0, L0_full, L0_watch, L1–L6 |
 | `data-code="{code}"` | tier-a | one row per `tier_a` code, holding `<code>/tw-equity-report {code}</code>` |
-| `data-dir="up\|down\|flat"` | any signed figure | `derive.sign_dir` of BUY proxy, rank delta, sector score, revenue YoY, relative return, and excess return |
+| `最新報告` column | tier-a, shortlist | `diff.json` `reports[code]`: rating·action linked to the report (`../equity/…`), then the date; `無` when the code has none |
+| `分數變化` column | shortlist | `diff.json` `composite_delta[code]`, signed to 2 decimals with a `data-dir` hook |
+| `data-dir="up\|down\|flat"` | any signed figure | `derive.sign_dir` of BUY proxy, rank delta, composite delta, sector score, revenue YoY, relative return, and excess return |
 | `data-meta="model"` / `effort` | footer, card | `review.json` `generation` |
 
 The footer carries the data sources, `asof`, `methodology_version`, the model and effort, the disclaimer `本頁僅供研究參考，不構成任何投資建議。`, and a link back to the portal.
@@ -49,7 +51,7 @@ The footer carries the data sources, `asof`, `methodology_version`, the model an
 | `funnel.json` `params` | `score.PARAMS` plus `shortlist` {enter, stay, cap, left_n, tier_a_proxy}. The method text, the layer notes, and the leads print their numbers from here. |
 | `shortlist.json` | `actionable`, `left_watch`: rows {code, name, industry, rank, rank_trend, composite, groups {growth, valuation, quality, flow, persistence}, flags, deep, buy_proxy, tier, command}; `tier_a`: codes |
 | `diff.json` | `entered`, `exited`, `rank_delta`, `streak`, `composite_delta`, `reports` |
-| `events.json` | `new`, `exits`, `code_reuse` (keys); `transfers`, `renames`; `status_changes`; `reconciliation` |
+| `events.json` | `new`, `exits`, `code_reuse` (keys); `info` {key: {name, market}} for the new and exit keys; `listings` {code, name, from, to} (Emerging to TWSE or TPEx); `transfers` {code, from, to}; `renames`; `status_changes`; `reconciliation`. The changes section counts each kind and lists every event by name in 上市櫃異動. |
 | `watch.json` | `upcoming`, `recent`, `emerging` (the `watch_tables` rows) |
 | `universe.csv` | code, name, status |
 | `review.json` | `generation` {model, effort}; `notes` {code: one line}; `events_zh` (one paragraph) |
@@ -66,6 +68,6 @@ Prints a `FAIL` line per failed check, then a `PASS` or `FAIL` summary; exits 1 
 
 1. The folder is `scripts/screens/{week}/` under the root; all seven week files exist and agree on `asof`, `week`, and `methodology_version`; the week is the folder name and the ISO week of `asof`; `review.json` has a non-empty `generation.model` and `generation.effort`.
 2. `history.check_invariants` returns no errors, with the previous week's universe size read from the previous week folder. The counts tie out: `L0` equals the `universe.csv` rows; `statuses` equals the tally of the `universe.csv` status column; `L0 = L0_full + L0_watch`; `L0_watch` equals `watch_track`; `L0_full ≥ L1 ≥ … ≥ L6`; `L5` equals the shortlist rows and the two shortlist statuses; `L4` equals `ranked` plus `L5`; `L6` equals the Tier A codes, which are all actionable.
-3. The page has every section id and the earlier-weeks nav; KPI and funnel hooks equal `funnel.json` (read from `<body>`, so a CSS selector never stands in for a hook); one Tier A row per code with its command; `--tw-up`, `--tw-down`, and `--tw-flat` declared in `:root` and in both dark blocks and used by a rule, with up red and down green (oklch, chroma ≥ 0.10); every `data-dir` is up, down, or flat and matches the sign of any non-zero figure; the viewport meta, `overflow-x: clip` on `html, body`, and a footer with the disclaimer, the sources, `asof`, `methodology_version`, and the generation meta; every in-page anchor has its id.
-4. `index.html` has exactly one screener card, linking this week's page, dated `asof`, with telemetry, badge, and generation meta equal to the week folder; `README.md` has exactly one `reports/screens/` row, pointing to this week.
+3. The page has every section id and the earlier-weeks nav; KPI and funnel hooks equal `funnel.json` (read from `<body>`, so a CSS selector never stands in for a hook); one Tier A row per code with its command; every `diff.json` `reports` code links its report from its shortlist row, and from its Tier A row when it has one; `--tw-up`, `--tw-down`, and `--tw-flat` declared in `:root` and in both dark blocks and used by a rule, with up red and down green (oklch, chroma ≥ 0.10); every `data-dir` is up, down, or flat and matches the sign of any non-zero figure; the viewport meta, `overflow-x: clip` on `html, body`, and a footer with the disclaimer, the sources, `asof`, `methodology_version`, and the generation meta; every in-page anchor has its id.
+4. Only for the newest week folder (an older week prints that the portal check was skipped): `index.html` has exactly one screener card, linking this week's page, dated `asof`, with telemetry, badge, and generation meta equal to the week folder; `README.md` has exactly one `reports/screens/` row, pointing to this week.
 5. Every relative `href` and `src` in the page, the card, and the README row resolves.

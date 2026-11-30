@@ -155,9 +155,9 @@ Per industry, over its members that pass L2:
 
 ## 9. Week over week and forward tracking
 
-- **Universe events**: new listings, exits, transfers, renames, and reused codes. A code that changed market is one transfer, not an exit plus a listing. Status changes are tag changes against the previous week's `universe.csv`.
+- **Universe events**: listings, new keys, exits, transfers, renames, and reused codes. A code that changed market is one event, not an exit plus a new key: a **listing** when it left the Emerging board for TWSE or TPEx (how most IPOs list), else a **transfer**. A new key is a code that was absent last week, mostly a new Emerging registration. Status changes are tag changes against the previous week's `universe.csv`.
 - **Invariants**: the statuses sum to the master count, and the master count moved by new listings minus exits. A failure exits 1 before anything is written.
-- **Diff**: entries; exits with a reason (`rank_out`, `trend_failed`, the new status, or `delisted`); rank and composite deltas; streaks; and each shortlisted code's latest `tw-equity-report`.
+- **Diff**: entries; exits with a reason (`rank_out`, `trend_failed`, the new status, or `delisted`); rank and composite deltas; streaks; and each shortlisted code's latest `tw-equity-report`. Everything compares against the latest earlier week folder. When that folder is not the ISO week just before, the skipped week breaks every streak, which restarts at 1.
 - **Forward tracking**: `forward.csv` records each week's Tier A and actionable lists with their `asof` closes. For each list and each fully elapsed horizon of 4, 13, 26, and 52 weeks, `forward_stats` reports:
   - `weeks` (cohorts) and `names` (name observations, pooled);
   - `hit_rate`, the % of observations beating the TAIEX;
@@ -179,3 +179,4 @@ Per industry, over its members that pass L2:
 |---|---|---|
 | 1.0 | 2026-11-24 | First version, from the research document of 2026-11-23 (sections 4 and 5). |
 | 1.1 | 2026-11-29 | BUY conversion counts each Tier A stay once and keeps its first report (known issue M12). Version 1.0 counted every (week, code) row and used only each code's newest report. |
+| 1.2 | 2026-11-30 | An Emerging-to-listed move is a listing, not a transfer (known issue M2), and a skipped week restarts every streak (M16). Version 1.1 counted most IPOs as transfers and carried streaks across a missing week. |

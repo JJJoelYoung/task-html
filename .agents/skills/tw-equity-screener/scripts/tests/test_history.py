@@ -9,9 +9,9 @@ from datetime import date, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from history import (METHODOLOGY_VERSION, append_forward, buy_conversion, check_invariants, diff,  # noqa: E402
-                     forward_stats, previous_week, read_week, report_history, report_index, status_changes,
-                     tags_from_universe, week_id, write_week)
+from history import (METHODOLOGY_VERSION, adjacent_weeks, append_forward, buy_conversion,  # noqa: E402
+                     check_invariants, diff, forward_stats, previous_week, read_week, report_history, report_index,
+                     status_changes, tags_from_universe, week_id, write_week)
 
 REPORT = '<p>評等 <strong data-kpi="rating">{rating}</strong>（Buy）</p><span data-kpi="action">{action}</span>'
 
@@ -58,6 +58,17 @@ class Weeks(unittest.TestCase):
             week = read_week(root, "2026-w47")
             self.assertEqual((week["universe"][0]["code"], week["universe"][0]["flags"]), ("0050", ["attention", "tib"]))
             self.assertIsNone(read_week(root, "2026-w40"))
+
+    def test_write_week_keeps_review_and_research(self):   # a rerun once deleted the costliest output
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = write_week(root, "2026-w47", {"funnel.json": {"counts": {"L0": 1}}}, "2026-11-20")
+            for name in ("review.json", "sector_research.md", "research_2330.md", "notes.txt"):
+                (folder / name).write_text(name, encoding="utf-8")
+            write_week(root, "2026-w47", {"funnel.json": {"counts": {"L0": 2}}}, "2026-11-20")
+            self.assertEqual(sorted(p.name for p in folder.iterdir()),
+                             ["funnel.json", "research_2330.md", "review.json", "sector_research.md"])
+            self.assertEqual((folder / "research_2330.md").read_text(encoding="utf-8"), "research_2330.md")
 
     def test_read_week_types_scores(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -107,6 +118,18 @@ class Changes(unittest.TestCase):
         self.assertEqual((d["rank_delta"], d["streak"]), ({"A": 2, "C": 28}, {"A": 3, "C": 1}))
         self.assertAlmostEqual(d["composite_delta"]["A"], 0.5)
         self.assertEqual(d["reports"], {"A": {"path": "reports/equity/a.html"}})
+
+    def test_diff_after_a_skipped_week_restarts_streaks(self):
+        prev = bundle(["A"], [("A", 3, True, 1.0)], streak={"A": 4})
+        d = diff(prev, bundle(["A"], [("A", 1, True, 1.5)]), {}, adjacent=False)
+        self.assertEqual((d["streak"], d["rank_delta"], d["entered"]), ({"A": 1}, {"A": 2}, []))
+
+    def test_adjacent_weeks(self):
+        self.assertTrue(adjacent_weeks("2026-w47", "2026-11-27"))
+        self.assertTrue(adjacent_weeks("2026-w47", "2026-11-26"))    # a Friday holiday moves asof to Thursday
+        self.assertFalse(adjacent_weeks("2026-w46", "2026-11-27"))   # w47 was skipped
+        self.assertTrue(adjacent_weeks("2026-w53", "2027-01-08"))
+        self.assertFalse(adjacent_weeks(None, "2026-11-27"))
 
     def test_diff_exit_reasons(self):
         prev = bundle(["A", "B", "C", "D"], [("A", 1, True, 1), ("B", 2, True, 1), ("C", 3, True, 1), ("D", 4, True, 1)],

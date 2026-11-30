@@ -269,7 +269,8 @@ def run(args, fetcher, finmind, build, today):
     events["reconciliation"] = un.reconcile(master, set(day["quotes"]), info)
     report_hist = hs.report_history(root)
     reports = hs.latest_reports(report_hist)
-    diff = hs.diff(prev, {"shortlist": shortlist, "scores": scores, "universe": universe}, reports)
+    diff = hs.diff(prev, {"shortlist": shortlist, "scores": scores, "universe": universe}, reports,
+                   adjacent=hs.adjacent_weeks(prev_week, asof))
     errors = hs.check_invariants(len(master), statuses, len(prev["universe"]) if prev else None, events)
     if errors:
         for e in errors:

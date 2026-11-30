@@ -78,9 +78,13 @@ def make_repo(root, week=WEEK, asof=ASOF):
     diff = {"entered": [{"code": "2454", "list": "actionable", "rank": 2}],
             "exited": [{"code": "1101", "list": "actionable", "reason": "excluded_floor"}],
             "rank_delta": {"2330": 2, "2454": 0, "3008": -3}, "streak": {"2330": 3, "2454": 1, "3008": 1},
-            "composite_delta": {"2330": 0.15}, "reports": {}}
+            "composite_delta": {"2330": 0.15, "2454": -0.08},
+            "reports": {"2330": {"path": "reports/equity/2330.html", "date": "2026-11-20", "rating": "買進",
+                                 "action": "可分批布局"}}}
     events = {"new": ["7777@2026-11-18"], "exits": [], "transfers": [{"code": "8908", "from": "tpex", "to": "twse"}],
-              "renames": [], "code_reuse": [], "status_changes": [{"code": "2454", "added": ["attention"], "removed": []}],
+              "listings": [{"code": "6998", "name": "上櫃新", "from": "emerging", "to": "tpex"}],
+              "info": {"7777@2026-11-18": {"name": "新登錄", "market": "emerging"}}, "renames": [], "code_reuse": [],
+              "status_changes": [{"code": "2454", "added": ["attention"], "removed": []}],
               "reconciliation": {"not_in_finmind": [], "not_quoted": [], "finmind_stale": []}}
     watch = {"upcoming": [{"code": "7799", "name": "新創", "market": "tpex", "applied": "2026-10-01",
                            "listing_date": "2026-12-01", "price": 50.0}],
@@ -217,6 +221,33 @@ class Page(unittest.TestCase):
         self.assertIn("營收連續創高", self.text)
         self.assertIn("本週新增一檔上櫃。", self.text)
 
+    def test_shortlist_shows_composite_delta(self):
+        shortlist = re.search(r'<section id="shortlist">(.*?)</section>', self.text, re.S).group(1)
+        self.assertIn(">分數變化<", shortlist)
+        self.assertRegex(shortlist, r'data-dir="up"[^>]*>\+0\.15<')
+        self.assertRegex(shortlist, r'data-dir="down"[^>]*>-0\.08<')
+
+    def test_latest_report_linked_in_tier_a_and_shortlist(self):
+        link = '<a href="../equity/2330.html">買進·可分批布局</a>（2026-11-20）'
+        for sec in ("tier-a", "shortlist"):
+            with self.subTest(section=sec):
+                body = re.search(rf'<section id="{sec}">(.*?)</section>', self.text, re.S).group(1)
+                self.assertIn(">最新報告<", body)
+                self.assertIn(link, body)
+
+    def test_universe_events_listed_by_name(self):    # the page once showed counts only
+        changes = re.search(r'<section id="changes">(.*?)</section>', self.text, re.S).group(1)
+        self.assertRegex(changes, r"<dt>興櫃轉上市櫃</dt><dd[^>]*>1<")
+        self.assertRegex(changes, r"<dt>轉板</dt><dd[^>]*>1<")
+        self.assertIn("<h3>上市櫃異動</h3>", changes)
+        for row in (r"興櫃轉上市櫃</td><td>.*?6998</span> 上櫃新</td><td>興櫃 → 上櫃",
+                    r"新增掛牌</td><td>.*?7777</span> 新登錄</td><td>興櫃，2026-11-18 掛牌",
+                    r"轉板</td><td>.*?8908</span>.*?</td><td>上櫃 → 上市"):
+            self.assertRegex(changes, row)
+
+    def test_l2_note_names_every_rule(self):          # exclusions such as 1409 once went unexplained
+        self.assertIn("排除金融保險、營業虧損；非一般格式財報或無營業利益資料者列資料不足", self.text)
+
     def test_earlier_weeks_only(self):
         self.assertIn('href="tw-screen-2026-w46.html"', self.text)
         self.assertNotIn('href="tw-screen-2026-w48.html"', self.text)
@@ -238,6 +269,17 @@ class Page(unittest.TestCase):
         readme = (self.root / "README.md").read_text(encoding="utf-8")
         self.assertIn('href="reports/screens/tw-screen-2026-w47.html"', index)
         self.assertIn("https://user.github.io/repo/reports/screens/tw-screen-2026-w47.html", readme)
+
+    def test_older_week_leaves_portal(self):           # re-rendering an older week once repointed the portal
+        write_week(self.root, "2026-w48", {"funnel.json": {"counts": {}}}, "2026-11-27")
+        (self.root / "index.html").write_text(INDEX, encoding="utf-8")    # stands in for a portal on w48
+        (self.root / "README.md").write_text(README, encoding="utf-8")
+        index, readme = (self.root / "index.html").read_bytes(), (self.root / "README.md").read_bytes()
+        self.page.unlink()
+        render(self.root / "scripts" / "screens" / WEEK, self.root)
+        self.assertTrue(self.page.exists())
+        self.assertEqual(((self.root / "index.html").read_bytes(), (self.root / "README.md").read_bytes()),
+                         (index, readme))
 
     def test_render_requires_every_week_file(self):
         (self.root / "scripts" / "screens" / WEEK / "diff.json").unlink()

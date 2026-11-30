@@ -9,11 +9,12 @@ contract is references/page-contract.md.
 
 import argparse
 import html
+import posixpath
 import re
 import sys
 from pathlib import Path
 
-from history import WEEK_FILES, read_folder
+from history import WEEK_FILES, newest_week, read_folder
 from shared import derive as dv
 
 PAGE_DIR = Path("reports") / "screens"
@@ -23,7 +24,7 @@ LAYERS = (
     ("L0_full", "完整漏斗", "上市櫃且有 {min_history} 個交易日以上股價"),
     ("L0_watch", "觀察軌", "興櫃與交易日不足 {min_history} 日的新股"),
     ("L1", "可投資", "排除變更交易、管理、停牌；成交值與股價門檻"),
-    ("L2", "排除紅旗", "排除金融保險、營業虧損"),
+    ("L2", "排除紅旗", "排除金融保險、營業虧損；非一般格式財報或無營業利益資料者列資料不足"),
     ("L3", "產業閘門", "可用權重達 {availability_pct} 以上，且不在不利產業或走例外通道"),
     ("L4", "排名", "通過因子底線"),
     ("L5", "入圍", "可行動與左側觀察"),
@@ -121,6 +122,10 @@ def signed_int(v):
     return signed(v, f"{v:+d}" if v else "0") if v is not None else signed(None)
 
 
+def signed_fixed(v, dec=2):
+    return signed(v, f"{v:+.{dec}f}") if v is not None else signed(None)
+
+
 def fixed(v, dec=2, suffix=""):
     return "無資料" if v is None else f"{v:,.{dec}f}{suffix}"
 
@@ -170,6 +175,15 @@ def sec_summary(d):
             f'<p class="lead">{lead}</p><dl class="kpis">{cells}</dl></section>')
 
 
+def report_cell(rep):
+    """The latest tw-equity-report of a code: its rating and action, linked, with the report date; 無 when none."""
+    if not rep:
+        return "無"
+    href = posixpath.relpath(rep["path"], PAGE_DIR.as_posix())
+    label = "·".join(x for x in (rep.get("rating"), rep.get("action")) if x) or "報告"
+    return f'<a href="{esc(href)}">{esc(label)}</a>（{esc(rep["date"])}）'
+
+
 def stock(code, name):
     """The cell that names a row: the code in figures, then the name. Every table pins this column."""
     return f'<span class="num">{esc(code)}</span> {esc(name or "")}'.rstrip()
@@ -183,10 +197,10 @@ def sec_tier_a(d, notes):
         cells = [(stock(code, r.get("name")), False), (f"<code>/tw-equity-report {esc(code)}</code>", False),
                  (signed(r.get("buy_proxy")), True), (fmt_int(r.get("rank")), True), (fixed(r.get("composite")), True),
                  (esc(r.get("industry") or ""), False), (esc(flags_zh(r.get("flags"))), False),
-                 (esc(notes.get(code, "")), None)]
+                 (report_cell(d["diff"].get("reports", {}).get(code)), False), (esc(notes.get(code, "")), None)]
         out.append((cells, f' data-code="{esc(code)}"'))
     head = [("股票", False), ("下一步", False), ("BUY 代理值", True), ("排名", True), ("綜合分數", True), ("產業", False),
-            ("標記", False), ("備註", False)]
+            ("標記", False), ("最新報告", False), ("備註", False)]
     n = numbers(d["funnel"]["params"])
     return (f'<section id="tier-a"><h2>Tier A</h2>'
             f'<p class="lead">BUY 代理值高於 {n["tier_a_proxy"]}%、通過趨勢閘門且沒有紅旗的可行動名單，下一步跑完整個股報告。</p>'
@@ -204,7 +218,9 @@ def _shortlist_rows(d, name, notes):
         cells += [(fixed(g.get(key)), True) for key, _ in GROUPS]
         cells += [(signed(r.get("buy_proxy")), True), (esc(r.get("tier") or ""), False),
                   (signed_int(diff.get("rank_delta", {}).get(code)), True),
-                  (fmt_int(diff.get("streak", {}).get(code)), True), (esc(flags_zh(r.get("flags"))), False),
+                  (signed_fixed(diff.get("composite_delta", {}).get(code)), True),
+                  (fmt_int(diff.get("streak", {}).get(code)), True),
+                  (report_cell(diff.get("reports", {}).get(code)), False), (esc(flags_zh(r.get("flags"))), False),
                   (esc(notes.get(code, "")), None)]
         out.append((cells, ""))
     return out
@@ -213,7 +229,8 @@ def _shortlist_rows(d, name, notes):
 def sec_shortlist(d, notes):
     head = [("股票", False), ("排名", True), ("趨勢內排名", True), ("產業", False), ("綜合分數", True)]
     head += [(label, True) for _, label in GROUPS]
-    head += [("BUY 代理值", True), ("Tier", False), ("名次變化", True), ("連續週數", True), ("標記", False), ("備註", False)]
+    head += [("BUY 代理值", True), ("Tier", False), ("名次變化", True), ("分數變化", True), ("連續週數", True),
+             ("最新報告", False), ("標記", False), ("備註", False)]
     n = numbers(d["funnel"]["params"])
     lead = (f"可行動：趨勢通過且趨勢內排名前 {n['enter']}，上週已入圍者在 {n['stay']} 名內保留，最多 {n['cap']} 檔。"
             f"左側觀察：趨勢未通過的前 {n['left_n']} 檔。")
@@ -221,6 +238,25 @@ def sec_shortlist(d, notes):
             f'<h3>可行動</h3>{table("可行動名單", head, _shortlist_rows(d, "actionable", notes), "本週沒有可行動名單。")}'
             f'<h3>左側觀察</h3>{table("左側觀察名單", head, _shortlist_rows(d, "left_watch", notes), "本週沒有左側觀察名單。")}'
             f'</section>')
+
+
+def _event_rows(ev, names):
+    """One row per universe event: the kind, the stock, and what changed."""
+    info, mk = ev.get("info") or {}, lambda m: MARKET_ZH.get(m, m or "")
+    rows = [("興櫃轉上市櫃", x["code"], x.get("name"), f"興櫃 → {mk(x['to'])}") for x in ev.get("listings", [])]
+    for kind, keys in (("新增掛牌", ev.get("new", [])), ("下市櫃", ev.get("exits", []))):
+        for key in keys:
+            code, listed = key.split("@")
+            i = info.get(key) or {}
+            rows.append((kind, code, i.get("name"), f"{mk(i.get('market'))}，{listed} 掛牌" if kind == "新增掛牌" else
+                         mk(i.get("market"))))
+    rows += [("轉板", x["code"], names.get(x["code"]), f"{mk(x['from'])} → {mk(x['to'])}")
+             for x in ev.get("transfers", [])]
+    rows += [("更名", x["key"].split("@")[0], x["to"], f"原名 {x['from']}") for x in ev.get("renames", [])]
+    rows += [("代號重用", key.split("@")[0], (info.get(key) or {}).get("name"), "代號曾下市後再使用")
+             for key in ev.get("code_reuse", [])]
+    return [([(esc(kind), False), (stock(code, name), False), (esc(text), False)], "")
+            for kind, code, name, text in rows]
 
 
 def sec_changes(d, review):
@@ -231,15 +267,18 @@ def sec_changes(d, review):
                 (esc(REASON_ZH.get(x["reason"], x["reason"])), False)], "") for x in diff.get("exited", [])]
     tags = [([(stock(x["code"], names.get(x["code"])), False), (esc(flags_zh(x.get("added"))), False),
               (esc(flags_zh(x.get("removed"))), False)], "") for x in ev.get("status_changes", [])]
-    counts = (("新上市櫃", len(ev.get("new", []))), ("下市櫃", len(ev.get("exits", []))),
-              ("轉板", len(ev.get("transfers", []))), ("更名", len(ev.get("renames", []))),
-              ("代號重用", len(ev.get("code_reuse", []))), ("狀態變化", len(ev.get("status_changes", []))))
+    counts = (("興櫃轉上市櫃", len(ev.get("listings", []))), ("新增掛牌", len(ev.get("new", []))),
+              ("下市櫃", len(ev.get("exits", []))), ("轉板", len(ev.get("transfers", []))),
+              ("更名", len(ev.get("renames", []))), ("代號重用", len(ev.get("code_reuse", []))),
+              ("狀態變化", len(ev.get("status_changes", []))))
     facts = "".join(f'<div><dt>{label}</dt><dd class="num">{n:,}</dd></div>' for label, n in counts)
     zh = f'<p class="lead">{esc(review["events_zh"])}</p>' if review.get("events_zh") else ""
-    heads = {"entered": [("股票", False), ("清單", False), ("排名", True)],
+    heads = {"events": [("事件", False), ("股票", False), ("說明", False)],
+             "entered": [("股票", False), ("清單", False), ("排名", True)],
              "exited": [("股票", False), ("清單", False), ("原因", False)],
              "tags": [("股票", False), ("新增", False), ("移除", False)]}
     return (f'<section id="changes"><h2>本週變化</h2>{zh}<dl class="facts">{facts}</dl>'
+            f'<h3>上市櫃異動</h3>{table("上市櫃異動", heads["events"], _event_rows(ev, names), "本週沒有上市櫃異動。")}'
             f'<h3>新進名單</h3>{table("新進名單", heads["entered"], entered, "本週沒有新進名單。")}'
             f'<h3>移出名單</h3>{table("移出名單", heads["exited"], exited, "本週沒有移出名單。")}'
             f'<h3>狀態標記變化</h3>{table("狀態標記變化", heads["tags"], tags, "本週沒有狀態標記變化。")}'
@@ -652,6 +691,8 @@ def load(folder):
 
 
 def render(folder, root):
+    """Write the week's page. The index.html card and the README row follow only the newest week folder, so
+    re-rendering an older week leaves the portal alone."""
     folder, root = Path(folder), Path(root)
     d, review = load(folder)
     week = d["funnel"]["week"]
@@ -659,6 +700,8 @@ def render(folder, root):
     page.parent.mkdir(parents=True, exist_ok=True)
     earlier = sorted((p.name for p in page.parent.glob("tw-screen-*.html") if p.name < page.name), reverse=True)
     page.write_text(page_html(d, review, earlier), encoding="utf-8", newline="")
+    if week != newest_week(root):
+        return page
     s = summary_of(d, review)
     _rewrite(root / "index.html", lambda t: upsert_card(t, card_html(s)))
     _rewrite(root / "README.md", lambda t: upsert_readme(t, readme_row(week, pages_base(t))))
@@ -672,6 +715,9 @@ def main(argv=None):
     args = ap.parse_args(argv)
     page = render(args.folder, args.root)
     print(page)
+    newest = newest_week(args.root)
+    if newest != args.folder.name:
+        print(f"portal unchanged: {newest} is the newest week")
     return 0
 
 

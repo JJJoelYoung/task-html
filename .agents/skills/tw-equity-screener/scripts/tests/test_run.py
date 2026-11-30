@@ -476,9 +476,9 @@ class Pipeline(unittest.TestCase):
             code = check_screen([str(self.folder), "--root", str(self.root)])
         self.assertEqual(code, 0, out.getvalue())
 
-    def test_same_week_rerun_is_identical(self):       # Review Focus 4
+    def test_same_week_rerun_is_identical(self):       # Review Focus 4; review.json survives the rerun
         before = snapshot_files(self.root, "2026-w47")
-        before.pop("review.json", None)
+        self.assertIn("review.json", before)
         code, out = run_main(["--root", str(self.root)], self.fetcher, "2026-11-21")
         self.assertEqual(code, 0, out)
         self.assertEqual(snapshot_files(self.root, "2026-w47"), before)

@@ -9,6 +9,7 @@ The contract is references/page-contract.md.
 
 import argparse
 import html
+import posixpath
 import re
 import sys
 from collections import Counter
@@ -139,6 +140,12 @@ def check_page(c, page, d, review):
          f"page: Tier A rows {sorted(code for code, _ in rows)} differ from shortlist.json {sorted(tier_a)}")
     for code, row in rows:
         c.ok(f"<code>/tw-equity-report {code}</code>" in row, f"page: Tier A row {code} lacks its report command")
+    listed, tier_rows = section(page, "shortlist") or "", dict(rows)
+    for code, rep in (d["diff"].get("reports") or {}).items():
+        link = f'<a href="{html.escape(posixpath.relpath(rep["path"], rd.PAGE_DIR.as_posix()))}">'
+        c.ok(link in listed, f"page: shortlist row {code} does not link its latest report")
+        if code in tier_rows:
+            c.ok(link in tier_rows[code], f"page: Tier A row {code} does not link its latest report")
     check_colours(c, page)
     c.ok(re.search(r'<meta name="viewport" content="width=device-width', page), "page: viewport meta missing")
     # A bracketed class after "overflow-x:": audit_skill.py reads a bare backslash escape there as a drive path.
@@ -203,7 +210,11 @@ def main(argv=None):
             check_page(c, page, d, d.get("review") or {})
             for r in cr.relative_refs(page):
                 c.ok((page_path.parent / r).exists(), f"links: page link {r} does not exist")
-        check_portal(c, root, rel, d, d.get("review") or {})
+        newest = hs.newest_week(root)
+        if newest == folder.name:
+            check_portal(c, root, rel, d, d.get("review") or {})
+        else:
+            print(f"portal: skipped, {newest} is the newest week")
     for msg in c.failures:
         print(f"FAIL {msg}")
     verdict = "FAIL" if c.failures else "PASS"

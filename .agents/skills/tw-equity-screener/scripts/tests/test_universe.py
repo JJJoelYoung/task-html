@@ -50,6 +50,18 @@ class Events(unittest.TestCase):
         self.assertEqual(ev["transfers"], [{"code": "8908", "from": "tpex", "to": "twse"}])
         self.assertEqual((ev["new"], ev["exits"]), ([], []))
 
+    def test_emerging_to_listed_is_a_listing(self):  # most IPOs list this way, so they are not transfers
+        prev = [sec("6998", "2024-05-02", "emerging", name="興櫃新"), sec("8908", "1997-03-01", "tpex"),
+                sec("4444", "2020-01-02", "twse", name="舊股")]
+        cur = [sec("6998", "2026-11-17", "tpex", name="上櫃新"), sec("8908", "2026-10-16", "twse"),
+               sec("7777", "2026-11-18", "emerging", name="新登錄")]
+        ev = events(prev, cur)
+        self.assertEqual(ev["listings"], [{"code": "6998", "name": "上櫃新", "from": "emerging", "to": "tpex"}])
+        self.assertEqual(ev["transfers"], [{"code": "8908", "from": "tpex", "to": "twse"}])
+        self.assertEqual((ev["new"], ev["exits"]), (["7777@2026-11-18"], ["4444@2020-01-02"]))
+        self.assertEqual(ev["info"], {"7777@2026-11-18": {"name": "新登錄", "market": "emerging"},
+                                      "4444@2020-01-02": {"name": "舊股", "market": "twse"}})
+
     def test_rename_and_code_reuse(self):
         prev = [sec("1101", "1962-02-09", "twse", name="台泥")]
         cur = [sec("1101", "1962-02-09", "twse", name="台泥新"), sec("2432", "2026-11-02", "tpex"),
@@ -61,7 +73,8 @@ class Events(unittest.TestCase):
 
     def test_first_week_has_no_events(self):
         ev = events(None, [sec("1101", "1962-02-09", "twse")])
-        self.assertEqual(ev, {"new": [], "exits": [], "transfers": [], "renames": [], "code_reuse": []})
+        self.assertEqual(ev, {"new": [], "exits": [], "listings": [], "transfers": [], "renames": [], "code_reuse": [],
+                              "info": {}})
 
 
 class Reconcile(unittest.TestCase):

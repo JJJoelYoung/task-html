@@ -66,18 +66,27 @@ def load_master(fetcher, asof):
 
 
 def events(prev, cur, delisted=None):
-    """Week-over-week universe events. A code that changed market is one transfer, not an exit plus a listing."""
-    out = {"new": [], "exits": [], "transfers": [], "renames": [], "code_reuse": []}
+    """Week-over-week universe events. A code that changed market is one event, not an exit plus a new key: a
+    listing when it left the Emerging board (how most IPOs list), else a transfer. `info` names the new and exit keys.
+    """
+    out = {"new": [], "exits": [], "listings": [], "transfers": [], "renames": [], "code_reuse": [], "info": {}}
     if prev is None:
         return out
     prev_by_key = {s.key: s for s in prev}
     cur_by_key = {s.key: s for s in cur}
     prev_market = {s.code: s.market for s in prev}
-    cur_market = {s.code: s.market for s in cur}
-    moved = sorted(c for c in prev_market.keys() & cur_market.keys() if prev_market[c] != cur_market[c])
-    out["transfers"] = [{"code": c, "from": prev_market[c], "to": cur_market[c]} for c in moved]
+    cur_by_code = {s.code: s for s in cur}
+    moved = sorted(c for c in prev_market.keys() & cur_by_code.keys() if prev_market[c] != cur_by_code[c].market)
+    for c in moved:
+        to = cur_by_code[c].market
+        if prev_market[c] == "emerging":
+            out["listings"].append({"code": c, "name": cur_by_code[c].name, "from": "emerging", "to": to})
+        else:
+            out["transfers"].append({"code": c, "from": prev_market[c], "to": to})
     out["new"] = sorted(k for k, s in cur_by_key.items() if k not in prev_by_key and s.code not in moved)
     out["exits"] = sorted(k for k, s in prev_by_key.items() if k not in cur_by_key and s.code not in moved)
+    out["info"] = {k: {"name": by[k].name, "market": by[k].market}
+                   for keys, by in ((out["new"], cur_by_key), (out["exits"], prev_by_key)) for k in keys}
     out["renames"] = [{"key": k, "from": prev_by_key[k].name, "to": s.name}
                       for k, s in sorted(cur_by_key.items()) if k in prev_by_key and prev_by_key[k].name != s.name]
     delisted = delisted or {}

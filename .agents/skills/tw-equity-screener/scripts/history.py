@@ -15,7 +15,7 @@ from statistics import median
 
 from snapshots import EXCLUDE_TAGS, FLAG_TAGS
 
-METHODOLOGY_VERSION = "1.1"
+METHODOLOGY_VERSION = "1.2"
 STAMP = ("asof", "week", "methodology_version")
 WEEK_RE = re.compile(r"^\d{4}-w\d{2}$")
 TEXT_COLUMNS = {"asof", "week", "methodology_version", "key", "code", "name", "market", "board", "industry",
@@ -25,6 +25,7 @@ STATUS_TAGS = EXCLUDE_TAGS | FLAG_TAGS          # board and lane flags (tib, exc
 LISTS = ("actionable", "left_watch")
 WEEK_FILES = ("universe.csv", "scores.csv", "events.json", "funnel.json", "shortlist.json", "watch.json",
               "diff.json")
+KEPT_FILES = ("review.json", "sector_research.md", "research_*.md")   # written by the agent, not the run
 FORWARD_FIELDS = ("week", "asof", "list", "code", "close")
 FORWARD_LISTS = ("tier_a", "actionable")
 HORIZONS = (4, 13, 26, 52)
@@ -63,7 +64,8 @@ def _csv_text(rows, stamp):
 
 
 def write_week(root, week, files, asof, version=METHODOLOGY_VERSION):
-    """Write scripts/screens/{week}/ under root, replacing the folder's previous contents entirely.
+    """Write scripts/screens/{week}/ under root, replacing the folder's previous contents. Only the files the run
+    does not compute survive: review.json and the research files (KEPT_FILES).
 
     `files` maps a file name to a dict (.json) or a list of row dicts (.csv)."""
     stamp = {"asof": asof, "week": week, "methodology_version": version}
@@ -80,6 +82,11 @@ def write_week(root, week, files, asof, version=METHODOLOGY_VERSION):
         else:
             raise ValueError(f"unsupported week file: {name}")
         (staging / name).write_text(text, encoding="utf-8", newline="")
+    if folder.is_dir():
+        for pattern in KEPT_FILES:
+            for p in folder.glob(pattern):
+                if p.name not in files:
+                    shutil.copy2(p, staging / p.name)
     shutil.rmtree(folder, ignore_errors=True)
     staging.rename(folder)
     return folder
@@ -127,10 +134,23 @@ def read_folder(folder):
     return out
 
 
-def previous_week(root, week):
+def _week_folders(root):
     d = screens_dir(root)
-    names = [p.name for p in d.iterdir() if p.is_dir() and WEEK_RE.match(p.name) and p.name < week] if d.is_dir() else []
-    return max(names, default=None)
+    return [p.name for p in d.iterdir() if p.is_dir() and WEEK_RE.match(p.name)] if d.is_dir() else []
+
+
+def previous_week(root, week):
+    return max((w for w in _week_folders(root) if w < week), default=None)
+
+
+def adjacent_weeks(prev_week, asof):
+    """Whether `prev_week` is the ISO week just before the week of `asof`."""
+    return prev_week is not None and prev_week == week_id((date.fromisoformat(asof) - timedelta(weeks=1)).isoformat())
+
+
+def newest_week(root):
+    """The latest week folder under scripts/screens/, or None."""
+    return max(_week_folders(root), default=None)
 
 
 def tags_from_universe(rows):
@@ -187,14 +207,17 @@ def _exit_reason(code, name, cur, scores, status):
     return "rank_out"
 
 
-def diff(prev, cur, reports):
-    """Week-over-week changes. A week bundle holds `shortlist`, `scores` rows, `universe` rows, and its `diff`."""
+def diff(prev, cur, reports, adjacent=True):
+    """Week-over-week changes. A week bundle holds `shortlist`, `scores` rows, `universe` rows, and its `diff`.
+
+    When `prev` is not the week just before (`adjacent` false), a skipped week breaks every streak, which then
+    restarts at 1. Entries, exits, and deltas still compare against `prev`."""
     now, scores = _members(cur), {r["code"]: r for r in cur["scores"]}
     status = {r["code"]: r["status"] for r in cur["universe"]}
     listed = [c for name in LISTS for c in now[name]]
     before = _members(prev) if prev else {name: [] for name in LISTS}
     old = {r["code"]: r for r in prev["scores"]} if prev else {}
-    old_streak = ((prev or {}).get("diff") or {}).get("streak") or {}
+    old_streak = (((prev or {}).get("diff") or {}).get("streak") or {}) if adjacent else {}
     out = {"entered": [], "exited": [], "rank_delta": {}, "streak": {}, "composite_delta": {}, "reports": {}}
     for name in LISTS:
         for c in now[name]:
