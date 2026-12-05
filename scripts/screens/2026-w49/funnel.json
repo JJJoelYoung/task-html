@@ -1,0 +1,364 @@
+{
+ "asof": "2026-12-04",
+ "week": "2026-w49",
+ "methodology_version": "1.5",
+ "counts": {
+  "L0": 2366,
+  "L0_full": 1960,
+  "L0_watch": 406,
+  "L1": 663,
+  "L2": 548,
+  "L3": 469,
+  "L4": 275,
+  "L5": 36,
+  "L6": 10
+ },
+ "statuses": {
+  "watch_track": 406,
+  "excluded_status": 27,
+  "excluded_no_quote": 37,
+  "excluded_liquidity": 1230,
+  "excluded_price": 3,
+  "excluded_financial": 28,
+  "excluded_loss": 85,
+  "insufficient_data": 2,
+  "excluded_sector": 79,
+  "excluded_floor": 194,
+  "ranked": 239,
+  "shortlist_actionable": 26,
+  "shortlist_left_watch": 10
+ },
+ "sectors": {
+  "水泥工業": {
+   "n": 2,
+   "rev_breadth": 50.0,
+   "rev_yoy3": 8.1086547443671,
+   "rel_ret13": 8.198420801112016,
+   "trend_breadth": 0.0,
+   "score": 0.0,
+   "unfavoured": false
+  },
+  "食品工業": {
+   "n": 5,
+   "rev_breadth": 80.0,
+   "rev_yoy3": 6.694414744252228,
+   "rel_ret13": 9.178099718245452,
+   "trend_breadth": 60.0,
+   "score": -0.07173756925733199,
+   "unfavoured": false
+  },
+  "塑膠工業": {
+   "n": 2,
+   "rev_breadth": 100.0,
+   "rev_yoy3": 50.56214091925423,
+   "rel_ret13": 21.89533300240719,
+   "trend_breadth": 0.0,
+   "score": 0.0,
+   "unfavoured": false
+  },
+  "汽車工業": {
+   "n": 9,
+   "rev_breadth": 66.66666666666666,
+   "rev_yoy3": 1.3313297363928882,
+   "rel_ret13": -5.698514247635563,
+   "trend_breadth": 0.0,
+   "score": -1.2053980060072125,
+   "unfavoured": true
+  },
+  "紡織纖維": {
+   "n": 4,
+   "rev_breadth": 75.0,
+   "rev_yoy3": 8.398170831054188,
+   "rel_ret13": 18.562492638815336,
+   "trend_breadth": 50.0,
+   "score": 0.0,
+   "unfavoured": false
+  },
+  "其他業": {
+   "n": 18,
+   "rev_breadth": 94.44444444444444,
+   "rev_yoy3": 13.536018209770134,
+   "rel_ret13": 21.25930695773276,
+   "trend_breadth": 27.77777777777778,
+   "score": 0.11370781537849592,
+   "unfavoured": false
+  },
+  "電機機械": {
+   "n": 21,
+   "rev_breadth": 80.95238095238095,
+   "rev_yoy3": 24.902236209275614,
+   "rel_ret13": -1.812045525023386,
+   "trend_breadth": 38.095238095238095,
+   "score": -0.22613273836811643,
+   "unfavoured": false
+  },
+  "電器電纜": {
+   "n": 3,
+   "rev_breadth": 100.0,
+   "rev_yoy3": 27.704611114809154,
+   "rel_ret13": -7.366589347738271,
+   "trend_breadth": 0.0,
+   "score": 0.0,
+   "unfavoured": false
+  },
+  "化學工業": {
+   "n": 20,
+   "rev_breadth": 95.0,
+   "rev_yoy3": 28.847286389496645,
+   "rel_ret13": -6.073129669532731,
+   "trend_breadth": 5.0,
+   "score": -0.2777292840616144,
+   "unfavoured": true
+  },
+  "運動休閒": {
+   "n": 7,
+   "rev_breadth": 71.42857142857143,
+   "rev_yoy3": 5.0271791572706945,
+   "rel_ret13": -5.056489169396874,
+   "trend_breadth": 14.285714285714285,
+   "score": -0.9113477699878556,
+   "unfavoured": true
+  },
+  "生技醫療業": {
+   "n": 9,
+   "rev_breadth": 88.88888888888889,
+   "rev_yoy3": 42.81846504139622,
+   "rel_ret13": -0.6950716662779648,
+   "trend_breadth": 33.33333333333333,
+   "score": 0.08521943308838364,
+   "unfavoured": false
+  },
+  "玻璃陶瓷": {
+   "n": 2,
+   "rev_breadth": 50.0,
+   "rev_yoy3": 38.62192026473207,
+   "rel_ret13": 7.7487564037057,
+   "trend_breadth": 50.0,
+   "score": 0.0,
+   "unfavoured": false
+  },
+  "建材營造業": {
+   "n": 10,
+   "rev_breadth": 50.0,
+   "rev_yoy3": 17.54659692202827,
+   "rel_ret13": 8.783078282490626,
+   "trend_breadth": 70.0,
+   "score": -0.5094576977417548,
+   "unfavoured": true
+  },
+  "鋼鐵工業": {
+   "n": 13,
+   "rev_breadth": 84.61538461538461,
+   "rev_yoy3": 29.083226345773454,
+   "rel_ret13": 25.156201955686896,
+   "trend_breadth": 15.384615384615385,
+   "score": -0.02616873352369222,
+   "unfavoured": false
+  },
+  "電子零組件業": {
+   "n": 85,
+   "rev_breadth": 92.94117647058823,
+   "rev_yoy3": 42.54065125333776,
+   "rel_ret13": -9.979682723758687,
+   "trend_breadth": 12.941176470588237,
+   "score": -0.14993358421710384,
+   "unfavoured": false
+  },
+  "綠能環保": {
+   "n": 6,
+   "rev_breadth": 83.33333333333334,
+   "rev_yoy3": 56.55135823655709,
+   "rel_ret13": -18.363671501319807,
+   "trend_breadth": 0.0,
+   "score": -0.4493430309698212,
+   "unfavoured": true
+  },
+  "橡膠工業": {
+   "n": 3,
+   "rev_breadth": 100.0,
+   "rev_yoy3": 27.630893080905892,
+   "rel_ret13": -5.68931111184798,
+   "trend_breadth": 0.0,
+   "score": 0.0,
+   "unfavoured": false
+  },
+  "電腦及週邊設備業": {
+   "n": 43,
+   "rev_breadth": 88.37209302325581,
+   "rev_yoy3": 78.4120988256453,
+   "rel_ret13": -6.522238175624741,
+   "trend_breadth": 11.627906976744185,
+   "score": 0.13362282760070293,
+   "unfavoured": false
+  },
+  "半導體業": {
+   "n": 119,
+   "rev_breadth": 91.59663865546219,
+   "rev_yoy3": 63.394157678065085,
+   "rel_ret13": -10.94747091610195,
+   "trend_breadth": 14.285714285714285,
+   "score": 0.03009590422248358,
+   "unfavoured": false
+  },
+  "其他電子業": {
+   "n": 39,
+   "rev_breadth": 92.3076923076923,
+   "rev_yoy3": 44.35143439652282,
+   "rel_ret13": -4.033140468888355,
+   "trend_breadth": 30.76923076923077,
+   "score": 0.10825612407566626,
+   "unfavoured": false
+  },
+  "光電業": {
+   "n": 29,
+   "rev_breadth": 86.20689655172413,
+   "rev_yoy3": 8.218731922256438,
+   "rel_ret13": -0.4234652226662394,
+   "trend_breadth": 17.24137931034483,
+   "score": -0.4779023841457732,
+   "unfavoured": true
+  },
+  "通信網路業": {
+   "n": 29,
+   "rev_breadth": 89.65517241379311,
+   "rev_yoy3": 37.489416317149704,
+   "rel_ret13": 3.803028621150548,
+   "trend_breadth": 51.724137931034484,
+   "score": 0.29173396007321706,
+   "unfavoured": false
+  },
+  "電子通路業": {
+   "n": 14,
+   "rev_breadth": 100.0,
+   "rev_yoy3": 99.05166793495687,
+   "rel_ret13": -8.228315569851281,
+   "trend_breadth": 21.428571428571427,
+   "score": 0.668828300536108,
+   "unfavoured": false
+  },
+  "資訊服務業": {
+   "n": 20,
+   "rev_breadth": 100.0,
+   "rev_yoy3": 44.6268273747952,
+   "rel_ret13": 64.86691457885827,
+   "trend_breadth": 85.0,
+   "score": 1.641701591091924,
+   "unfavoured": false
+  },
+  "航運業": {
+   "n": 15,
+   "rev_breadth": 93.33333333333333,
+   "rev_yoy3": 49.83898181882668,
+   "rel_ret13": 6.381172190220502,
+   "trend_breadth": 33.33333333333333,
+   "score": 0.3326935040454581,
+   "unfavoured": false
+  },
+  "觀光餐旅": {
+   "n": 2,
+   "rev_breadth": 100.0,
+   "rev_yoy3": 11.797761306216415,
+   "rel_ret13": 5.583587041359346,
+   "trend_breadth": 0.0,
+   "score": 0.0,
+   "unfavoured": false
+  },
+  "貿易百貨業": {
+   "n": 3,
+   "rev_breadth": 66.66666666666666,
+   "rev_yoy3": 5.828143519163717,
+   "rel_ret13": 0.15952885209172862,
+   "trend_breadth": 0.0,
+   "score": 0.0,
+   "unfavoured": false
+  },
+  "油電燃氣業": {
+   "n": 2,
+   "rev_breadth": 100.0,
+   "rev_yoy3": 73.16114260352569,
+   "rel_ret13": 12.454250146185169,
+   "trend_breadth": 0.0,
+   "score": 0.0,
+   "unfavoured": false
+  },
+  "數位雲端": {
+   "n": 10,
+   "rev_breadth": 90.0,
+   "rev_yoy3": 12.54755897179362,
+   "rel_ret13": 60.13356543881654,
+   "trend_breadth": 70.0,
+   "score": 0.8992913381678403,
+   "unfavoured": false
+  },
+  "居家生活": {
+   "n": 3,
+   "rev_breadth": 100.0,
+   "rev_yoy3": 11.20633176838868,
+   "rel_ret13": 6.282870342141165,
+   "trend_breadth": 33.33333333333333,
+   "score": 0.0,
+   "unfavoured": false
+  },
+  "文化創意業": {
+   "n": 1,
+   "rev_breadth": 100.0,
+   "rev_yoy3": 22.885419516839065,
+   "rel_ret13": 23.782423515658458,
+   "trend_breadth": 100.0,
+   "score": 0.0,
+   "unfavoured": false
+  }
+ },
+ "regime": {
+  "close": 40963.46,
+  "ma60": 44724.019,
+  "ma60_slope_5d": -412.20916666666744,
+  "ret12m": 54.959534615928774,
+  "above_ma60": false,
+  "transition": false,
+  "reasons": []
+ },
+ "closed_dates": [],
+ "stale_pages": [],
+ "params": {
+  "min_history": 120,
+  "adv20_min": 30000000,
+  "close_min": 10.0,
+  "winsor": [
+   5,
+   95
+  ],
+  "z_clip": 3.0,
+  "small_industry_n": 5,
+  "floor_z": -1.0,
+  "availability_min": 0.7,
+  "group_weights": {
+   "growth": 0.35,
+   "valuation": 0.25,
+   "quality": 0.15,
+   "flow": 0.15,
+   "persistence": 0.1
+  },
+  "mix": [
+   0.8,
+   0.2
+  ],
+  "unfavoured_fraction": 0.3333333333333333,
+  "exception_top_pct": 5.0,
+  "shortlist": {
+   "enter": 20,
+   "stay": 40,
+   "cap": 30,
+   "left_n": 10,
+   "tier_a_proxy": 15.0
+  }
+ },
+ "forward": {
+  "stats": [],
+  "buy_conversion": {
+   "eligible": 2,
+   "converted": 1,
+   "rate": 50.0
+  }
+ }
+}

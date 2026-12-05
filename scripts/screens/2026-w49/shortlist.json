@@ -1,0 +1,1807 @@
+{
+ "asof": "2026-12-04",
+ "week": "2026-w49",
+ "methodology_version": "1.5",
+ "actionable": [
+  {
+   "code": "8299",
+   "name": "群聯",
+   "industry": "半導體業",
+   "rank": 1,
+   "rank_trend": 1,
+   "composite": 1.1145215940265407,
+   "groups": {
+    "growth": 1.8343081308622822,
+    "valuation": 1.4956240871643542,
+    "quality": 0.6342692758699425,
+    "flow": 1.8823261855709137,
+    "persistence": -0.07775170331460665
+   },
+   "flags": [
+    "one_off_revenue"
+   ],
+   "deep": {
+    "close": 1760.0,
+    "per_p50": 15.25,
+    "per_pct": 1.5,
+    "pbr_pct": 76.2,
+    "pbr_now": 3.26,
+    "pbr_p90": 5.93,
+    "ntm_eps": 495.82,
+    "cb_applicable": true,
+    "cb_high_vol": true,
+    "cash_conversion": {
+     "ttm_ocf": -7944256000.0,
+     "ttm_net_income": 76571344000.0,
+     "ratio": -0.1
+    },
+    "cost_zone": {
+     "group": "foreign",
+     "days": 10,
+     "price": 1515.67,
+     "low": 1485.36,
+     "high": 1545.99
+    },
+    "gaps": []
+   },
+   "buy_proxy": 81.90184049079754,
+   "proxy_basis": "pbr_p90",
+   "cb_dilution_pct": 0.0,
+   "tier": "B",
+   "command": "/tw-equity-report 8299",
+   "revenue_note": {
+    "month": "2026-10",
+    "note": "係總出貨量及均價增加"
+   }
+  },
+  {
+   "code": "5351",
+   "name": "鈺創",
+   "industry": "半導體業",
+   "rank": 5,
+   "rank_trend": 2,
+   "composite": 0.9524040060048817,
+   "groups": {
+    "growth": 1.726325287902207,
+    "valuation": 1.4943364330778792,
+    "quality": 0.4514387657154402,
+    "flow": 0.22869347960328962,
+    "persistence": 1.0316323561742944
+   },
+   "flags": [
+    "one_off_revenue"
+   ],
+   "deep": {
+    "close": 97.1,
+    "per_p50": 16.64,
+    "per_pct": 3.5,
+    "pbr_pct": 48.2,
+    "pbr_now": 3.27,
+    "pbr_p90": 5.72,
+    "ntm_eps": 23.79,
+    "cb_applicable": true,
+    "cb_high_vol": true,
+    "cash_conversion": {
+     "ttm_ocf": 4650786000.0,
+     "ttm_net_income": 4680474000.0,
+     "ratio": 0.99
+    },
+    "cost_zone": {
+     "group": "foreign",
+     "days": 9,
+     "price": 90.46,
+     "low": 88.65,
+     "high": 92.27
+    },
+    "gaps": []
+   },
+   "buy_proxy": 74.92354740061162,
+   "proxy_basis": "pbr_p90",
+   "cb_dilution_pct": 0.0,
+   "tier": "B",
+   "command": "/tw-equity-report 5351",
+   "revenue_note": {
+    "month": "2026-10",
+    "note": "本月營收及本年累計營收皆較去年同期增加，主係市場需求增加所致。"
+   }
+  },
+  {
+   "code": "6811",
+   "name": "宏碁資訊",
+   "industry": "數位雲端",
+   "rank": 6,
+   "rank_trend": 3,
+   "composite": 0.9382801349203472,
+   "groups": {
+    "growth": 1.528641183331976,
+    "valuation": 1.1240233092940943,
+    "quality": 0.4723113624301892,
+    "flow": -0.22377962985110472,
+    "persistence": 0.9471733273189619
+   },
+   "flags": [],
+   "deep": {
+    "close": 284.0,
+    "per_p50": 18.36,
+    "per_pct": 37.0,
+    "pbr_pct": 40.8,
+    "pbr_now": 4.67,
+    "pbr_p90": 6.32,
+    "ntm_eps": 27.2,
+    "cb_applicable": true,
+    "cb_high_vol": true,
+    "cash_conversion": {
+     "ttm_ocf": -91808000.0,
+     "ttm_net_income": 715974000.0,
+     "ratio": -0.13
+    },
+    "cost_zone": {
+     "group": "foreign",
+     "days": 10,
+     "price": 241.79,
+     "low": 236.95,
+     "high": 246.62
+    },
+    "gaps": []
+   },
+   "buy_proxy": 35.33190578158458,
+   "proxy_basis": "pbr_p90",
+   "cb_dilution_pct": 0.0,
+   "tier": "A",
+   "command": "/tw-equity-report 6811",
+   "revenue_note": {
+    "month": "2026-10",
+    "note": "營收成長係受惠於既有客戶持續擴大數位轉型與 AI 應用需求,帶動訂單規模成長;子公司新專案陸續落地,帶動業務穩健成長."
+   }
+  },
+  {
+   "code": "3029",
+   "name": "零壹",
+   "industry": "資訊服務業",
+   "rank": 10,
+   "rank_trend": 4,
+   "composite": 0.7668814068370104,
+   "groups": {
+    "growth": 0.48493539396104457,
+    "valuation": -0.15880525100983883,
+    "quality": 0.273202188248107,
+    "flow": 1.990764169971075,
+    "persistence": 0.785553319064987
+   },
+   "flags": [],
+   "deep": {
+    "close": 151.5,
+    "per_p50": 15.65,
+    "per_pct": 79.1,
+    "pbr_pct": 97.0,
+    "pbr_now": 4.48,
+    "pbr_p90": 4.01,
+    "ntm_eps": 10.38,
+    "cb_applicable": true,
+    "cb_high_vol": false,
+    "cash_conversion": {
+     "ttm_ocf": -26847000.0,
+     "ttm_net_income": 1515561000.0,
+     "ratio": -0.02
+    },
+    "cost_zone": {
+     "group": "foreign",
+     "days": 9,
+     "price": 133.42,
+     "low": 130.75,
+     "high": 136.09
+    },
+    "gaps": []
+   },
+   "buy_proxy": -10.491071428571441,
+   "proxy_basis": "pbr_p90",
+   "cb_dilution_pct": 0.0,
+   "tier": "B",
+   "command": "/tw-equity-report 3029",
+   "revenue_note": {
+    "month": "2026-10",
+    "note": "主要受惠於IT基建AI化及雲運算與服務之專案驗收挹注"
+   }
+  },
+  {
+   "code": "3147",
+   "name": "大綜",
+   "industry": "資訊服務業",
+   "rank": 11,
+   "rank_trend": 5,
+   "composite": 0.749745273033116,
+   "groups": {
+    "growth": 0.5180206321696033,
+    "valuation": 0.24436274854375595,
+    "quality": 1.0083780143249637,
+    "flow": -0.29787691068997535,
+    "persistence": 1.7778311957786548
+   },
+   "flags": [],
+   "deep": {
+    "close": 304.0,
+    "per_p50": 14.25,
+    "per_pct": 63.4,
+    "pbr_pct": 92.5,
+    "pbr_now": 6.03,
+    "pbr_p90": 5.57,
+    "ntm_eps": 29.87,
+    "cb_applicable": true,
+    "cb_high_vol": true,
+    "cash_conversion": {
+     "ttm_ocf": -1391572000.0,
+     "ttm_net_income": 867104000.0,
+     "ratio": -1.6
+    },
+    "cost_zone": {
+     "group": "foreign",
+     "days": 12,
+     "price": 310.6,
+     "low": 304.39,
+     "high": 316.81
+    },
+    "gaps": []
+   },
+   "buy_proxy": -7.628524046434492,
+   "proxy_basis": "pbr_p90",
+   "cb_dilution_pct": 0.0,
+   "tier": "B",
+   "command": "/tw-equity-report 3147",
+   "revenue_note": {
+    "month": "2026-10",
+    "note": "本年累計營收較去年增加111.89% 主要係115年第一季後各月營收大幅成長所致"
+   }
+  },
+  {
+   "code": "9933",
+   "name": "中鼎",
+   "industry": "其他業",
+   "rank": 14,
+   "rank_trend": 6,
+   "composite": 0.641059323718497,
+   "groups": {
+    "growth": 0.7695375320257615,
+    "valuation": 0.5060541128702597,
+    "quality": 0.25831874405668503,
+    "flow": 1.847016729093171,
+    "persistence": 0.6124521540443747
+   },
+   "flags": [],
+   "deep": {
+    "close": 61.5,
+    "per_p50": 18.77,
+    "per_pct": 8.1,
+    "pbr_pct": 95.0,
+    "pbr_now": 2.26,
+    "pbr_p90": 2.2,
+    "ntm_eps": 6.0,
+    "cb_applicable": true,
+    "cb_high_vol": false,
+    "cash_conversion": {
+     "ttm_ocf": 29789282000.0,
+     "ttm_net_income": 7452288000.0,
+     "ratio": 4.0
+    },
+    "cost_zone": {
+     "group": "foreign",
+     "days": 17,
+     "price": 55.28,
+     "low": 54.17,
+     "high": 56.38
+    },
+    "gaps": []
+   },
+   "buy_proxy": -2.65486725663715,
+   "proxy_basis": "pbr_p90",
+   "cb_dilution_pct": 9.780057333589376,
+   "tier": "B",
+   "command": "/tw-equity-report 9933",
+   "revenue_note": {
+    "month": "2026-10",
+    "note": "2025年之簽約案於2026年底逐漸進入執行高峰期。"
+   }
+  },
+  {
+   "code": "2480",
+   "name": "敦陽科",
+   "industry": "資訊服務業",
+   "rank": 20,
+   "rank_trend": 7,
+   "composite": 0.5966047071221734,
+   "groups": {
+    "growth": 0.25036843065307923,
+    "valuation": -0.4760282050982665,
+    "quality": 0.7613089654078701,
+    "flow": 0.49819414857785693,
+    "persistence": 1.7778311957786548
+   },
+   "flags": [],
+   "deep": {
+    "close": 207.0,
+    "per_p50": 16.9,
+    "per_pct": 98.6,
+    "pbr_pct": 98.7,
+    "pbr_now": 6.14,
+    "pbr_p90": 5.73,
+    "ntm_eps": 10.85,
+    "cb_applicable": true,
+    "cb_high_vol": false,
+    "cash_conversion": {
+     "ttm_ocf": 943684000.0,
+     "ttm_net_income": 984473000.0,
+     "ratio": 0.96
+    },
+    "cost_zone": {
+     "group": "foreign",
+     "days": 13,
+     "price": 183.43,
+     "low": 179.76,
+     "high": 187.09
+    },
+    "gaps": []
+   },
+   "buy_proxy": -11.417874396135275,
+   "proxy_basis": "per_p50",
+   "cb_dilution_pct": 0.0,
+   "tier": "B",
+   "command": "/tw-equity-report 2480",
+   "revenue_note": {
+    "month": "2026-10",
+    "note": "本月營收較去年同期成長，主要受惠於客戶需求擴增，帶動出貨量顯著提升所致。"
+   }
+  },
+  {
+   "code": "2323",
+   "name": "中環",
+   "industry": "光電業",
+   "rank": 21,
+   "rank_trend": 8,
+   "composite": 0.5911412395666475,
+   "groups": {
+    "growth": 0.21928162071273224,
+    "valuation": 2.827458289097147,
+    "quality": -0.01588117641781565,
+    "flow": -0.057793547438622,
+    "persistence": null
+   },
+   "flags": [
+    "exception_lane"
+   ],
+   "deep": {
+    "close": 11.3,
+    "per_p50": 12.95,
+    "per_pct": 1.1,
+    "pbr_pct": 27.3,
+    "pbr_now": 0.55,
+    "pbr_p90": 0.75,
+    "ntm_eps": 0.21,
+    "cb_applicable": true,
+    "cb_high_vol": true,
+    "cash_conversion": {
+     "ttm_ocf": 718269000.0,
+     "ttm_net_income": 3656698000.0,
+     "ratio": 0.2
+    },
+    "cost_zone": {
+     "group": "foreign",
+     "days": 10,
+     "price": 11.56,
+     "low": 11.33,
+     "high": 11.79
+    },
+    "gaps": []
+   },
+   "buy_proxy": -75.93362831858408,
+   "proxy_basis": "per_p50",
+   "cb_dilution_pct": 0.0,
+   "tier": "B",
+   "command": "/tw-equity-report 2323",
+   "revenue_note": {
+    "month": "2026-10",
+    "note": "無"
+   }
+  },
+  {
+   "code": "3570",
+   "name": "大塚",
+   "industry": "資訊服務業",
+   "rank": 23,
+   "rank_trend": 9,
+   "composite": 0.570911139643894,
+   "groups": {
+    "growth": 0.0574962167562931,
+    "valuation": 1.4456986939792797,
+    "quality": 0.6473423722321989,
+    "flow": -0.7009988587460965,
+    "persistence": -0.7028634960055146
+   },
+   "flags": [],
+   "deep": {
+    "close": 182.0,
+    "per_p50": 11.94,
+    "per_pct": 45.7,
+    "pbr_pct": 38.2,
+    "pbr_now": 2.72,
+    "pbr_p90": 3.46,
+    "ntm_eps": 20.43,
+    "cb_applicable": true,
+    "cb_high_vol": false,
+    "cash_conversion": {
+     "ttm_ocf": 241791000.0,
+     "ttm_net_income": 264193000.0,
+     "ratio": 0.92
+    },
+    "cost_zone": {
+     "group": "foreign",
+     "days": 7,
+     "price": 173.47,
+     "low": 170.0,
+     "high": 176.94
+    },
+    "gaps": []
+   },
+   "buy_proxy": 27.205882352941167,
+   "proxy_basis": "pbr_p90",
+   "cb_dilution_pct": 0.0,
+   "tier": "A",
+   "command": "/tw-equity-report 3570",
+   "revenue_note": {
+    "month": "2026-10",
+    "note": "因10月客戶訂單增加所致"
+   }
+  },
+  {
+   "code": "6416",
+   "name": "瑞祺電通",
+   "industry": "通信網路業",
+   "rank": 31,
+   "rank_trend": 10,
+   "composite": 0.5133473104418769,
+   "groups": {
+    "growth": 0.7379150509348715,
+    "valuation": 0.4381278728761492,
+    "quality": -0.025290290583810448,
+    "flow": 0.25186545065772625,
+    "persistence": 1.6696213797671202
+   },
+   "flags": [
+    "one_off_revenue"
+   ],
+   "deep": {
+    "close": 134.0,
+    "per_p50": 20.97,
+    "per_pct": 39.4,
+    "pbr_pct": 87.0,
+    "pbr_now": 2.59,
+    "pbr_p90": 2.69,
+    "ntm_eps": 9.92,
+    "cb_applicable": true,
+    "cb_high_vol": true,
+    "cash_conversion": {
+     "ttm_ocf": -518692000.0,
+     "ttm_net_income": 497803000.0,
+     "ratio": -1.04
+    },
+    "cost_zone": {
+     "group": "foreign",
+     "days": 8,
+     "price": 120.16,
+     "low": 117.76,
+     "high": 122.56
+    },
+    "gaps": []
+   },
+   "buy_proxy": 3.8610038610038755,
+   "proxy_basis": "pbr_p90",
+   "cb_dilution_pct": 0.0,
+   "tier": "B",
+   "command": "/tw-equity-report 6416",
+   "revenue_note": {
+    "month": "2026-10",
+    "note": "產線隨料齊迅速優化排程並加速交付，疊加亞太區新機種量產及歐美區專案持續放量，帶動 10 月整體營收顯著成長。"
+   }
+  },
+  {
+   "code": "8112",
+   "name": "至上",
+   "industry": "電子通路業",
+   "rank": 32,
+   "rank_trend": 11,
+   "composite": 0.5127472228011717,
+   "groups": {
+    "growth": 0.4447496594901935,
+    "valuation": 0.42040960357994994,
+    "quality": 0.5426282281400191,
+    "flow": 1.163565532481636,
+    "persistence": -0.4296689244236598
+   },
+   "flags": [
+    "one_off_revenue"
+   ],
+   "deep": {
+    "close": 78.8,
+    "per_p50": 13.69,
+    "per_pct": 0.7,
+    "pbr_pct": 25.7,
+    "pbr_now": 1.58,
+    "pbr_p90": 2.56,
+    "ntm_eps": 38.19,
+    "cb_applicable": true,
+    "cb_high_vol": true,
+    "cash_conversion": {
+     "ttm_ocf": -46556506000.0,
+     "ttm_net_income": 11295555000.0,
+     "ratio": -4.12
+    },
+    "cost_zone": {
+     "group": "foreign",
+     "days": 6,
+     "price": 80.04,
+     "low": 78.44,
+     "high": 81.64
+    },
+    "gaps": []
+   },
+   "buy_proxy": 62.0253164556962,
+   "proxy_basis": "pbr_p90",
+   "cb_dilution_pct": 7.465154472142836,
+   "tier": "B",
+   "command": "/tw-equity-report 8112",
+   "revenue_note": {
+    "month": "2026-10",
+    "note": "營收大幅成長，主要係記憶體等零組件價格持續上漲，伺服器及手機客戶拉貨動能強勁所致。"
+   }
+  },
+  {
+   "code": "6221",
+   "name": "晉泰",
+   "industry": "資訊服務業",
+   "rank": 33,
+   "rank_trend": 12,
+   "composite": 0.5091217138011863,
+   "groups": {
+    "growth": 0.4439255927674672,
+    "valuation": 0.663132508432029,
+    "quality": -0.4853568385704781,
+    "flow": -0.34212168255575054,
+    "persistence": 0.2894143807081532
+   },
+   "flags": [],
+   "deep": {
+    "close": 39.5,
+    "per_p50": 15.73,
+    "per_pct": 71.1,
+    "pbr_pct": 31.5,
+    "pbr_now": 2.13,
+    "pbr_p90": 3.29,
+    "ntm_eps": 1.94,
+    "cb_applicable": true,
+    "cb_high_vol": true,
+    "cash_conversion": {
+     "ttm_ocf": 723279000.0,
+     "ttm_net_income": 363642000.0,
+     "ratio": 1.99
+    },
+    "cost_zone": {
+     "group": "foreign",
+     "days": 14,
+     "price": 38.04,
+     "low": 37.28,
+     "high": 38.8
+    },
+    "gaps": []
+   },
+   "buy_proxy": -22.743797468354433,
+   "proxy_basis": "per_p50",
+   "cb_dilution_pct": 0.0,
+   "tier": "B",
+   "command": "/tw-equity-report 6221",
+   "revenue_note": {
+    "month": "2026-10",
+    "note": "專案陸續交貨,挹注營收所致"
+   }
+  },
+  {
+   "code": "2603",
+   "name": "長榮",
+   "industry": "航運業",
+   "rank": 46,
+   "rank_trend": 13,
+   "composite": 0.4110739366174064,
+   "groups": {
+    "growth": 0.500861085665143,
+    "valuation": 0.9599554912719999,
+    "quality": -0.5667019596415562,
+    "flow": 0.2299650617863357,
+    "persistence": 0.6588932663787647
+   },
+   "flags": [],
+   "deep": {
+    "close": 266.5,
+    "per_p50": 3.96,
+    "per_pct": 81.5,
+    "pbr_pct": 78.8,
+    "pbr_now": 0.95,
+    "pbr_p90": 1.74,
+    "ntm_eps": 52.54,
+    "cb_applicable": true,
+    "cb_high_vol": true,
+    "cash_conversion": {
+     "ttm_ocf": 125313629000.0,
+     "ttm_net_income": 81085018000.0,
+     "ratio": 1.55
+    },
+    "cost_zone": {
+     "group": "foreign",
+     "days": 13,
+     "price": 251.18,
+     "low": 246.16,
+     "high": 256.2
+    },
+    "gaps": []
+   },
+   "buy_proxy": -21.92930581613508,
+   "proxy_basis": "per_p50",
+   "cb_dilution_pct": 0.0,
+   "tier": "B",
+   "command": "/tw-equity-report 2603",
+   "revenue_note": {
+    "month": "2026-10",
+    "note": "運價受市場供需影響，以致收入增加。"
+   }
+  },
+  {
+   "code": "3617",
+   "name": "碩天",
+   "industry": "其他電子業",
+   "rank": 47,
+   "rank_trend": 14,
+   "composite": 0.4074796675270398,
+   "groups": {
+    "growth": 0.09410306825577061,
+    "valuation": 1.2009452388624753,
+    "quality": -0.2656730423217145,
+    "flow": 0.2790326180138336,
+    "persistence": 1.4710923343092674
+   },
+   "flags": [],
+   "deep": {
+    "close": 247.0,
+    "per_p50": 13.51,
+    "per_pct": 18.4,
+    "pbr_pct": 41.3,
+    "pbr_now": 2.19,
+    "pbr_p90": 3.58,
+    "ntm_eps": 25.42,
+    "cb_applicable": true,
+    "cb_high_vol": true,
+    "cash_conversion": {
+     "ttm_ocf": 2582214000.0,
+     "ttm_net_income": 2124369000.0,
+     "ratio": 1.22
+    },
+    "cost_zone": {
+     "group": "foreign",
+     "days": 11,
+     "price": 254.29,
+     "low": 249.2,
+     "high": 259.37
+    },
+    "gaps": []
+   },
+   "buy_proxy": 39.03813765182187,
+   "proxy_basis": "per_p50",
+   "cb_dilution_pct": 0.0,
+   "tier": "A",
+   "command": "/tw-equity-report 3617",
+   "revenue_note": {
+    "month": "2026-10",
+    "note": "因2026.10美洲市場較去年度同月份需求增加"
+   }
+  },
+  {
+   "code": "2465",
+   "name": "麗臺",
+   "industry": "電腦及週邊設備業",
+   "rank": 49,
+   "rank_trend": 15,
+   "composite": 0.3970215608952604,
+   "groups": {
+    "growth": 1.450007117780102,
+    "valuation": -0.8011296878436842,
+    "quality": 0.22275209428803502,
+    "flow": 0.5708653683574967,
+    "persistence": 0.366085555599554
+   },
+   "flags": [
+    "one_off_revenue"
+   ],
+   "deep": {
+    "close": 125.0,
+    "per_p50": 15.11,
+    "per_pct": 58.4,
+    "pbr_pct": 50.6,
+    "pbr_now": 6.72,
+    "pbr_p90": 10.42,
+    "ntm_eps": 10.8,
+    "cb_applicable": true,
+    "cb_high_vol": true,
+    "cash_conversion": {
+     "ttm_ocf": 42977000.0,
+     "ttm_net_income": 669588000.0,
+     "ratio": 0.06
+    },
+    "cost_zone": {
+     "group": "foreign",
+     "days": 9,
+     "price": 151.89,
+     "low": 148.85,
+     "high": 154.93
+    },
+    "gaps": []
+   },
+   "buy_proxy": 30.55040000000002,
+   "proxy_basis": "per_p50",
+   "cb_dilution_pct": 0.0,
+   "tier": "B",
+   "command": "/tw-equity-report 2465",
+   "revenue_note": {
+    "month": "2026-10",
+    "note": "本月及本年累計營收較去年同期分別增加340.58%及125.19%，主係受惠於全球市場之人工智能應用相關產品需求所致。"
+   }
+  },
+  {
+   "code": "6139",
+   "name": "亞翔",
+   "industry": "其他電子業",
+   "rank": 51,
+   "rank_trend": 16,
+   "composite": 0.38731765130790863,
+   "groups": {
+    "growth": -0.4502375565121072,
+    "valuation": 0.8405397773336616,
+    "quality": 0.9783064203847144,
+    "flow": 1.3134027563307242,
+    "persistence": 0.6077485705447553
+   },
+   "flags": [],
+   "deep": {
+    "close": 608.0,
+    "per_p50": 15.17,
+    "per_pct": 13.0,
+    "pbr_pct": 73.8,
+    "pbr_now": 5.93,
+    "pbr_p90": 8.29,
+    "ntm_eps": 72.78,
+    "cb_applicable": true,
+    "cb_high_vol": true,
+    "cash_conversion": {
+     "ttm_ocf": 34794083000.0,
+     "ttm_net_income": 16641091000.0,
+     "ratio": 2.09
+    },
+    "cost_zone": {
+     "group": "foreign",
+     "days": 10,
+     "price": 564.91,
+     "low": 553.61,
+     "high": 576.21
+    },
+    "gaps": []
+   },
+   "buy_proxy": 39.797639123102854,
+   "proxy_basis": "pbr_p90",
+   "cb_dilution_pct": 0.0,
+   "tier": "A",
+   "command": "/tw-equity-report 6139",
+   "revenue_note": {
+    "month": "2026-10",
+    "note": "主要係工程進入施工高峰期，致本月營收較去年同期大幅增加。"
+   }
+  },
+  {
+   "code": "6782",
+   "name": "視陽",
+   "industry": "生技醫療業",
+   "rank": 53,
+   "rank_trend": 17,
+   "composite": 0.3857597487962937,
+   "groups": {
+    "growth": 0.3892052127271172,
+    "valuation": -0.21191996000974456,
+    "quality": 0.8415277129796772,
+    "flow": 1.2076376231626131,
+    "persistence": 0.7027819284987272
+   },
+   "flags": [],
+   "deep": {
+    "close": 321.0,
+    "per_p50": 20.26,
+    "per_pct": 35.1,
+    "pbr_pct": 59.1,
+    "pbr_now": 4.17,
+    "pbr_p90": 5.89,
+    "ntm_eps": 25.91,
+    "cb_applicable": true,
+    "cb_high_vol": false,
+    "cash_conversion": {
+     "ttm_ocf": 1555533000.0,
+     "ttm_net_income": 1181707000.0,
+     "ratio": 1.32
+    },
+    "cost_zone": {
+     "group": "foreign",
+     "days": 12,
+     "price": 290.48,
+     "low": 284.67,
+     "high": 296.29
+    },
+    "gaps": []
+   },
+   "buy_proxy": 41.24700239808152,
+   "proxy_basis": "pbr_p90",
+   "cb_dilution_pct": 0.0,
+   "tier": "A",
+   "command": "/tw-equity-report 6782",
+   "revenue_note": {
+    "month": "2026-10",
+    "note": "主因客戶需求成長，使營收較去年同期增加逾50%。"
+   }
+  },
+  {
+   "code": "2345",
+   "name": "智邦",
+   "industry": "通信網路業",
+   "rank": 54,
+   "rank_trend": 18,
+   "composite": 0.38087195202551527,
+   "groups": {
+    "growth": 0.3554103066579644,
+    "valuation": -0.020060315898796255,
+    "quality": 1.267311698233917,
+    "flow": 0.6391229589309285,
+    "persistence": -0.021872769167254943
+   },
+   "flags": [
+    "cash_offering"
+   ],
+   "deep": {
+    "close": 1565.0,
+    "per_p50": 29.86,
+    "per_pct": 10.8,
+    "pbr_pct": 48.8,
+    "pbr_now": 10.67,
+    "pbr_p90": 16.27,
+    "ntm_eps": 111.8,
+    "cb_applicable": true,
+    "cb_high_vol": true,
+    "cash_conversion": {
+     "ttm_ocf": -9213240000.0,
+     "ttm_net_income": 40793112000.0,
+     "ratio": -0.23
+    },
+    "cost_zone": {
+     "group": "foreign",
+     "days": 4,
+     "price": 1635.84,
+     "low": 1603.13,
+     "high": 1668.56
+    },
+    "gaps": []
+   },
+   "buy_proxy": 52.483598875351454,
+   "proxy_basis": "pbr_p90",
+   "cb_dilution_pct": 0.0,
+   "tier": "A",
+   "command": "/tw-equity-report 2345",
+   "revenue_note": {
+    "month": "2026-10",
+    "note": "客戶需求增加"
+   }
+  },
+  {
+   "code": "3661",
+   "name": "世芯-KY",
+   "industry": "半導體業",
+   "rank": 55,
+   "rank_trend": 19,
+   "composite": 0.3788866457364235,
+   "groups": {
+    "growth": 1.4117014600000972,
+    "valuation": -0.8713575868277892,
+    "quality": -0.5571232966935513,
+    "flow": 2.0223970856472877,
+    "persistence": -0.29962851521238687
+   },
+   "flags": [
+    "one_off_revenue"
+   ],
+   "deep": {
+    "close": 4220.0,
+    "per_p50": 47.17,
+    "per_pct": 48.6,
+    "pbr_pct": 31.7,
+    "pbr_now": 5.72,
+    "pbr_p90": 13.14,
+    "ntm_eps": 133.3,
+    "cb_applicable": true,
+    "cb_high_vol": true,
+    "cash_conversion": {
+     "ttm_ocf": -17886167000.0,
+     "ttm_net_income": 7801619000.0,
+     "ratio": -2.29
+    },
+    "cost_zone": {
+     "group": "foreign",
+     "days": 11,
+     "price": 3912.66,
+     "low": 3834.41,
+     "high": 3990.92
+    },
+    "gaps": []
+   },
+   "buy_proxy": 48.9990758293839,
+   "proxy_basis": "per_p50",
+   "cb_dilution_pct": 0.0,
+   "tier": "B",
+   "command": "/tw-equity-report 3661",
+   "revenue_note": {
+    "month": "2026-10",
+    "note": "本月營收較去年同期增加，係因量產產品增加所致。"
+   }
+  },
+  {
+   "code": "6672",
+   "name": "騰輝電子-KY",
+   "industry": "電子零組件業",
+   "rank": 56,
+   "rank_trend": 20,
+   "composite": 0.37869753908825315,
+   "groups": {
+    "growth": 1.850536683867589,
+    "valuation": -0.8883128560471723,
+    "quality": -0.18868358350158018,
+    "flow": -0.008777348330605617,
+    "persistence": 1.1486483434755712
+   },
+   "flags": [
+    "one_off_revenue"
+   ],
+   "deep": {
+    "close": 463.5,
+    "per_p50": 14.52,
+    "per_pct": 91.5,
+    "pbr_pct": 97.7,
+    "pbr_now": 7.08,
+    "pbr_p90": 4.23,
+    "ntm_eps": 22.44,
+    "cb_applicable": true,
+    "cb_high_vol": true,
+    "cash_conversion": {
+     "ttm_ocf": 222602000.0,
+     "ttm_net_income": 949999000.0,
+     "ratio": 0.23
+    },
+    "cost_zone": {
+     "group": "foreign",
+     "days": 10,
+     "price": 413.84,
+     "low": 405.57,
+     "high": 422.12
+    },
+    "gaps": []
+   },
+   "buy_proxy": -40.254237288135585,
+   "proxy_basis": "pbr_p90",
+   "cb_dilution_pct": 0.0,
+   "tier": "B",
+   "command": "/tw-equity-report 6672",
+   "revenue_note": {
+    "month": "2026-10",
+    "note": "產品組合優化及漲價效應"
+   }
+  },
+  {
+   "code": "7767",
+   "name": "仁大資訊",
+   "industry": "資訊服務業",
+   "rank": 65,
+   "rank_trend": 26,
+   "composite": 0.32428022716851856,
+   "groups": {
+    "growth": -0.7069379711345111,
+    "valuation": 0.7713183852505361,
+    "quality": -0.08641375380087701,
+    "flow": 0.4199543614898456,
+    "persistence": null
+   },
+   "flags": [
+    "attention"
+   ],
+   "deep": {
+    "close": 74.8,
+    "per_p50": 11.69,
+    "per_pct": 100.0,
+    "pbr_pct": 100.0,
+    "pbr_now": 2.41,
+    "pbr_p90": 1.85,
+    "ntm_eps": 6.33,
+    "cb_applicable": true,
+    "cb_high_vol": false,
+    "cash_conversion": {
+     "ttm_ocf": 191997000.0,
+     "ttm_net_income": 139414000.0,
+     "ratio": 1.38
+    },
+    "cost_zone": {
+     "group": "foreign",
+     "days": 13,
+     "price": 62.61,
+     "low": 61.36,
+     "high": 63.86
+    },
+    "gaps": []
+   },
+   "buy_proxy": -23.236514522821583,
+   "proxy_basis": "pbr_p90",
+   "cb_dilution_pct": 0.0,
+   "tier": "B",
+   "command": "/tw-equity-report 7767",
+   "revenue_note": null
+  },
+  {
+   "code": "2610",
+   "name": "華航",
+   "industry": "航運業",
+   "rank": 66,
+   "rank_trend": 27,
+   "composite": 0.3218199442482391,
+   "groups": {
+    "growth": -0.3935240007912939,
+    "valuation": 0.19816351982073538,
+    "quality": -0.01662767811870421,
+    "flow": 2.29265933133755,
+    "persistence": 0.6588932663787647
+   },
+   "flags": [],
+   "deep": {
+    "close": 21.15,
+    "per_p50": 11.14,
+    "per_pct": 25.9,
+    "pbr_pct": 9.7,
+    "pbr_now": 1.24,
+    "pbr_p90": 2.13,
+    "ntm_eps": 3.17,
+    "cb_applicable": true,
+    "cb_high_vol": true,
+    "cash_conversion": {
+     "ttm_ocf": 58321643000.0,
+     "ttm_net_income": 16546456000.0,
+     "ratio": 3.52
+    },
+    "cost_zone": {
+     "group": "foreign",
+     "days": 14,
+     "price": 22.55,
+     "low": 22.1,
+     "high": 23.0
+    },
+    "gaps": []
+   },
+   "buy_proxy": 66.96832151300238,
+   "proxy_basis": "per_p50",
+   "cb_dilution_pct": 0.0,
+   "tier": "A",
+   "command": "/tw-equity-report 2610",
+   "revenue_note": null
+  },
+  {
+   "code": "8415",
+   "name": "大國鋼",
+   "industry": "鋼鐵工業",
+   "rank": 71,
+   "rank_trend": 30,
+   "composite": 0.3017075602723661,
+   "groups": {
+    "growth": 0.6469158143426929,
+    "valuation": -0.018793869154136916,
+    "quality": 0.6999793097582913,
+    "flow": 0.26606026503188457,
+    "persistence": 0.17048629771445975
+   },
+   "flags": [],
+   "deep": {
+    "close": 50.3,
+    "per_p50": 11.05,
+    "per_pct": 47.9,
+    "pbr_pct": 73.3,
+    "pbr_now": 1.61,
+    "pbr_p90": 1.92,
+    "ntm_eps": 6.15,
+    "cb_applicable": true,
+    "cb_high_vol": true,
+    "cash_conversion": {
+     "ttm_ocf": 5522254000.0,
+     "ttm_net_income": 4706594000.0,
+     "ratio": 1.17
+    },
+    "cost_zone": {
+     "group": "foreign",
+     "days": 10,
+     "price": 41.42,
+     "low": 40.59,
+     "high": 42.25
+    },
+    "gaps": []
+   },
+   "buy_proxy": 19.254658385093148,
+   "proxy_basis": "pbr_p90",
+   "cb_dilution_pct": 0.0,
+   "tier": "A",
+   "command": "/tw-equity-report 8415",
+   "revenue_note": null
+  },
+  {
+   "code": "2618",
+   "name": "長榮航",
+   "industry": "航運業",
+   "rank": 111,
+   "rank_trend": 37,
+   "composite": 0.17738393542161102,
+   "groups": {
+    "growth": -0.46326292547013426,
+    "valuation": -0.08119370270604923,
+    "quality": 0.18380227086073245,
+    "flow": 1.3736778373274021,
+    "persistence": 0.8737497662848835
+   },
+   "flags": [],
+   "deep": {
+    "close": 44.85,
+    "per_p50": 9.04,
+    "per_pct": 51.3,
+    "pbr_pct": 27.4,
+    "pbr_now": 1.64,
+    "pbr_p90": 2.09,
+    "ntm_eps": 6.35,
+    "cb_applicable": true,
+    "cb_high_vol": true,
+    "cash_conversion": {
+     "ttm_ocf": 70532234000.0,
+     "ttm_net_income": 28486786000.0,
+     "ratio": 2.48
+    },
+    "cost_zone": {
+     "group": "foreign",
+     "days": 11,
+     "price": 47.09,
+     "low": 46.14,
+     "high": 48.03
+    },
+    "gaps": []
+   },
+   "buy_proxy": 27.439024390243905,
+   "proxy_basis": "pbr_p90",
+   "cb_dilution_pct": 0.0,
+   "tier": "A",
+   "command": "/tw-equity-report 2618",
+   "revenue_note": null
+  },
+  {
+   "code": "3293",
+   "name": "鈊象",
+   "industry": "文化創意業",
+   "rank": 112,
+   "rank_trend": 38,
+   "composite": 0.17125354612334978,
+   "groups": {
+    "growth": -0.3452434088967492,
+    "valuation": -0.4489461049356211,
+    "quality": 1.8518202623531685,
+    "flow": 1.400502772709871,
+    "persistence": -0.4070980325750117
+   },
+   "flags": [],
+   "deep": {
+    "close": 801.0,
+    "per_p50": 17.59,
+    "per_pct": 49.6,
+    "pbr_pct": 55.4,
+    "pbr_now": 12.1,
+    "pbr_p90": 19.75,
+    "ntm_eps": 55.3,
+    "cb_applicable": true,
+    "cb_high_vol": false,
+    "cash_conversion": {
+     "ttm_ocf": 13655060000.0,
+     "ttm_net_income": 12918061000.0,
+     "ratio": 1.06
+    },
+    "cost_zone": {
+     "group": "foreign",
+     "days": 11,
+     "price": 789.71,
+     "low": 773.91,
+     "high": 805.5
+    },
+    "gaps": []
+   },
+   "buy_proxy": 21.439076154806493,
+   "proxy_basis": "per_p50",
+   "cb_dilution_pct": 0.0,
+   "tier": "A",
+   "command": "/tw-equity-report 3293",
+   "revenue_note": null
+  },
+  {
+   "code": "1210",
+   "name": "大成",
+   "industry": "食品工業",
+   "rank": 113,
+   "rank_trend": 39,
+   "composite": 0.16985494591525396,
+   "groups": {
+    "growth": 0.0055528453069794564,
+    "valuation": 0.8140395068585716,
+    "quality": -0.3498563845260625,
+    "flow": 1.0418982035523878,
+    "persistence": -0.7900657071763404
+   },
+   "flags": [],
+   "deep": {
+    "close": 51.6,
+    "per_p50": 13.57,
+    "per_pct": 15.1,
+    "pbr_pct": 0.8,
+    "pbr_now": 1.6,
+    "pbr_p90": 2.16,
+    "ntm_eps": 4.22,
+    "cb_applicable": true,
+    "cb_high_vol": false,
+    "cash_conversion": {
+     "ttm_ocf": 5933675000.0,
+     "ttm_net_income": 4251664000.0,
+     "ratio": 1.4
+    },
+    "cost_zone": {
+     "group": "foreign",
+     "days": 13,
+     "price": 51.54,
+     "low": 50.51,
+     "high": 52.57
+    },
+    "gaps": []
+   },
+   "buy_proxy": 10.979457364341073,
+   "proxy_basis": "per_p50",
+   "cb_dilution_pct": 0.0,
+   "tier": "B",
+   "command": "/tw-equity-report 1210",
+   "revenue_note": null
+  }
+ ],
+ "left_watch": [
+  {
+   "code": "3006",
+   "name": "晶豪科",
+   "industry": "半導體業",
+   "rank": 2,
+   "rank_trend": 1,
+   "composite": 1.05854587797441,
+   "groups": {
+    "growth": 1.7418595039338889,
+    "valuation": 1.760893705519052,
+    "quality": 0.60356434827105,
+    "flow": 0.6284927465830573,
+    "persistence": 0.8097555442765142
+   },
+   "flags": [
+    "one_off_revenue"
+   ],
+   "deep": {
+    "close": 214.0,
+    "per_p50": 9.06,
+    "per_pct": 2.4,
+    "pbr_pct": 43.6,
+    "pbr_now": 2.0,
+    "pbr_p90": 4.21,
+    "ntm_eps": 121.33,
+    "cb_applicable": true,
+    "cb_high_vol": true,
+    "cash_conversion": {
+     "ttm_ocf": 23301576000.0,
+     "ttm_net_income": 19761987000.0,
+     "ratio": 1.18
+    },
+    "cost_zone": {
+     "group": "foreign",
+     "days": 13,
+     "price": 200.17,
+     "low": 196.17,
+     "high": 204.18
+    },
+    "gaps": []
+   },
+   "buy_proxy": 110.5,
+   "proxy_basis": "pbr_p90",
+   "cb_dilution_pct": 0.0,
+   "tier": "B",
+   "command": "/tw-equity-report 3006",
+   "revenue_note": {
+    "month": "2026-10",
+    "note": "本期營收較前期成長係因產品市場供需因素所致"
+   }
+  },
+  {
+   "code": "4973",
+   "name": "廣穎",
+   "industry": "半導體業",
+   "rank": 3,
+   "rank_trend": 2,
+   "composite": 1.0293571266758934,
+   "groups": {
+    "growth": 1.6962322415324298,
+    "valuation": 1.9014678329737984,
+    "quality": 0.6249407628994134,
+    "flow": 0.08813226304736194,
+    "persistence": 1.0316323561742944
+   },
+   "flags": [
+    "one_off_revenue"
+   ],
+   "deep": {
+    "close": 107.5,
+    "per_p50": 11.67,
+    "per_pct": 0.8,
+    "pbr_pct": 85.2,
+    "pbr_now": 1.66,
+    "pbr_p90": 2.58,
+    "ntm_eps": 48.76,
+    "cb_applicable": true,
+    "cb_high_vol": true,
+    "cash_conversion": {
+     "ttm_ocf": -1192625000.0,
+     "ttm_net_income": 2011692000.0,
+     "ratio": -0.59
+    },
+    "cost_zone": {
+     "group": "foreign",
+     "days": 13,
+     "price": 102.51,
+     "low": 100.46,
+     "high": 104.56
+    },
+    "gaps": []
+   },
+   "buy_proxy": 55.42168674698795,
+   "proxy_basis": "pbr_p90",
+   "cb_dilution_pct": 0.0,
+   "tier": "B",
+   "command": "/tw-equity-report 4973",
+   "revenue_note": {
+    "month": "2026-10",
+    "note": "本月營收較去年同期增加係因市場價格上漲所致"
+   }
+  },
+  {
+   "code": "3260",
+   "name": "威剛",
+   "industry": "半導體業",
+   "rank": 4,
+   "rank_trend": 3,
+   "composite": 0.9988509535993032,
+   "groups": {
+    "growth": 1.6612480936249225,
+    "valuation": 1.8047021632615199,
+    "quality": 0.8727273173445035,
+    "flow": 1.1602942656553492,
+    "persistence": -0.9652589509057274
+   },
+   "flags": [
+    "one_off_revenue"
+   ],
+   "deep": {
+    "close": 276.5,
+    "per_p50": 14.2,
+    "per_pct": 0.9,
+    "pbr_pct": 49.4,
+    "pbr_now": 1.88,
+    "pbr_p90": 4.59,
+    "ntm_eps": 173.43,
+    "cb_applicable": true,
+    "cb_high_vol": true,
+    "cash_conversion": {
+     "ttm_ocf": -5213650000.0,
+     "ttm_net_income": 37962108000.0,
+     "ratio": -0.14
+    },
+    "cost_zone": {
+     "group": "foreign",
+     "days": 13,
+     "price": 263.89,
+     "low": 258.61,
+     "high": 269.17
+    },
+    "gaps": []
+   },
+   "buy_proxy": 144.14893617021275,
+   "proxy_basis": "pbr_p90",
+   "cb_dilution_pct": 0.0,
+   "tier": "B",
+   "command": "/tw-equity-report 3260",
+   "revenue_note": {
+    "month": "2026-10",
+    "note": "記憶體售價上漲"
+   }
+  },
+  {
+   "code": "5289",
+   "name": "宜鼎",
+   "industry": "電腦及週邊設備業",
+   "rank": 7,
+   "rank_trend": 4,
+   "composite": 0.9244452323146596,
+   "groups": {
+    "growth": 1.676402832019931,
+    "valuation": 1.4377490690058996,
+    "quality": 0.6539969585538373,
+    "flow": 0.8087127381969047,
+    "persistence": -0.4343387947791315
+   },
+   "flags": [
+    "one_off_revenue"
+   ],
+   "deep": {
+    "close": 861.0,
+    "per_p50": 18.81,
+    "per_pct": 0.9,
+    "pbr_pct": 14.6,
+    "pbr_now": 2.54,
+    "pbr_p90": 8.64,
+    "ntm_eps": 431.47,
+    "cb_applicable": true,
+    "cb_high_vol": true,
+    "cash_conversion": {
+     "ttm_ocf": 6064057000.0,
+     "ttm_net_income": 25821211000.0,
+     "ratio": 0.23
+    },
+    "cost_zone": {
+     "group": "foreign",
+     "days": 9,
+     "price": 816.8,
+     "low": 800.47,
+     "high": 833.14
+    },
+    "gaps": []
+   },
+   "buy_proxy": 240.15748031496065,
+   "proxy_basis": "pbr_p90",
+   "cb_dilution_pct": 0.0,
+   "tier": "B",
+   "command": "/tw-equity-report 5289",
+   "revenue_note": {
+    "month": "2026-10",
+    "note": "本月營收及本年累計營收較去年同期增加係因出貨量增加及銷售單價上漲所致"
+   }
+  },
+  {
+   "code": "2344",
+   "name": "華邦電",
+   "industry": "半導體業",
+   "rank": 8,
+   "rank_trend": 5,
+   "composite": 0.9192648277986748,
+   "groups": {
+    "growth": 1.8440590051419317,
+    "valuation": 1.3123285461631788,
+    "quality": 0.3191154218888512,
+    "flow": 0.11349147634329793,
+    "persistence": 1.0316323561742944
+   },
+   "flags": [
+    "one_off_revenue"
+   ],
+   "deep": {
+    "close": 118.0,
+    "per_p50": 15.59,
+    "per_pct": 27.3,
+    "pbr_pct": 79.0,
+    "pbr_now": 2.56,
+    "pbr_p90": 4.71,
+    "ntm_eps": 27.76,
+    "cb_applicable": true,
+    "cb_high_vol": true,
+    "cash_conversion": {
+     "ttm_ocf": 87056602000.0,
+     "ttm_net_income": 72549551000.0,
+     "ratio": 1.2
+    },
+    "cost_zone": {
+     "group": "foreign",
+     "days": 9,
+     "price": 107.79,
+     "low": 105.64,
+     "high": 109.95
+    },
+    "gaps": []
+   },
+   "buy_proxy": 83.984375,
+   "proxy_basis": "pbr_p90",
+   "cb_dilution_pct": 0.0,
+   "tier": "B",
+   "command": "/tw-equity-report 2344",
+   "revenue_note": {
+    "month": "2026-10",
+    "note": "受市場供需影響。"
+   }
+  },
+  {
+   "code": "4967",
+   "name": "十銓",
+   "industry": "半導體業",
+   "rank": 9,
+   "rank_trend": 6,
+   "composite": 0.8507358228406993,
+   "groups": {
+    "growth": 1.2426515541875425,
+    "valuation": 2.027800790653717,
+    "quality": 0.5285526817996186,
+    "flow": 0.43131673411653326,
+    "persistence": -0.29962851521238687
+   },
+   "flags": [
+    "one_off_revenue"
+   ],
+   "deep": {
+    "close": 235.0,
+    "per_p50": 18.64,
+    "per_pct": 0.8,
+    "pbr_pct": 16.6,
+    "pbr_now": 1.44,
+    "pbr_p90": 3.41,
+    "ntm_eps": 148.87,
+    "cb_applicable": true,
+    "cb_high_vol": true,
+    "cash_conversion": {
+     "ttm_ocf": -5038526000.0,
+     "ttm_net_income": 9138753000.0,
+     "ratio": -0.55
+    },
+    "cost_zone": {
+     "group": "foreign",
+     "days": 10,
+     "price": 235.38,
+     "low": 230.67,
+     "high": 240.08
+    },
+    "gaps": []
+   },
+   "buy_proxy": 136.80555555555557,
+   "proxy_basis": "pbr_p90",
+   "cb_dilution_pct": 15.71869717567841,
+   "tier": "B",
+   "command": "/tw-equity-report 4967",
+   "revenue_note": {
+    "month": "2026-10",
+    "note": "記憶體市場價格上漲所致"
+   }
+  },
+  {
+   "code": "2408",
+   "name": "南亞科",
+   "industry": "半導體業",
+   "rank": 12,
+   "rank_trend": 7,
+   "composite": 0.6897274366004722,
+   "groups": {
+    "growth": 0.7707240215117546,
+    "valuation": 1.401154789764955,
+    "quality": 0.5806429795385964,
+    "flow": 0.2955568811759834,
+    "persistence": 1.0316323561742944
+   },
+   "flags": [
+    "one_off_revenue"
+   ],
+   "deep": {
+    "close": 358.5,
+    "per_p50": 13.21,
+    "per_pct": 18.9,
+    "pbr_pct": 80.6,
+    "pbr_now": 3.01,
+    "pbr_p90": 5.0,
+    "ntm_eps": 92.43,
+    "cb_applicable": true,
+    "cb_high_vol": true,
+    "cash_conversion": {
+     "ttm_ocf": 200337692000.0,
+     "ttm_net_income": 174969107000.0,
+     "ratio": 1.14
+    },
+    "cost_zone": {
+     "group": "foreign",
+     "days": 12,
+     "price": 343.04,
+     "low": 336.18,
+     "high": 349.9
+    },
+    "gaps": []
+   },
+   "buy_proxy": 66.11295681063125,
+   "proxy_basis": "pbr_p90",
+   "cb_dilution_pct": 0.0,
+   "tier": "B",
+   "command": "/tw-equity-report 2408",
+   "revenue_note": {
+    "month": "2026-10",
+    "note": "受市場需求成長影響。"
+   }
+  },
+  {
+   "code": "2451",
+   "name": "創見",
+   "industry": "半導體業",
+   "rank": 13,
+   "rank_trend": 8,
+   "composite": 0.656025179095966,
+   "groups": {
+    "growth": 0.4283079962677707,
+    "valuation": 1.673978235500153,
+    "quality": 0.751772461765003,
+    "flow": 0.9274296087485925,
+    "persistence": -0.07775170331460665
+   },
+   "flags": [
+    "one_off_revenue"
+   ],
+   "deep": {
+    "close": 241.5,
+    "per_p50": 16.06,
+    "per_pct": 1.3,
+    "pbr_pct": 64.7,
+    "pbr_now": 2.29,
+    "pbr_p90": 4.24,
+    "ntm_eps": 110.92,
+    "cb_applicable": true,
+    "cb_high_vol": true,
+    "cash_conversion": {
+     "ttm_ocf": 19097989000.0,
+     "ttm_net_income": 30207060000.0,
+     "ratio": 0.63
+    },
+    "cost_zone": {
+     "group": "foreign",
+     "days": 6,
+     "price": 238.73,
+     "low": 233.96,
+     "high": 243.5
+    },
+    "gaps": []
+   },
+   "buy_proxy": 85.15283842794761,
+   "proxy_basis": "pbr_p90",
+   "cb_dilution_pct": 0.0,
+   "tier": "B",
+   "command": "/tw-equity-report 2451",
+   "revenue_note": {
+    "month": "2026-10",
+    "note": "本月營收較去年同期增加主係市場價格上漲所致"
+   }
+  },
+  {
+   "code": "2059",
+   "name": "川湖",
+   "industry": "電子零組件業",
+   "rank": 15,
+   "rank_trend": 9,
+   "composite": 0.6375076699072738,
+   "groups": {
+    "growth": 1.6897072119134267,
+    "valuation": -0.6166005171998,
+    "quality": 1.4524885979012494,
+    "flow": 0.42921643023916345,
+    "persistence": 1.1486483434755712
+   },
+   "flags": [
+    "one_off_revenue"
+   ],
+   "deep": {
+    "close": 7210.0,
+    "per_p50": 28.33,
+    "per_pct": 43.2,
+    "pbr_pct": 87.3,
+    "pbr_now": 15.11,
+    "pbr_p90": 16.9,
+    "ntm_eps": 408.11,
+    "cb_applicable": true,
+    "cb_high_vol": true,
+    "cash_conversion": {
+     "ttm_ocf": 20363154000.0,
+     "ttm_net_income": 25790462000.0,
+     "ratio": 0.79
+    },
+    "cost_zone": {
+     "group": "foreign",
+     "days": 6,
+     "price": 6652.95,
+     "low": 6519.89,
+     "high": 6786.01
+    },
+    "gaps": []
+   },
+   "buy_proxy": 11.846459298477829,
+   "proxy_basis": "pbr_p90",
+   "cb_dilution_pct": 0.0,
+   "tier": "B",
+   "command": "/tw-equity-report 2059",
+   "revenue_note": {
+    "month": "2026-10",
+    "note": "新產品開始出貨，導致年對年營收增幅較大。"
+   }
+  },
+  {
+   "code": "3167",
+   "name": "大量",
+   "industry": "電機機械",
+   "rank": 16,
+   "rank_trend": 10,
+   "composite": 0.6338334352273765,
+   "groups": {
+    "growth": 1.5504518288193134,
+    "valuation": -0.5394949437193587,
+    "quality": 0.4150408877589311,
+    "flow": 1.5773430707205356,
+    "persistence": 1.4218298069740978
+   },
+   "flags": [
+    "one_off_revenue"
+   ],
+   "deep": {
+    "close": 711.0,
+    "per_p50": 43.02,
+    "per_pct": 40.7,
+    "pbr_pct": 87.5,
+    "pbr_now": 11.81,
+    "pbr_p90": 15.94,
+    "ntm_eps": 37.74,
+    "cb_applicable": true,
+    "cb_high_vol": true,
+    "cash_conversion": {
+     "ttm_ocf": 340376000.0,
+     "ttm_net_income": 1966060000.0,
+     "ratio": 0.17
+    },
+    "cost_zone": {
+     "group": "foreign",
+     "days": 13,
+     "price": 661.67,
+     "low": 648.43,
+     "high": 674.9
+    },
+    "gaps": []
+   },
+   "buy_proxy": 34.97036409822183,
+   "proxy_basis": "pbr_p90",
+   "cb_dilution_pct": 0.0,
+   "tier": "B",
+   "command": "/tw-equity-report 3167",
+   "revenue_note": {
+    "month": "2026-10",
+    "note": "主係因客戶需求量增加所致"
+   }
+  }
+ ],
+ "tier_a": [
+  "6811",
+  "3570",
+  "3617",
+  "6139",
+  "6782",
+  "2345",
+  "2610",
+  "8415",
+  "2618",
+  "3293"
+ ]
+}

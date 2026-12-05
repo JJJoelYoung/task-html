@@ -1,0 +1,464 @@
+{
+ "asof": "2026-12-04",
+ "week": "2026-w49",
+ "methodology_version": "1.5",
+ "new": [
+  "6475@2026-12-01",
+  "7974@2026-12-01",
+  "7975@2026-12-01"
+ ],
+ "exits": [
+  "2760@2022-12-26"
+ ],
+ "listings": [
+  {
+   "code": "7889",
+   "name": "騰勢",
+   "from": "emerging",
+   "to": "tpex"
+  }
+ ],
+ "transfers": [],
+ "renames": [],
+ "code_reuse": [],
+ "info": {
+  "6475@2026-12-01": {
+   "name": "智賦科",
+   "market": "emerging"
+  },
+  "7974@2026-12-01": {
+   "name": "數聯資安",
+   "market": "emerging"
+  },
+  "7975@2026-12-01": {
+   "name": "佳宸",
+   "market": "emerging"
+  },
+  "2760@2022-12-26": {
+   "name": "巨宇翔",
+   "market": "emerging"
+  }
+ },
+ "status_changes": [
+  {
+   "code": "1569",
+   "added": [],
+   "removed": [
+    "disposition"
+   ]
+  },
+  {
+   "code": "2221",
+   "added": [],
+   "removed": [
+    "attention"
+   ]
+  },
+  {
+   "code": "2313",
+   "added": [
+    "disposition"
+   ],
+   "removed": []
+  },
+  {
+   "code": "2485",
+   "added": [
+    "disposition"
+   ],
+   "removed": []
+  },
+  {
+   "code": "3081",
+   "added": [
+    "attention"
+   ],
+   "removed": [
+    "disposition"
+   ]
+  },
+  {
+   "code": "3105",
+   "added": [
+    "attention"
+   ],
+   "removed": []
+  },
+  {
+   "code": "3162",
+   "added": [],
+   "removed": [
+    "disposition"
+   ]
+  },
+  {
+   "code": "3163",
+   "added": [],
+   "removed": [
+    "attention"
+   ]
+  },
+  {
+   "code": "3234",
+   "added": [
+    "attention"
+   ],
+   "removed": []
+  },
+  {
+   "code": "3259",
+   "added": [],
+   "removed": [
+    "attention",
+    "disposition",
+    "periodic_auction"
+   ]
+  },
+  {
+   "code": "3287",
+   "added": [],
+   "removed": [
+    "disposition"
+   ]
+  },
+  {
+   "code": "3324",
+   "added": [
+    "attention"
+   ],
+   "removed": []
+  },
+  {
+   "code": "3354",
+   "added": [],
+   "removed": [
+    "disposition"
+   ]
+  },
+  {
+   "code": "3363",
+   "added": [],
+   "removed": [
+    "disposition"
+   ]
+  },
+  {
+   "code": "3374",
+   "added": [],
+   "removed": [
+    "attention"
+   ]
+  },
+  {
+   "code": "3441",
+   "added": [
+    "attention"
+   ],
+   "removed": []
+  },
+  {
+   "code": "3443",
+   "added": [],
+   "removed": [
+    "disposition"
+   ]
+  },
+  {
+   "code": "3491",
+   "added": [],
+   "removed": [
+    "disposition"
+   ]
+  },
+  {
+   "code": "3529",
+   "added": [
+    "attention"
+   ],
+   "removed": []
+  },
+  {
+   "code": "3532",
+   "added": [],
+   "removed": [
+    "disposition"
+   ]
+  },
+  {
+   "code": "3581",
+   "added": [
+    "attention"
+   ],
+   "removed": []
+  },
+  {
+   "code": "3593",
+   "added": [],
+   "removed": [
+    "disposition"
+   ]
+  },
+  {
+   "code": "3624",
+   "added": [],
+   "removed": [
+    "attention"
+   ]
+  },
+  {
+   "code": "3672",
+   "added": [],
+   "removed": [
+    "attention"
+   ]
+  },
+  {
+   "code": "3691",
+   "added": [
+    "disposition"
+   ],
+   "removed": []
+  },
+  {
+   "code": "3693",
+   "added": [],
+   "removed": [
+    "disposition"
+   ]
+  },
+  {
+   "code": "3706",
+   "added": [],
+   "removed": [
+    "cash_offering"
+   ]
+  },
+  {
+   "code": "4526",
+   "added": [],
+   "removed": [
+    "disposition"
+   ]
+  },
+  {
+   "code": "4577",
+   "added": [],
+   "removed": [
+    "disposition"
+   ]
+  },
+  {
+   "code": "4716",
+   "added": [],
+   "removed": [
+    "disposition"
+   ]
+  },
+  {
+   "code": "4927",
+   "added": [],
+   "removed": [
+    "disposition"
+   ]
+  },
+  {
+   "code": "5013",
+   "added": [],
+   "removed": [
+    "attention"
+   ]
+  },
+  {
+   "code": "5274",
+   "added": [],
+   "removed": [
+    "attention"
+   ]
+  },
+  {
+   "code": "6140",
+   "added": [
+    "attention"
+   ],
+   "removed": []
+  },
+  {
+   "code": "6150",
+   "added": [
+    "attention"
+   ],
+   "removed": []
+  },
+  {
+   "code": "6160",
+   "added": [],
+   "removed": [
+    "cash_offering"
+   ]
+  },
+  {
+   "code": "6225",
+   "added": [
+    "disposition"
+   ],
+   "removed": []
+  },
+  {
+   "code": "6274",
+   "added": [],
+   "removed": [
+    "attention"
+   ]
+  },
+  {
+   "code": "6451",
+   "added": [],
+   "removed": [
+    "disposition"
+   ]
+  },
+  {
+   "code": "6456",
+   "added": [],
+   "removed": [
+    "disposition"
+   ]
+  },
+  {
+   "code": "6538",
+   "added": [],
+   "removed": [
+    "disposition"
+   ]
+  },
+  {
+   "code": "6697",
+   "added": [],
+   "removed": [
+    "disposition"
+   ]
+  },
+  {
+   "code": "6715",
+   "added": [],
+   "removed": [
+    "disposition"
+   ]
+  },
+  {
+   "code": "6725",
+   "added": [
+    "cash_offering"
+   ],
+   "removed": []
+  },
+  {
+   "code": "6870",
+   "added": [
+    "attention"
+   ],
+   "removed": []
+  },
+  {
+   "code": "6908",
+   "added": [
+    "disposition"
+   ],
+   "removed": []
+  },
+  {
+   "code": "6925",
+   "added": [
+    "attention"
+   ],
+   "removed": []
+  },
+  {
+   "code": "7584",
+   "added": [],
+   "removed": [
+    "disposition"
+   ]
+  },
+  {
+   "code": "7717",
+   "added": [
+    "attention",
+    "disposition"
+   ],
+   "removed": []
+  },
+  {
+   "code": "7827",
+   "added": [],
+   "removed": [
+    "disposition"
+   ]
+  },
+  {
+   "code": "7856",
+   "added": [],
+   "removed": [
+    "attention",
+    "disposition"
+   ]
+  },
+  {
+   "code": "8021",
+   "added": [],
+   "removed": [
+    "disposition"
+   ]
+  },
+  {
+   "code": "8042",
+   "added": [],
+   "removed": [
+    "disposition"
+   ]
+  },
+  {
+   "code": "8099",
+   "added": [
+    "attention"
+   ],
+   "removed": []
+  },
+  {
+   "code": "8227",
+   "added": [],
+   "removed": [
+    "attention"
+   ]
+  },
+  {
+   "code": "8289",
+   "added": [
+    "attention"
+   ],
+   "removed": []
+  },
+  {
+   "code": "8291",
+   "added": [
+    "altered_trading"
+   ],
+   "removed": [
+    "suspended"
+   ]
+  }
+ ],
+ "reconciliation": {
+  "not_in_finmind": [],
+  "not_quoted": [
+   "2431",
+   "4804",
+   "8084"
+  ],
+  "finmind_stale": [
+   "2431",
+   "4804",
+   "8084"
+  ]
+ }
+}

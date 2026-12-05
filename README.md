@@ -35,7 +35,7 @@ task-html/
 
 | Category | Deliverable | Live Link | Local Path |
 | :--- | :--- | :--- | :--- |
-| **Equity Screen** | [台股每週選股 2026-W48](https://jjjoelyoung.github.io/task-html/reports/screens/tw-screen-2026-w48.html) | [View Online](https://jjjoelyoung.github.io/task-html/reports/screens/tw-screen-2026-w48.html) | [`reports/screens/tw-screen-2026-w48.html`](./reports/screens/tw-screen-2026-w48.html) |
+| **Equity Screen** | [台股每週選股 2026-W49](https://jjjoelyoung.github.io/task-html/reports/screens/tw-screen-2026-w49.html) | [View Online](https://jjjoelyoung.github.io/task-html/reports/screens/tw-screen-2026-w49.html) | [`reports/screens/tw-screen-2026-w49.html`](./reports/screens/tw-screen-2026-w49.html) |
 | **Equity Research** | [6782 視陽 (Visco Vision) 投資決策報告](https://jjjoelyoung.github.io/task-html/reports/equity/6782-visco-vision-20261130.html) | [View Online](https://jjjoelyoung.github.io/task-html/reports/equity/6782-visco-vision-20261130.html) | [`reports/equity/6782-visco-vision-20261130.html`](./reports/equity/6782-visco-vision-20261130.html) |
 | **Equity Research** | [9933 中鼎 (CTCI) 投資決策報告](https://jjjoelyoung.github.io/task-html/reports/equity/9933-ctci-20261127.html) | [View Online](https://jjjoelyoung.github.io/task-html/reports/equity/9933-ctci-20261127.html) | [`reports/equity/9933-ctci-20261127.html`](./reports/equity/9933-ctci-20261127.html) |
 | **Equity Research** | [2330 台積電 (TSMC) 投資決策報告](https://jjjoelyoung.github.io/task-html/reports/equity/2330-tsmc-20261120.html) | [View Online](https://jjjoelyoung.github.io/task-html/reports/equity/2330-tsmc-20261120.html) | [`reports/equity/2330-tsmc-20261120.html`](./reports/equity/2330-tsmc-20261120.html) |
