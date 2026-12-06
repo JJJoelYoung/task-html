@@ -1,8 +1,8 @@
 ---
 name: tw-equity-report
-description: Produce a personal investment-decision HTML report for one Taiwan-listed stock, given its ticker or Chinese name, combining fundamental research with a chip and technical trade plan from FinMind data and Hallmark visual design, then register it in index.html and README.md, test, commit, and push. User-invoked only.
+description: Produce a personal investment-decision HTML report for one Taiwan-listed stock, given its ticker or Chinese name, combining fundamental research with a chip and technical trade plan from FinMind data and Hallmark visual design, then register it in index.html and README.md, test, commit, and push. Use when asked for a report, analysis, or buy-or-wait decision on one Taiwan stock.
 argument-hint: "<stock code or name>"
-disable-model-invocation: true
+disable-model-invocation: false
 ---
 
 # Taiwan Equity 360 Report
