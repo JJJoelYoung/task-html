@@ -1,0 +1,259 @@
+{
+  "code": "3570",
+  "name_zh": "大塚",
+  "name_en": "Otsuka Information Technology",
+  "slug": "otsuka",
+  "market": "tpex",
+  "industry": "資訊服務業",
+  "hero_line": "第三季 EPS 4.46 元創高，十月營收年增 67%；但 Base 只看到 13.5% 上檔，等回到合理買進價再說。",
+  "tone": "工程圖面式的冷靜：先給動作與價位，再用尺規般的數據拆解，判斷一律標示。",
+  "valuation_method": "PER",
+  "valuation_method_basis": "TTM EPS 15.45 元 > 0（data.financials.ttm_eps），大塚以轉售 CAD/CAM/CAE/PLM 工程軟體為主，屬輕資產資訊服務業，非金融或資產重型產業，故採目標價 = 未來四季 EPS × PER。股本 17,097,000 股自 2012 年後未變動（money-link 股本異動表，https://ww2.money-link.com.tw/TWStock/StockBasic.aspx?SymId=3570），各情境以 implied_shares 17,107,848 股計算。近 5 年 PER 區間 P10 8.98x、P25 10.70x、P50 11.94x、P75 13.50x、P90 14.29x，現值 11.78x 位於第 45.7 百分位；PBR 區間 P25 2.30x、P50 2.82x、P75 3.15x、P90 3.46x（data.valuation）。前瞻情境的業外收益取 0 至 4 百萬元（近 4 季業外合計 4.16 百萬元），稅率沿用 TTM 有效稅率 21.08%（data.financials.core_baseline.effective_tax_rate_pct）。",
+  "peers": [
+    {
+      "code": "8416",
+      "name": "實威 (SolidWizard)",
+      "reason": "唯一的直接競爭者：達梭系統（SOLIDWORKS、SIMULIA）在台主要代理商，與大塚代理的 Autodesk、Siemens NX、PTC 同場爭取製造業 3D CAD 與 CAE 模擬客戶。查無其他上市櫃工程軟體代理商，估值比較以實威為準。",
+      "basis": "data.peers（PER 10.76x、PBR 2.75x、殖利率 5.03%）；實威為達梭在台重要代理商（三立新聞網 2026-11-17，https://www.mirrormedia.mg/external/setn_1940611）；大塚無達梭代理、台灣達梭由實威代理（Fugle 2026-03-27，https://blog.fugle.tw/post/earnings-call-3570-2026-03-27）；直接競爭定位屬分析師判斷"
+    },
+    {
+      "code": "6112",
+      "name": "邁達特 (Metaage)",
+      "reason": "商業模式代理（非直接競爭者）：企業軟體授權轉售與 IT 基礎架構整合商，只在 Microsoft、Adobe 授權及 Lenovo 硬體轉售這條次要業務線與大塚重疊，該業務線營收比重未揭露；不賣工程設計軟體。",
+      "basis": "data.peers（PER 23.04x、PBR 2.40x、殖利率 2.98%）；nStock 將兩者同列電子資訊服務類（https://www.nstock.tw/%E5%A4%A7%E5%A1%9A%E5%81%9A%E4%BB%80%E9%BA%BC.html）；大塚轉售 Microsoft、Adobe、Lenovo（Fugle 2026-03-27，https://blog.fugle.tw/post/earnings-call-3570-2026-03-27）；授權轉售重疊屬分析師判斷；同業中位數 PER 19.10x 由兩家商業模式代理拉高，不作為估值錨"
+    },
+    {
+      "code": "6214",
+      "name": "精誠 (Systex)",
+      "reason": "商業模式代理（非直接競爭者）：大型資訊服務商，經營軟體代理與授權轉售，與大塚的 Microsoft 授權及網路整合等次要業務重疊；工程設計軟體不重疊。",
+      "basis": "data.peers（PER 19.10x、PBR 2.74x、殖利率 3.18%）；nStock 將兩者同列電子資訊服務類（https://www.nstock.tw/%E5%A4%A7%E5%A1%9A%E5%81%9A%E4%BB%80%E9%BA%BC.html）；業務重疊屬分析師判斷；同業中位數 PER 19.10x 由兩家商業模式代理拉高，不作為估值錨"
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "Bull",
+      "label": "樂觀",
+      "eps": 19.97,
+      "multiple": 14.0,
+      "probability": 25,
+      "assumptions": "CAE 與營建軟體新購延續、Altair 代理與訂閱制新授權放量，未來四季（4Q26 至 3Q27）營收 33.0 億元，較季度 TTM 26.94 億元成長 22.5%（低於 2026 年 5 至 10 月年增 33.6%）。營業利益率 13.0%（高於近 8 季最高 12.74%，靠營收放大的費用槓桿），營業利益 4.29 億元；業外 4 百萬元、稅率 21.08%，淨利 3.42 億元，EPS 19.97 元。",
+      "basis": "2026 年 5 至 10 月營收 14.87 億元較去年同期 11.13 億元年增 33.6%、10 月年增 67.0%（data.revenue.last12）；近 8 季營益率 11.69% 至 12.74%（data.financials.quarters）；管理層指 CAE 與營建軟體新購明顯成長、訂閱制新授權與 CAE 熱流為成長動能（StockFeel，https://www.stockfeel.com.tw/%E5%A4%A7%E5%A1%9A-3570-2026h2-%E6%B3%95%E8%AA%AA%E6%9C%83/）。EPS 19.97 元低於 core_baseline.ntm_eps 20.43 元。倍數 14.0x 介於 PER P75 13.50x 與 P90 14.29x 之間，低於 P90。隱含 PBR 4.17x 高於 PBR P90 3.46x，但低於 1.5 × P90（5.19x），對應前瞻 ROE 約 30%（19.97 ÷ BVPS 67.03，分析師判斷）。"
+    },
+    {
+      "name": "Base",
+      "label": "基準",
+      "eps": 17.21,
+      "multiple": 12.0,
+      "probability": 50,
+      "assumptions": "未來四季（4Q26 至 3Q27）營收 30.0 億元，較季度 TTM 26.94 億元成長 11.4%，逐季路徑：4Q26 約 6.75 億元（10 月 2.555 億元已公告，11、12 月合計約 4.2 億元、較 2025 年同期 3.504 億元年增約 20%，全季年增約 34%，與 5 至 10 月年增 33.6% 相當）；1Q27 約 7.20 億元（1Q26 的 6.824 億元較 1Q25 衰退 8.2%，是低基期，但其中 1 月 3.088 億元是單月大單，假設 1 月回到約 2.4 億元、2 至 3 月成長約 27%，全季年增約 5.5%）；2Q27 約 7.95 億元與 3Q27 約 8.05 億元（2Q26、3Q26 年增 22.6%、32.0%，是高基期，各成長約 6%）。營業利益率 12.3%（TTM 12.27%），營業利益 3.69 億元；業外 4 百萬元、稅率 21.08%，淨利 2.94 億元，EPS 17.21 元，較 TTM 15.45 元成長 11.4%，接近 3Q26 年化 17.84 元。",
+      "basis": "1 至 10 月營收 24.46 億元年增 17.4%，2025 年 11、12 月營收 1.537 億、1.967 億元（data.revenue）；1Q25 至 3Q26 單季營收 7.434、6.117、5.748、5.034、6.824、7.498、7.585 億元（data.financials.quarters）；TTM 營益率 12.27%、稅率 21.08%（data.financials.core_baseline）；3Q26 EPS 4.46 元；2026 年 1 月營收逾 3 億元來自大客戶訂單認列（Fugle 2026-03-27，https://blog.fugle.tw/post/earnings-call-3570-2026-03-27，單一來源）。EPS 17.21 元較 core_baseline.ntm_eps 20.43 元低 15.8%，因 core_baseline 以 6 個月 YoY 中位數 29.0% 外推，而該中位數受 2025 年下半年低基期墊高（winvest 2026-11-12，https://winvest.tw/News/Detail/98573）。倍數 12.0x 貼近 PER P50 11.94x，介於 P25 與 P75 之間；隱含 PBR 3.08x 介於 PBR P25 與 P75 之間。敏感度：Base 上漲空間 13.5%，距買進門檻 15% 約 1.5 個百分點；未來四季營收約 30.4 億元（EPS 約 17.44 元）即跨過門檻，評等對營收假設敏感（分析師判斷）。"
+    },
+    {
+      "name": "Bear",
+      "label": "悲觀",
+      "eps": 13.45,
+      "multiple": 10.0,
+      "probability": 25,
+      "assumptions": "製造業設備投資轉弱、2026 年的大單與 CAE 新購不再重複，加上原廠訂閱制轉換讓營收改為分期認列，未來四季營收 26.5 億元，較季度 TTM 26.94 億元衰退 1.6%，約回到 2025 年全年 24.33 億元與 TTM 之間。營業利益率降至 11.0%（低於近 8 季最低 11.69%），營業利益 2.92 億元；業外 0、稅率 21.08%，淨利 2.30 億元，EPS 13.45 元，與 2025 年 13.95 元相近。",
+      "basis": "2025 年營收 24.33 億元、EPS 13.95 元，且 2025 年單季 EPS 由 4.29 元一路降到 2.94 元（StockFeel，https://www.stockfeel.com.tw/%E5%A4%A7%E5%A1%9A-3570-2026h2-%E6%B3%95%E8%AA%AA%E6%9C%83/）；2026 年 1 月大單屬一次性認列（Fugle 2026-03-27，https://blog.fugle.tw/post/earnings-call-3570-2026-03-27，單一來源）；近 8 季營益率最低 11.69%（data.financials.quarters）；訂閱制轉換對認列時點的影響屬分析師判斷。倍數 10.0x 低於 PER P25 10.70x；隱含 PBR 2.01x 低於 PBR P25 2.30x。"
+    }
+  ],
+  "moat": [
+    {
+      "title": "多原廠代理組合與長年認證",
+      "text": "大塚同時代理 Autodesk（2000 年起）、PTC 與 Siemens NX（2011 年起）、Siemens EDA（2024 年起），2026 年 1 月再加入 Siemens 旗下 Altair CAE，從 2D/3D 設計、模擬到 PLM 與 EDA 都能一站提供。客戶換供應商要重新訓練與遷移圖檔，轉換成本高；但代理權由原廠授予，可被收回或改為直銷，護城河屬借來的，不是自有的（分析師判斷）。",
+      "basis": "Fugle 2026-03-27，https://blog.fugle.tw/post/earnings-call-3570-2026-03-27；StockFeel，https://www.stockfeel.com.tw/%E5%A4%A7%E5%A1%9A-3570-2026h2-%E6%B3%95%E8%AA%AA%E6%9C%83/；護城河評估屬分析師判斷"
+    },
+    {
+      "title": "易富迪熱流模擬與 TAF 實驗室的服務延伸",
+      "text": "集團內的易富迪（EFD）提供 AI 晶片、電動車與伺服器的 CAE 熱流與結構模擬，並經營 TAF 認證的熱特性實驗室，讓大塚從賣授權延伸到賣分析服務，是管理層口中的第二成長引擎。目前沒有揭露營收貢獻，TAF 認證年份兩個來源說法不一。",
+      "basis": "Fugle 2026-03-27，https://blog.fugle.tw/post/earnings-call-3570-2026-03-27；DIGITIMES 2026-11-20，https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?CnlID=13&id=775411；貢獻程度屬分析師判斷"
+    },
+    {
+      "title": "母公司大塚商會持股與穩定配息",
+      "text": "日商株式會社大塚商會持股 37.82%，股本自 2012 年起未變；現金股利自 2021 年起逐年調升至 9.7 元，配發率約 70%。這讓股價有殖利率支撐，但也代表流通籌碼有限。",
+      "basis": "money-link 2026-12-06，https://ww2.money-link.com.tw/TWStock/StockBasic.aspx?SymId=3570；WantGoo 2026-12-04，https://www.wantgoo.com/stock/3570/dividend-policy/ex-dividend；data.valuation.dividend_yield 5.33%"
+    }
+  ],
+  "catalysts": [
+    {
+      "title": "11 月營收延續年增",
+      "timing": "2026-12-10 前（11 月營收公告）",
+      "direction": "正向",
+      "indicator": "TaiwanStockMonthRevenue 2026-11 營收 >= 1.84 億元（2025-11 為 1.537 億元的 1.2 倍），使 4Q26 走向 6.5 億元以上",
+      "basis": "2025-11 營收 1.537 億元、2026-10 營收 2.555 億元年增 67.0%（data.revenue.last12）；10 月營收為十年同月新高（winvest 2026-11-12，https://winvest.tw/News/Detail/98573）"
+    },
+    {
+      "title": "年底授權採購與續約",
+      "timing": "2027-01-10 前（12 月營收公告）",
+      "direction": "正向",
+      "indicator": "TaiwanStockMonthRevenue 2026-12 營收 >= 2.36 億元（2025-12 為 1.967 億元的 1.2 倍）",
+      "basis": "2024-12 與 2025-12 營收 1.761 億、1.967 億元，2025-12 月增 28.0%（data.revenue）；同業實威預期 12 月有大型授權續約（三立新聞網 2026-11-17，https://www.mirrormedia.mg/external/setn_1940611，屬同業說法）；季節性屬分析師判斷"
+    },
+    {
+      "title": "4Q26 財報確認獲利動能",
+      "timing": "2027-03-31 前（4Q26 財報）",
+      "direction": "正向",
+      "indicator": "TaiwanStockFinancialStatements 4Q26 EPS >= 3.53 元（4Q25 2.94 元的 1.2 倍）且營益率 >= 12.0%",
+      "basis": "4Q25 EPS 2.94 元、營益率 11.86%；3Q26 EPS 4.46 元年增 34.7%（data.financials.quarters；nStock 2026-11-06，https://www.nstock.tw/news/article_m?id=558096）"
+    },
+    {
+      "title": "CAE 與 Altair 成為第二引擎",
+      "timing": "2027 年上半年（下一次法說會，前兩次在 3 月與 10 月）",
+      "direction": "正向",
+      "indicator": "法說會或重大訊息揭露 CAE 或熱流服務營收比重、Altair 首年成績；毛利率回到 28% 以上（TaiwanStockFinancialStatements）",
+      "basis": "管理層指 CAE 與營建軟體新購明顯成長、要建立第二銷售引擎（StockFeel，https://www.stockfeel.com.tw/%E5%A4%A7%E5%A1%9A-3570-2026h2-%E6%B3%95%E8%AA%AA%E6%9C%83/；poorstock，https://poorstock.com/earningcall/3570）；2025 年毛利率 26.88% 至 31.73%（data.financials.quarters）"
+    },
+    {
+      "title": "2026 年度股利",
+      "timing": "2027 年 3 月前後（董事會決議盈餘分配）",
+      "direction": "正向",
+      "indicator": "現金股利 >= 11.0 元（2026 年 9.7 元；以約 70% 配發率對 core_baseline.cy_eps 16.41 元計約 11.5 元，門檻略保守取 11.0 元）",
+      "basis": "現金股利 2021 至 2026 年逐年調升至 9.7 元、配發率約 70%（WantGoo 2026-12-04，https://www.wantgoo.com/stock/3570/dividend-policy/ex-dividend）；core_baseline.cy_eps 16.41 元（data.financials.core_baseline）；配發預估屬分析師判斷"
+    }
+  ],
+  "risks": [
+    {
+      "title": "高基期與一次性大單",
+      "timing": "2027-02-10（1 月營收公告）起的 2027 年上半年",
+      "direction": "負向",
+      "indicator": "TaiwanStockMonthRevenue 2027-01 營收 < 2.0 億元（2026-01 為 3.088 億元），連續 3 個月年減",
+      "basis": "2026 年 1 月營收逾 3 億元來自大客戶訂單認列（Fugle 2026-03-27，https://blog.fugle.tw/post/earnings-call-3570-2026-03-27，單一來源）；2026 年單月營收在 1.618 億至 3.088 億元間跳動（data.revenue.last12）；Bear 情境已以營收衰退 1.6% 反映"
+    },
+    {
+      "title": "毛利率下滑與原廠政策",
+      "timing": "4Q26 至 2Q27 財報",
+      "direction": "負向",
+      "indicator": "TaiwanStockFinancialStatements 單季毛利率連續 2 季 < 25.5%（2Q26 25.74% 為近 8 季最低）",
+      "basis": "前三季 2026 年毛利率 27.02%，低於 2025 全年 28.59%；2Q26 25.74% 與 3Q26 26.58% 都低於 2025 年單季低點 26.88%（data.financials.quarters）；訂閱制新授權為公司主推方向（StockFeel，https://www.stockfeel.com.tw/%E5%A4%A7%E5%A1%9A-3570-2026h2-%E6%B3%95%E8%AA%AA%E6%9C%83/）；原廠改直銷或調整代理分潤的可能屬分析師判斷，沒有來源指出已發生；Bear 情境以營益率 11.0% 反映"
+    },
+    {
+      "title": "製造業景氣與設備投資",
+      "timing": "2027 年上半年",
+      "direction": "負向",
+      "indicator": "TaiwanStockMonthRevenue 連續 3 個月年減，或單季營收 < 6.0 億元",
+      "basis": "客戶以製造業設計部門為主，2025 年單季營收由 7.43 億元降至 5.03 億元、EPS 由 4.29 元降至 2.94 元（data.financials.quarters）；同業實威客戶中半導體占六至七成（三立新聞網 2026-11-17，https://www.mirrormedia.mg/external/setn_1940611）；景氣連動屬分析師判斷"
+    },
+    {
+      "title": "無消息急漲後的籌碼波動",
+      "timing": "未來 1 至 2 個月",
+      "direction": "負向",
+      "indicator": "TaiwanStockPrice 收盤跌破 W20 低點 153，或融資餘額單週再增 50% 以上（TaiwanStockMarginPurchaseShortSale）",
+      "basis": "11-12、11-13 連續漲停，11-16 盤中最高 224 元、收 196 元、成交 3,059 張約為平常 20 倍，列注意股且無已證實催化劑（nStock 2026-12-04，https://www.nstock.tw/3570）；W20 融資由 91 張增至 171 張（+87.9%）、W20 低點 153（data.margin、data.price.metrics）；大塚商會持股 37.82%，流通籌碼有限（money-link 2026-12-06，https://ww2.money-link.com.tw/TWStock/StockBasic.aspx?SymId=3570）"
+    }
+  ],
+  "thesis_breakers": [
+    {
+      "condition": "營收動能轉為年減",
+      "threshold": "2026-11 營收 < 1.537 億元（低於 2025-11，轉為年減），2026-12-10 前公告",
+      "dataset": "TaiwanStockMonthRevenue"
+    },
+    {
+      "condition": "費用槓桿失效",
+      "threshold": "4Q26 或 1Q27 單季營益率 < 10.5%（近 8 季最低 11.69%）",
+      "dataset": "TaiwanStockFinancialStatements"
+    },
+    {
+      "condition": "獲利重回 2025 年的下滑軌道",
+      "threshold": "4Q26 單季 EPS < 2.94 元（4Q25 水準，轉為年減）",
+      "dataset": "TaiwanStockFinancialStatements"
+    }
+  ],
+  "dilution": {
+    "has_cb": false,
+    "has_spo": false,
+    "summary": "股本 17,097,000 股（實收資本 1.71 億元），最後一次股本異動在 2012 年，之後沒有現金增資。2026 年 6 至 12 月查無可轉換公司債、已公告的現金增資或私募，潛在稀釋 0%。查核依據為彙整網站與網路搜尋，FinMind 可轉債資料集因方案層級無法查詢，不是公開資訊觀測站的可轉債登記。",
+    "basis": "HiStock 2026-12-04，https://histock.tw/stock/3570（無可轉債、現增、私募項目，已發行 17,097,000 股）；money-link 2026-12-06，https://ww2.money-link.com.tw/TWStock/StockBasic.aspx?SymId=3570（股本異動最後一筆 101/03/31，現金增資欄皆為 0）；data.financials.shares_outstanding 17,097,000"
+  },
+  "earnings_quality": {
+    "focus": "軟體授權轉售：授權在交付時一次認列、訂閱制則分期認列造成的時點差異，原廠進貨與預付款占用的營運資金，以及軟硬體轉售比重對毛利率的影響（科技業存貨面以 DSI 補充，資本支出未納入資料檔，屬輕資產轉售商，研判不重大，分析師判斷）",
+    "text": "大塚的營收多在授權交付時一次認列，所以單月營收在 1.618 億至 3.088 億元之間跳動，2026 年 1 月逾 3 億元就是大單認列（單一來源）；單月年增率會誇大趨勢，10 月年增 67.0% 有一部分來自 2025-10 的 1.53 億元低基期。獲利結構在 2026 年改變：前三季 2026 年毛利率 27.02%，低於 2025 全年 28.59%，2Q26、3Q26 都低於 2025 年單季低點 26.88%，營益率卻維持 11.69% 至 12.74%，代表營收放大帶來費用槓桿，但每一元營收賺得比較少；可能原因是低毛利的硬體或大型授權比重上升（分析師判斷，公司未拆分產品營收）。現金面尚可：TTM 營業現金流 2.42 億元、淨利 2.64 億元，現金轉換率 0.92 倍；2Q26 單季營業現金流 -1.35 億元，是近 15 季最大流出，3Q26 回收 1.70 億元，研判與年中原廠授權進貨付款時點有關（分析師判斷）。存貨 3Q26 為 2.57 億元，DSI 44.7 天，落在近 8 季 33.8 至 67.3 天之間，並未失控。業外很小（近 4 季合計 4.16 百萬元），EPS 幾乎全來自本業。",
+    "basis": "data.financials（quarters、cash_conversion、ocf_quarterly）；data.revenue.last12；Fugle 2026-03-27，https://blog.fugle.tw/post/earnings-call-3570-2026-03-27（單一來源）"
+  },
+  "external_facts": [
+    {
+      "text": "3Q26 營收 7.585 億元，EPS 4.46 元（季增 13.49%、年增 34.74%），毛利率 26.58%，營益率 12.70%；前三季 EPS 12.51 元（去年同期 11.01 元）。",
+      "source": "nStock",
+      "date": "2026-11-06",
+      "url": "https://www.nstock.tw/news/article_m?id=558096"
+    },
+    {
+      "text": "10 月營收 2.555 億元，月增 8.63%、年增 66.97%，為十年同月新高；1 至 10 月 24.46 億元年增 17.44%；公司備註為客戶訂單增加。",
+      "source": "winvest",
+      "date": "2026-11-12",
+      "url": "https://winvest.tw/News/Detail/98573"
+    },
+    {
+      "text": "2026-10-13 線上法說會未給數字指引；管理層指 2026 年 CAE 與營建軟體新購較 2025 年明顯成長，訂閱制新授權與 CAE 熱流為成長動能，目標建立第二銷售引擎。",
+      "source": "StockFeel",
+      "date": "2026-10-13",
+      "url": "https://www.stockfeel.com.tw/%E5%A4%A7%E5%A1%9A-3570-2026h2-%E6%B3%95%E8%AA%AA%E6%9C%83/"
+    },
+    {
+      "text": "法說會紀錄：2026-10-13、2026-03-27、2025-10-23；摘要將訂閱制與 CAE 熱流列為成長動能。",
+      "source": "poorstock",
+      "date": "2026-10-13",
+      "url": "https://poorstock.com/earningcall/3570"
+    },
+    {
+      "text": "代理 Autodesk（2000 年起）、PTC 與 Siemens NX（2011 年起）、Siemens EDA（2024 年起）、Altair（2026 年 1 月）；易富迪提供 CAE 熱流模擬與 TAF 熱特性實驗室；2026 年 1 月營收逾 3 億元來自大客戶訂單認列（單一來源）。",
+      "source": "Fugle",
+      "date": "2026-03-27",
+      "url": "https://blog.fugle.tw/post/earnings-call-3570-2026-03-27"
+    },
+    {
+      "text": "2026-11-19 與西門子、大同大學舉行軟體授權典禮（NX CAM、Simcenter Flotherm、FLOEFD、STAR-CCM+），未揭露金額。",
+      "source": "DIGITIMES",
+      "date": "2026-11-20",
+      "url": "https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?CnlID=13&id=775411"
+    },
+    {
+      "text": "11-12、11-13 連續漲停，11-16 盤中最高 224 元、收 196 元、成交 3,059,192 股，約為平常 20 倍，因五日漲幅 22.50% 列注意股；查無已證實的公司消息。",
+      "source": "nStock",
+      "date": "2026-12-04",
+      "url": "https://www.nstock.tw/3570"
+    },
+    {
+      "text": "現金股利 2021 至 2026 年為 5.2、6.0、7.5、8.0、9.0、9.7 元，2026 年除息日 07-02，配發率約 70%。",
+      "source": "WantGoo",
+      "date": "2026-12-04",
+      "url": "https://www.wantgoo.com/stock/3570/dividend-policy/ex-dividend"
+    },
+    {
+      "text": "已發行 17,097,000 股；頁面無可轉債、現金增資或私募項目。",
+      "source": "HiStock",
+      "date": "2026-12-04",
+      "url": "https://histock.tw/stock/3570"
+    },
+    {
+      "text": "股本異動最後一筆為 2012 年，現金增資欄皆為 0；日商株式會社大塚商會持股 37.82%。",
+      "source": "money-link",
+      "date": "2026-12-06",
+      "url": "https://ww2.money-link.com.tw/TWStock/StockBasic.aspx?SymId=3570"
+    },
+    {
+      "text": "同業實威為達梭在台重要代理商，前 10 月 SIMULIA 營收已達 2025 年全年水準，半導體客戶年增 78.5%，預期 12 月有大型授權續約。",
+      "source": "三立新聞網",
+      "date": "2026-11-17",
+      "url": "https://www.mirrormedia.mg/external/setn_1940611"
+    },
+    {
+      "text": "nStock 將大塚歸類為電子資訊服務，同類有精誠、三商電、邁達特。",
+      "source": "nStock",
+      "date": "2026-12-06",
+      "url": "https://www.nstock.tw/%E5%A4%A7%E5%A1%9A%E5%81%9A%E4%BB%80%E9%BA%BC.html"
+    }
+  ],
+  "verdicts": {
+    "dim1": "11 月中無消息急拉到 224 元後回落，收盤 182 站上月線與季線，兩線都在上彎，但均線排列仍是混合。",
+    "dim2": "外資 20 日只買超 38 張，投信零交易；融資一個月增加 87.9%，籌碼由短線資金主導。",
+    "dim3": "3Q26 EPS 4.46 元創近 8 季新高，10 月營收年增 67%；毛利率下滑由費用槓桿補回。",
+    "dim4": "Base 以 12.0 倍、未來四季 EPS 17.21 元估目標價，上檔不到 15%，評等中立。",
+    "dim5": "11、12 月營收與 4Q26 財報是最近的檢驗點；高基期與毛利率是主要風險。",
+    "dim6": "價格已在進場區之上；評等中立，等跌到合理買進價以下再評估。"
+  },
+  "generation": {
+    "model": "claude-opus-5-5",
+    "effort": "high"
+  }
+}
