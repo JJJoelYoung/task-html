@@ -47,6 +47,42 @@ class Research(unittest.TestCase):
         fails = self.run_check(URL, self.fact(), "<p>no link</p>")
         self.assertTrue(any("not linked" in f for f in fails))
 
+    def test_fact_url_with_chinese(self):
+        fails = self.run_check("nothing listed", self.fact(url="https://www.nstock.tw/大塚做什麼.html"))
+        self.assertTrue(any("non-ASCII" in f and "percent-encode" in f for f in fails))
+
+    def test_url_cut_by_chinese(self):
+        cut = "https://tw.stock.yahoo.com/news/公告-宏碁資訊"
+        fails = self.run_check(f"- 營收. Yahoo, 2026-12-01. <{cut}>", {"risks": [{"basis": f"見 {cut}）"}]})
+        self.assertEqual(sum("runs into Chinese text" in f for f in fails), 2)
+
+    def test_encoded_url_passes(self):
+        enc = "https://www.nstock.tw/%E5%A4%A7%E5%A1%9A.html"
+        self.assertEqual(self.run_check(f"- 業務. nStock, 2026-12-01. <{enc}>，單一來源",
+                                        {"risks": [{"basis": f"（nStock，{enc}）；分析師判斷"}]}), [])
+
+
+class ReservedHues(unittest.TestCase):
+    def failures(self, css):
+        c = cr.Check()
+        cr.check_reserved_hues(c, f"<style>:root {{ {css} }}</style>")
+        return c.failures
+
+    def test_off_hue_accent_passes(self):
+        self.assertEqual(self.failures("--color-accent: oklch(46% 0.110 75); --color-focus: oklch(42% 0.120 75);"), [])
+
+    def test_red_and_green_accents_fail(self):
+        fails = self.failures("--color-accent: oklch(45% 0.180 350); --color-accent-2: oklch(38% 0.120 155); "
+                              "--color-focus: oklch(50% 0.150 20);")
+        self.assertEqual(len(fails), 3)
+
+    def test_ink_and_low_chroma_tints_pass(self):
+        self.assertEqual(self.failures("--color-accent-ink: oklch(16% 0.080 350); "
+                                       "--color-accent-soft: oklch(94.5% 0.035 155);"), [])
+
+    def test_uses_are_not_declarations(self):
+        self.assertEqual(self.failures("--x: color-mix(in oklch, var(--color-accent) 22%, transparent);"), [])
+
 
 
 class Review(unittest.TestCase):

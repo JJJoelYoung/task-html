@@ -167,6 +167,8 @@ def check_analysis(c, d, a, x):
 
 
 URL_RE = re.compile(r"https?://[A-Za-z0-9\-._~:/?#@!$&*+=%]+")
+# A URL running straight into a CJK ideograph (not punctuation) was cut at an unencoded character.
+CUT_URL_RE = re.compile(URL_RE.pattern + r"(?=[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff])")
 
 
 def urls_in(text):
@@ -190,13 +192,19 @@ def check_research(c, work, code, a, page=None):
     md = work / f"research_{code}.md"
     if not c.ok(md.exists(), f"research: {md.name} missing"):
         return
-    listed = urls_in(md.read_text(encoding="utf-8"))
+    text = md.read_text(encoding="utf-8")
+    listed = urls_in(text)
+    for src, s in [(md.name, text)] + [("analysis", s) for s in strings_in(a)]:
+        for m in CUT_URL_RE.finditer(s):
+            c.ok(False, f"research: URL in {src} runs into Chinese text, percent-encode it: {m.group(0)}{s[m.end():m.end() + 12]}")
     for f in a.get("external_facts", []):
         label = str(f.get("text", ""))[:40]
         c.ok(str(f.get("source", "")).strip(), f"research: external fact without source: {label}")
         c.ok(re.match(r"\d{4}-\d{2}", str(f.get("date", ""))), f"research: external fact without date: {label}")
         url = str(f.get("url", ""))
-        if c.ok(URL_RE.fullmatch(url), f"research: external fact without url: {label}"):
+        if not url.isascii():
+            c.ok(False, f"research: external fact url has non-ASCII characters, percent-encode it: {url}")
+        elif c.ok(URL_RE.fullmatch(url), f"research: external fact without url: {label}"):
             c.ok(page is None or f'href="{html.escape(url)}"' in page, f"html: external fact not linked: {url}")
     for url in sorted({u for s in strings_in(a) for u in urls_in(s)}):
         c.ok(url in listed, f"research: {url} is cited in the analysis but not listed in {md.name}")
@@ -285,6 +293,9 @@ def check_structure(c, page, d, x, a=None):
 
 
 TW_HUES = {"up": ((0, 40), (340, 360)), "down": ((120, 165),)}
+OKLCH_RE = re.compile(r"oklch\(\s*[\d.]+%?\s+([\d.]+)\s+([\d.]+)")
+# Theme accent and focus tokens; -ink is the text colour on an accent fill.
+ACCENT_RE = re.compile(r"(--color-(?:accent(?!-ink)[\w-]*|focus))\s*:\s*([^;}]+)")
 TAG_RE = re.compile(r"<([a-zA-Z][\w-]*)\s([^>]*)>([^<]*)")
 ATTR_RE = re.compile(r'([\w-]+)="([^"]*)"')
 
@@ -322,13 +333,23 @@ def text_dir(text):
     return None
 
 
+def check_reserved_hues(c, page):
+    """Red and green are kept for direction: no accent or focus token sits on those hues."""
+    reserved = [r for ranges in TW_HUES.values() for r in ranges]
+    for name, v in ACCENT_RE.findall(page):
+        m = OKLCH_RE.match(v.strip())
+        if m and float(m.group(1)) >= 0.06:
+            c.ok(not any(lo <= float(m.group(2)) <= hi for lo, hi in reserved),
+                 f"html: {name}: {v.strip()} sits on a hue reserved for up-red or down-green")
+
+
 def check_market_colours(c, page, d, x):
     """Taiwan colours: --tw-up red, --tw-down green, and every data-dir hook matches the data."""
     for key, ranges in TW_HUES.items():
         decls = re.findall(rf"--tw-{key}(?:-[\w-]+)?\s*:\s*([^;}}]+)", page)
         c.ok(decls, f"html: --tw-{key} token not declared")
         for v in (v for v in decls if not v.strip().startswith("var(")):
-            m = re.match(r"oklch\(\s*[\d.]+%?\s+([\d.]+)\s+([\d.]+)", v.strip())
+            m = OKLCH_RE.match(v.strip())
             good = m and float(m.group(1)) >= 0.10 and any(lo <= float(m.group(2)) <= hi for lo, hi in ranges)
             c.ok(good, f"html: --tw-{key}: {v.strip()} is not an oklch {'red' if key == 'up' else 'green'} (chroma >= 0.10)")
         c.ok(f"var(--tw-{key})" in page, f"html: no rule uses var(--tw-{key})")
@@ -446,6 +467,7 @@ def main(argv=None):
         check_structure(c, page, d, x, a)
         check_generation_meta(c, page, a)
         check_market_colours(c, page, d, x)
+        check_reserved_hues(c, page)
         for r in relative_refs(page):
             c.ok((report.parent / r).exists(), f"links: report link {r} does not exist")
     check_portal(c, root, rel, x, d, a)
