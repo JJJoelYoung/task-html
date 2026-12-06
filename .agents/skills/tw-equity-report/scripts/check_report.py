@@ -210,6 +210,14 @@ def check_research(c, work, code, a, page=None):
         c.ok(url in listed, f"research: {url} is cited in the analysis but not listed in {md.name}")
 
 
+def check_generator(c, work):
+    """The generator builds from tracked files only; .hallmark/ is gitignored, so a fresh clone lacks it."""
+    gen = work / "generate_report.py"
+    if c.ok(gen.exists(), f"generator: {gen.name} missing"):
+        c.ok(".hallmark/" not in gen.read_text(encoding="utf-8"),
+             f"generator: {gen.name} reads the gitignored .hallmark/ folder; inline tokens.css and base.css")
+
+
 def check_review(c, work, code):
     """The judgment review from SKILL.md Step 4 left its findings in the work folder."""
     md = work / f"judgment_review_{code}.md"
@@ -462,6 +470,7 @@ def main(argv=None):
     page = report.read_text(encoding="utf-8") if report.exists() else None
     check_research(c, work, code, a, page)
     check_review(c, work, code)
+    check_generator(c, work)
     if c.ok(page is not None, f"html: report {rel} does not exist"):
         check_calculations(c, page, x)
         check_structure(c, page, d, x, a)

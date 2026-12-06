@@ -85,6 +85,27 @@ class ReservedHues(unittest.TestCase):
 
 
 
+class Generator(unittest.TestCase):
+    def failures(self, src):
+        with tempfile.TemporaryDirectory() as t:
+            work = Path(t)
+            if src is not None:
+                (work / "generate_report.py").write_text(src, encoding="utf-8")
+            c = cr.Check()
+            cr.check_generator(c, work)
+            return c.failures
+
+    def test_inlined_css_passes(self):
+        self.assertEqual(self.failures('TOKENS = ":root { }"  # inlined, not read from the gitignored folder'), [])
+
+    def test_reading_hallmark_fails(self):
+        fails = self.failures('TOKENS = (WORK / ".hallmark/tokens.css").read_text(encoding="utf-8")')
+        self.assertTrue(fails and "gitignored" in fails[0])
+
+    def test_missing(self):
+        self.assertEqual(self.failures(None), ["generator: generate_report.py missing"])
+
+
 class Review(unittest.TestCase):
     def failures(self, text):
         with tempfile.TemporaryDirectory() as t:
