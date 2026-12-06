@@ -1,0 +1,271 @@
+{
+  "code": "6811",
+  "name_zh": "宏碁資訊",
+  "name_en": "Acer e-Enabling Service Business Inc.",
+  "slug": "acer-e-enabling",
+  "market": "tpex",
+  "industry": "數位雲端類（雲端代管、系統整合與資安服務）",
+  "hero_line": "營收年增六成，毛利率卻跌到 9.88%；兩根漲停沒有公司消息，等回檔再談。",
+  "tone": "雜誌封面式的直白：先講動作與價位，再用數據拆解，判斷一律標示。",
+  "valuation_method": "PER",
+  "valuation_method_basis": "TTM EPS 17.28 元 > 0（data.financials.ttm_eps），宏碁資訊屬雲端代管、軟體授權轉售與系統整合的輕資產服務業，非金融或資產重型產業，故採目標價 = 未來四季 EPS × PER。股本 41,449,000 股自 2022 年掛牌後未變動（data.financials.shares_outstanding；FinMind TaiwanStockDividend 參與分配股數 41,449,000），無可轉債或現增（HiStock 2026-12-06，https://histock.tw/stock/6811），各情境以 implied_shares 41,448,504 股計算。近 5 年（2022-08-09 至 2026-12-04）PER 區間 P10 13.33x、P25 14.81x、P50 18.36x、P75 21.96x、P90 24.11x，現值 16.44x 位於第 37.0 百分位；PBR 區間 P25 4.13x、P50 5.01x、P75 5.72x、P90 6.32x（data.valuation）。PBR 偏高反映 TTM ROE 約 28%（17.28 ÷ BVPS 60.81）與高配息（2025 年度現金股利 10.5 元），以 PBR 交叉檢核。前瞻情境的業外收益取 5 至 10 百萬元（近 4 季業外合計約 17 百萬元），稅率沿用 TTM 有效稅率 20.4%（data.financials.core_baseline.effective_tax_rate_pct）。",
+  "peers": [
+    {
+      "code": "6214",
+      "name": "精誠 (Systex)",
+      "reason": "台灣最大的資訊服務與系統整合商，同樣以雲端代管（MSP）、軟體授權轉售、資安與金融業系統整合為主力，與宏碁資訊在企業與金融業上雲專案正面競爭。",
+      "basis": "data.peers（PER 19.10x、PBR 2.74x、殖利率 3.18%）；業務重疊與直接競爭定位屬分析師判斷"
+    },
+    {
+      "code": "2480",
+      "name": "敦陽科 (Stark Technology)",
+      "reason": "企業與政府系統整合商，提供資料中心、網路、資安與雲端整合服務，與宏碁資訊同屬承接大型企業與公部門整合標案的服務商。",
+      "basis": "data.peers（PER 22.35x、PBR 6.14x、殖利率 3.77%）；業務重疊與直接競爭定位屬分析師判斷"
+    },
+    {
+      "code": "2453",
+      "name": "凌群 (Syscom)",
+      "reason": "以政府、金融與電信系統開發及整合為主的資訊服務商，與宏碁資訊競逐公部門資訊系統標案（宏碁資訊承建中選會公職候選人財產申報系統即屬此類）。",
+      "basis": "data.peers（PER 19.73x、PBR 2.93x、殖利率 4.27%）；公部門標案見 HiStock 2026-12-06，https://histock.tw/stock/6811；直接競爭定位屬分析師判斷"
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "Bull",
+      "label": "樂觀",
+      "eps": 22.82,
+      "multiple": 22.0,
+      "probability": 25,
+      "assumptions": "AI 與數位轉型訂單延續、12 月驗收認列放大，未來四季（4Q26 至 3Q27）營收 155.0 億元，較 TTM 121.04 億元成長 28.1%（約為 6 個月 YoY 中位數 69.0% 的四成）。毛利率回到上半年約 12.4%，營業利益率回升至 7.6%（介於 TTM 7.29% 與 1Q26 8.42% 之間），營業利益 11.78 億元；業外 10 百萬元、稅率 20.4%，淨利 9.46 億元，EPS 22.82 元。",
+      "basis": "1 至 11 月營收 118.10 億元年增 38.6%、9 至 11 月年增 97.4%、75.8%、62.3%（data.revenue）；1Q26、2Q26 毛利率 12.37%、12.44%，營益率 8.42%、8.08%（data.financials.quarters）；公司表示既有客戶擴大數位轉型與 AI 應用、子公司新專案落地（winvest 2026-11-10，https://winvest.tw/News/Detail/97708）；數產署預期第 4 季延續成長（自由時報 2026-12-01，https://ec.ltn.com.tw/article/breakingnews/5659241）。EPS 22.82 元較 core_baseline.ntm_eps 27.20 元低 16.1%，因 core_baseline 套用 50% 增速上限，本情境只取其約六成。倍數 22.0x 介於 P75 21.96x 與 P90 24.11x 之間，低於 P90。隱含 PBR 8.26x（502 ÷ 60.81）高於 PBR P90 6.32x，但低於 1.5 × P90（9.48x），對應前瞻 ROE 約 37.5%（分析師判斷）。"
+    },
+    {
+      "name": "Base",
+      "label": "基本",
+      "eps": 18.74,
+      "multiple": 18.0,
+      "probability": 50,
+      "assumptions": "12 月驗收認列使 4Q26 營收約 34 億元（10、11 月已 20.64 億元，2025-12 單月月增 113.4%），2027 年上半年各季年增約一成多，3Q27 面對 38.22 億元高基期持平，未來四季營收 140.0 億元，較 TTM 121.04 億元成長 15.7%。毛利率停在 3Q26 與上半年之間，營業利益率 6.9%（低於 TTM 7.29%，高於 3Q26 的 6.39%），營業利益 9.66 億元；業外 10 百萬元、稅率 20.4%，淨利 7.77 億元，EPS 18.74 元。",
+      "basis": "10 月 11.96 億元、11 月 8.68 億元（data.revenue.last12），TTM 營收 121.04 億元、3Q26 營收 38.22 億元、毛利率 9.88%、營益率 6.39%（data.financials.quarters）；公司傳統於年底認列大量驗收營收（鉅亨網 2025-12-14，https://news.cnyes.com/news/id/6274542，單一來源；季資料只證實 12 月跳升，4Q25 營收 23.58 億元在 2025 年四季中排第三）。EPS 18.74 元較 TTM EPS 17.28 元成長 8.4%，較 core_baseline.ntm_eps 27.20 元低 31.1%，原因是本情境把營收增速壓到 15.7% 並下修利潤率，反映 3Q26 毛利率下滑原因未明（經濟日報 2026-11-04，https://money.udn.com/money/story/5607/9855163）。另有一家機構估 2026 年 EPS 18.12 元（CMoney 2026-12-04，https://www.cmoney.tw/notes/note-detail.aspx?nid=1303666，單一來源）。倍數 18.0x 貼近 5 年 PER P50 18.36x，落在 P25 至 P75 之間，低於同業中位數 19.73x（data.peers）。隱含 PBR 5.55x 位於 P50 至 P75。"
+    },
+    {
+      "name": "Bear",
+      "label": "悲觀",
+      "eps": 14.61,
+      "multiple": 14.5,
+      "probability": 25,
+      "assumptions": "大型專案營收不延續、3Q27 面對高基期年減，未來四季營收只有 126.0 億元（較 TTM 成長 4.1%）。毛利率停在 3Q26 約 9.9% 的低檔，個資事件影響公部門標案，營業利益率降至 6.0%，營業利益 7.56 億元；業外 5 百萬元、稅率 20.4%，淨利 6.06 億元，EPS 14.61 元。",
+      "basis": "3Q25 因一次性大案未延續，營收僅 22.0 億元（鉅亨網 2025-12-14，https://news.cnyes.com/news/id/6274542）；2026 年單月營收在 4.67 億至 15.30 億元之間大幅波動（data.revenue.series24）；3Q26 毛利率 9.88% 為 2021 年第 3 季以來最低（經濟日報 2026-11-04，https://money.udn.com/money/story/5607/9855163）；公司承建的中選會系統個資事件（HiStock 2026-12-06，https://histock.tw/stock/6811；聯合報 2026-10-28，https://udn.com/news/story/6656/9842970）。EPS 14.61 元較 TTM 17.28 元下滑 15.5%，與 3Q26 營益率 6.39% 下再降約 0.4 個百分點一致。倍數 14.5x 低於 P25 14.81x、高於 P10 13.33x。隱含 PBR 3.49x 低於 PBR P25 4.13x。"
+    }
+  ],
+  "moat": [
+    {
+      "title": "宏碁集團背書與千家企業客戶基礎",
+      "text": "母公司宏碁智聯網投資控股持股 61.87%，宏碁資訊服務超過 1,000 家企業客戶，金融、高科技製造與公營機構是最活躍的雲端 AI 專案客群。公司把 9、10 月營收跳升歸因於既有客戶擴大數位轉型與 AI 應用、子公司新專案落地；集團品牌對接單的助力屬分析師判斷。",
+      "basis": "money-link 2026-12-04，https://ww2.money-link.com.tw/TWStock/StockBasic.aspx?SymId=6811（單一來源）；工商時報 2026-06-22，https://www.ctee.com.tw/news/20260622701131-430201；自由時報 2026-05-05，https://ec.ltn.com.tw/article/breakingnews/5426579；winvest 2026-11-10，https://winvest.tw/News/Detail/97708；護城河評估屬分析師判斷"
+    },
+    {
+      "title": "雲端代管與資安加值服務的續約黏著度",
+      "text": "雲端及大量軟體服務是最大產品線（1Q26 營收逾 20 億元），資安、備份、備援等加值產品年增逾 17%；子公司宏碁智雲專注多雲、雲端資安與 AI 數位員工，並以 xMDR 代管資安切入關鍵基礎設施醫院。代管與授權續約帶來經常性收入，但轉售比重高也壓低毛利率。",
+      "basis": "自由時報 2026-05-05，https://ec.ltn.com.tw/article/breakingnews/5426579；優分析 2026-11-04，https://uanalyze.com.tw/articles/2212258327；優分析 2025-12-05，https://uanalyze.com.tw/articles/9736041111；護城河評估屬分析師判斷"
+    },
+    {
+      "title": "ERP 與 SAP 服務的經常性收入延伸",
+      "text": "2026 年 6 月策略投資普鴻旗下華致資訊（ERP 客戶逾 200 家、續約率逾九成）並取得一席董事，雙方共推 SAP 技術服務，在 ERP 上疊加雲端維運與 AI Agent，目標是擴大經常性收入。",
+      "basis": "工商時報 2026-06-22，https://www.ctee.com.tw/news/20260622701131-430201（單一來源）；效益評估屬分析師判斷"
+    }
+  ],
+  "catalysts": [
+    {
+      "title": "12 月驗收旺季營收兌現",
+      "timing": "2027-01-10 前（12 月營收公告）",
+      "direction": "正向",
+      "indicator": "TaiwanStockMonthRevenue 2026-12 營收 >= 13.0 億元（2025-12 為 11.41 億元），使 4Q26 營收 >= 33.6 億元",
+      "basis": "2025-12 營收 11.41 億元、月增 113.4%（data.revenue.last12）；公司傳統於年底認列大量驗收營收（鉅亨網 2025-12-14，https://news.cnyes.com/news/id/6274542，單一來源；季資料不支持第 4 季為全年高峰，只見 12 月跳升）；數產署指第 4 季為專案驗收旺季（自由時報 2026-12-01，https://ec.ltn.com.tw/article/breakingnews/5659241）"
+    },
+    {
+      "title": "4Q26 毛利率回升",
+      "timing": "2027-03-31 前（2026 年報）",
+      "direction": "正向",
+      "indicator": "TaiwanStockFinancialStatements 4Q26 毛利率 >= 11.0% 且營益率 >= 6.35%（4Q25 水準）",
+      "basis": "1Q26、2Q26 毛利率 12.37%、12.44%，3Q26 降至 9.88%；第 4 季營益率是全年低點（4Q24 6.26%、4Q25 6.35%），4Q25 毛利率 11.43%（data.financials.quarters），門檻設在追平 4Q25；毛利率下滑原因未見任何來源說明（經濟日報 2026-11-04，https://money.udn.com/money/story/5607/9855163）"
+    },
+    {
+      "title": "2026 年度現金股利續增",
+      "timing": "2027 年 3 至 6 月（董事會與股東會）",
+      "direction": "正向",
+      "indicator": "TaiwanStockDividend 2026 年度現金股利 > 10.5 元",
+      "basis": "FinMind TaiwanStockDividend：2023 至 2025 年度現金股利 8.5、9.5、10.5 元；1Q26 至 3Q26 EPS 合計 14.17 元（data.financials.quarters），已接近 2025 全年；殖利率 3.7%（data.valuation.dividend_yield）；調升幅度屬分析師判斷"
+    },
+    {
+      "title": "產業 AI 與政府雲端專案延續雙位數成長",
+      "timing": "2027 年上半年",
+      "direction": "正向",
+      "indicator": "TaiwanStockMonthRevenue 2027-01 至 2027-03 累計營收 >= 33.0 億元（1Q26 為 29.57 億元，年增約 12%）",
+      "basis": "數產署：3Q26 電腦及資訊服務業營收年增 19.82%，連 3 季雙位數成長，驅動力為 AI 基礎建設、政府雲端與資訊系統大型專案與企業 AI 落地（自由時報 2026-12-01，https://ec.ltn.com.tw/article/breakingnews/5659241）；1Q26 營收 29.57 億元（data.financials.quarters）"
+    }
+  ],
+  "risks": [
+    {
+      "title": "毛利率下滑原因未明",
+      "timing": "4Q26 至 1Q27 財報",
+      "direction": "負向",
+      "indicator": "TaiwanStockFinancialStatements 單季毛利率連續 2 季 < 10.5%",
+      "basis": "3Q26 毛利率 9.88% 為 2021 年第 3 季以來最低、（經濟日報 2026-11-04，https://money.udn.com/money/story/5607/9855163），低於市場預期（優分析 2026-11-04，https://uanalyze.com.tw/articles/2212258327，單一來源）；把下滑歸因於產品組合的說法遭 0-3 否決（research_6811.md）；Bear 情境已以 6.0% 營益率反映"
+    },
+    {
+      "title": "大型專案營收波動與 2027 下半年高基期",
+      "timing": "2027 年 7 至 9 月營收公告",
+      "direction": "負向",
+      "indicator": "TaiwanStockMonthRevenue 2027-07 至 2027-09 累計營收 < 38.22 億元（3Q26 水準，即轉為年減）",
+      "basis": "2026 年單月營收在 4.67 億至 15.30 億元之間，3Q26 營收 38.22 億元（data.revenue.series24、data.financials.quarters）；3Q25 曾因一次性大案未延續而落後市場預期（鉅亨網 2025-12-14，https://news.cnyes.com/news/id/6274542）；Bear 情境營收僅成長 4.1%"
+    },
+    {
+      "title": "中選會系統個資事件的法律與標案商譽風險",
+      "timing": "2026-12 至 2027 年中（中選會調查與後續標案）",
+      "direction": "負向",
+      "indicator": "公開資訊觀測站重大訊息出現罰鍰、求償、停權或解約公告；或 TaiwanStockMonthRevenue 單月營收連續 3 個月年減",
+      "basis": "公司 2026-10-29 重大訊息「本公司承辦建置公職候選人財產申報系統個資事件之說明」（HiStock 2026-12-06，https://histock.tw/stock/6811，單一來源）；約 1,573 名候選人身分證字號可被讀取，中選會將依個資法辦理，立委要求檢討委外管理責任（聯合報 2026-10-28，https://udn.com/news/story/6656/9842970）；報導未點名廠商，也未提罰鍰或求償；Bear 情境已納入公部門標案受影響"
+    },
+    {
+      "title": "營業現金流為負、營運資金占用擴大",
+      "timing": "4Q26 至 1Q27 財報",
+      "direction": "負向",
+      "indicator": "TaiwanStockCashFlowsStatement TTM 營業現金流 / 淨利 < 0（現值 -0.13）延續至 4Q26",
+      "basis": "TTM 營業現金流 -0.92 億元、淨利 7.16 億元，3Q26 單季營業現金流 -11.90 億元（data.financials.cash_conversion、ocf_quarterly）；與 3Q24 的 -11.74 億元相當，3Q24 時 TTM 營業現金流同樣為負（約 -4.76 億元），之後 4Q24 回收 13.67 億元、4Q25 回收 7.55 億元，屬季節性；應收與專案墊款的成因屬分析師判斷（資料檔無應收帳款科目）。另 2026-08-04 董事會決議資金貸與，對象、金額與期限未查核（nStock 2026-08-04 僅見標題，https://www.nstock.tw/news/article_m?id=516906）；搜尋摘要稱對象為子公司宏碁智雲，若屬實則於合併報表沖銷"
+    },
+    {
+      "title": "籌碼稀薄與無基本面消息的漲停",
+      "timing": "2026-12 至 2027-01",
+      "direction": "負向",
+      "indicator": "TaiwanStockPrice 收盤跌破 20 日均線（現值 231.5）或單日量 > 1,824 張且收黑",
+      "basis": "12-03、12-04 連兩根漲停無公司消息，12-04 當沖比 36.14%、借券餘額 1,687 張（鉅亨網 2026-12-04，https://news.cnyes.com/news/id/6680056；HiStock 2026-12-06，https://histock.tw/stock/6811）；母公司持股 61.87%（money-link 2026-12-04，https://ww2.money-link.com.tw/TWStock/StockBasic.aspx?SymId=6811，單一來源）；月線乖離 +22.7%（data.price.metrics.bias_ma20_pct）"
+    }
+  ],
+  "thesis_breakers": [
+    {
+      "condition": "12 月驗收旺季落空",
+      "threshold": "2026-12 營收 < 11.41 億元（低於 2025-12，轉為年減），2027-01-10 前公告",
+      "dataset": "TaiwanStockMonthRevenue"
+    },
+    {
+      "condition": "毛利率跌破 3Q26 低點",
+      "threshold": "4Q26 或 1Q27 單季毛利率 < 9.5%（3Q26 為 9.88%）",
+      "dataset": "TaiwanStockFinancialStatements"
+    },
+    {
+      "condition": "獲利動能反轉",
+      "threshold": "4Q26 單季 EPS < 3.11 元（4Q25 水準；第 4 季為季節性低點，4Q24 2.48、4Q25 3.11 元），代表淡季也轉為年減",
+      "dataset": "TaiwanStockFinancialStatements"
+    }
+  ],
+  "dilution": {
+    "has_cb": false,
+    "has_spo": false,
+    "summary": "股本 41,449,000 股（實收資本 4.14 億元），自 2022 年掛牌前後一次 5,000 萬元現增後未再變動。2026 年 6 至 12 月無可轉換公司債，也無已公告的現金增資或私募，潛在稀釋 0%。查核依據為彙整網站與 FinMind 股數，不是公開資訊觀測站的可轉債登記。",
+    "basis": "HiStock 2026-12-06，https://histock.tw/stock/6811；money-link 2026-12-04，https://ww2.money-link.com.tw/TWStock/StockBasic.aspx?SymId=6811；FinMind TaiwanStockDividend 參與分配股數 41,449,000 與 data.financials.shares_outstanding 41,449,000"
+  },
+  "earnings_quality": {
+    "focus": "資訊服務與系統整合：IFRS 15 專案驗收認列時點、應收與營運資金占用造成的現金轉換、軟硬體轉售比重對毛利率的影響（科技業存貨面以 DSI 補充）",
+    "text": "宏碁資訊的營收大多在專案驗收時認列，6 月與 12 月常見單月跳升（2025-12 月增 113.4%），但第 4 季整季並非高峰：4Q24 與 4Q25 的 EPS（2.48、3.11 元）與營益率（6.26%、6.35%）都是全年最低。單月營收在 4.67 億至 15.30 億元之間跳動，所以單月年增率會誇大趨勢。獲利品質最弱的一環是現金：TTM 營業現金流 -0.92 億元，淨利 7.16 億元，現金轉換率 -0.13 倍；3Q26 單季營業現金流 -11.90 億元，與 3Q24 的 -11.74 億元相當，3Q24 時 TTM 營業現金流也是負的；之後 4Q24 與 4Q25 都在第 4 季回收轉正（13.67 億、7.55 億元）。研判 3Q26 的流出來自營收跳升下的應收與專案墊款（分析師判斷，資料檔沒有應收帳款科目），4Q26 若沒有轉正，就代表營收成長靠營運資金墊出來。存貨不是問題：3Q26 存貨 5.30 億元，DSI 14.5 天，在近 8 季 13.8 至 21.1 天區間的低端。毛利率是第二個疑點：3Q26 毛利率 9.88%，比上半年 12.4% 低約 2.5 個百分點，營收卻年增七成，可能原因包括低毛利的授權或硬體轉售比重上升、大型專案議價或子公司新專案初期成本，但沒有任何來源證實，一項歸因於產品組合的說法遭 0-3 否決（分析師判斷）。業外很小（近 4 季合計約 17 百萬元），稅率穩定在 18.8% 至 22.0%，EPS 沒有被一次性項目墊高。",
+    "basis": "data.financials.quarters（dsi_days、inventory、gross_margin_pct、non_operating、tax、pretax_income）；data.financials.cash_conversion、ocf_quarterly；data.revenue.series24；經濟日報 2026-11-04，https://money.udn.com/money/story/5607/9855163；research_6811.md 否決清單"
+  },
+  "external_facts": [
+    {
+      "text": "9 月營收 15.30 億元創新高（年增 97.4%），10 月 11.96 億元（年增 75.8%），11 月 8.68 億元（年增 62.32%），1 至 11 月 118.10 億元（年增 38.64%）。",
+      "source": "鉅亨網",
+      "date": "2026-12-04",
+      "url": "https://news.cnyes.com/news/id/6680056"
+    },
+    {
+      "text": "3Q26 營收 38.22 億元、毛利率 9.88% 為 2021 年第 3 季以來最低，營益率 6.4%，稅後淨利 1.94 億元、EPS 4.68 元；未說明毛利率下滑原因。",
+      "source": "經濟日報",
+      "date": "2026-11-04",
+      "url": "https://money.udn.com/money/story/5607/9855163"
+    },
+    {
+      "text": "公司表示 9、10 月成長來自既有客戶擴大數位轉型與 AI 應用需求、訂單規模成長，以及子公司新專案陸續落地。",
+      "source": "winvest",
+      "date": "2026-11-10",
+      "url": "https://winvest.tw/News/Detail/97708"
+    },
+    {
+      "text": "3Q25 營收 22.0 億元低於市場預期 23.23 億元，原因是一次性大型專案未延續；公司傳統上於第 4 季認列大量驗收營收。",
+      "source": "鉅亨網",
+      "date": "2025-12-14",
+      "url": "https://news.cnyes.com/news/id/6274542"
+    },
+    {
+      "text": "數產署：3Q26 電腦及資訊服務業營收 1,960.8 億元、年增 19.82%，連 3 季雙位數成長；第 4 季為專案驗收旺季，預期延續成長。",
+      "source": "自由時報",
+      "date": "2026-12-01",
+      "url": "https://ec.ltn.com.tw/article/breakingnews/5659241"
+    },
+    {
+      "text": "1Q26 毛利率 12.4%、EPS 4.80 元，稅後淨利 1.99 億元創同期新高；雲端及大量軟體服務營收逾 20 億元為最大產品線，資安等加值產品年增逾 17%。",
+      "source": "自由時報",
+      "date": "2026-05-05",
+      "url": "https://ec.ltn.com.tw/article/breakingnews/5426579"
+    },
+    {
+      "text": "公司 2026-10-29 發布重大訊息「本公司承辦建置公職候選人財產申報系統個資事件之說明」；12-04 漲停日當沖比 36.14%、借券餘額 1,687 張；股本 41,449,000 股，無可轉債與現增。",
+      "source": "HiStock",
+      "date": "2026-12-06",
+      "url": "https://histock.tw/stock/6811"
+    },
+    {
+      "text": "中選會公職候選人財產申報系統約 1,573 名候選人身分證字號遭暴露，中選會稱委外廠商將資料載入非公開查詢檔案，將依個資法辦理，立委要求檢討委外管理責任。",
+      "source": "聯合報",
+      "date": "2026-10-28",
+      "url": "https://udn.com/news/story/6656/9842970"
+    },
+    {
+      "text": "策略投資普鴻旗下華致資訊並取得一席董事，共推 SAP 技術服務，擴大經常性收入；宏碁資訊服務逾千家企業客戶。",
+      "source": "工商時報",
+      "date": "2026-06-22",
+      "url": "https://www.ctee.com.tw/news/20260622701131-430201"
+    },
+    {
+      "text": "12-03、12-04 連兩日漲停，未見公司消息；一家機構預估 2026 年 EPS 18.12 元。",
+      "source": "CMoney",
+      "date": "2026-12-04",
+      "url": "https://www.cmoney.tw/notes/note-detail.aspx?nid=1303666"
+    },
+    {
+      "text": "母公司宏碁智聯網投資控股持有 25,644,000 股（61.87%）。",
+      "source": "money-link",
+      "date": "2026-12-04",
+      "url": "https://ww2.money-link.com.tw/TWStock/StockBasic.aspx?SymId=6811"
+    },
+    {
+      "text": "子公司宏碁智雲專注企業多雲服務、雲端資安與 AI 數位員工方案；3Q26 毛利率低於市場預期（單一來源）。",
+      "source": "優分析",
+      "date": "2026-11-04",
+      "url": "https://uanalyze.com.tw/articles/2212258327"
+    },
+    {
+      "text": "iMoT 智慧醫療維運方案以 xMDR 代管資安整合 EDR 與 NDR，鎖定國內 64 家關鍵基礎設施醫院。",
+      "source": "優分析",
+      "date": "2025-12-05",
+      "url": "https://uanalyze.com.tw/articles/9736041111"
+    },
+    {
+      "text": "2026-08-04 公告董事會決議資金貸與相關事宜；頁面僅有標題與時間，對象與金額未揭示。",
+      "source": "nStock",
+      "date": "2026-08-04",
+      "url": "https://www.nstock.tw/news/article_m?id=516906"
+    }
+  ],
+  "verdicts": {
+    "dim1": "兩根漲停把收盤推到 284.0，月線乖離 +22.7%，均線多頭排列，但追價離進場區太遠。",
+    "dim2": "外資 20 日累計買超 319 張，投信賣 93 張；漲停日的買盤以當沖與散戶為主，法人沒有跟上。",
+    "dim3": "營收年增六成，毛利率卻跌到 9.88%，營業現金流轉負；成長是真的，獲利品質打折。",
+    "dim4": "Base 以 18.0 倍、未來四季 EPS 18.74 元估目標價 337.5，評等買進，但 Bear 與 Base 的距離比上檔還大。",
+    "dim5": "12 月驗收旺季是最近的檢驗點；毛利率與個資事件是主要風險。",
+    "dim6": "等回檔到進場區或帶量突破 293；長線持有風報比低於 1.5，不急著追。"
+  },
+  "generation": {
+    "model": "claude-opus-5-5",
+    "effort": "high"
+  }
+}
