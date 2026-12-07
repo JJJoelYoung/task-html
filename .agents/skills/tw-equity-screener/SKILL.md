@@ -110,9 +110,17 @@ Then, if `node` is available, run `node <hallmark-skill-dir>/scripts/sloplint.mj
 2. Commit with the `conventional-commit` skill: `feat(screener): add {yyyy}-w{ww} weekly screen`.
 3. Push with `git push origin HEAD`. Invoking this skill authorizes the push, scheduled runs included, so never ask first. Run it as a separate command, exactly as written, so a permission allow rule for that command matches it. If the push is rejected, stop and report; never force-push.
 
-### Step 7: Report back
+### Step 7: Clean up and report back
 
-In Traditional Chinese, give the user:
+From the repo root, delete the linter's screenshots:
+
+```
+python -c "import shutil; shutil.rmtree('reports/screens/.hallmark', ignore_errors=True)"
+```
+
+The folder is git-ignored, holds only the Step 5 `--render` output, and the next linter run recreates it. Invoking this skill authorizes the deletion, so never ask first. Done when `reports/screens/.hallmark` no longer exists.
+
+Then, in Traditional Chinese, give the user:
 
 - the funnel counts and the universe events;
 - the entries and exits;
