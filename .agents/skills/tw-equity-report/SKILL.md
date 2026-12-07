@@ -153,6 +153,14 @@ Run Hallmark's finish review in a fresh-context subagent, as its `gates.md` sect
 2. Commit with the `conventional-commit` skill, e.g. `feat(equity): add 2330 tsmc research report`.
 3. Push the current branch with `git push origin HEAD`. If the push is rejected, stop and report; never force-push.
 
-### Step 9: Report back
+### Step 9: Clean up and report back
 
-Give the user: the report path, current action and its condition, rating, close, Base target and upside, the three R:R values, as-of date, any `gaps`, the research method, the judgment-review findings fixed and rejected, the finish-review outcome (or why it was skipped), Primary Agent `model` and `effort`, the commit hash, and the push result.
+From the repo root, delete the screenshots of Step 7, the linter renders and the review shots:
+
+```
+python -c "import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ('reports/equity/.hallmark', 'scripts/equity/{code}-{YYYYMMDD}/.hallmark/shots')]"
+```
+
+Both folders are git-ignored and the next run recreates them. The theme log in the repo-root `.hallmark/` and the work folder's `tokens.css` and `base.css` stay. Invoking this skill authorizes the deletion, so never ask first. Done when neither folder exists.
+
+Then give the user: the report path, current action and its condition, rating, close, Base target and upside, the three R:R values, as-of date, any `gaps`, the research method, the judgment-review findings fixed and rejected, the finish-review outcome (or why it was skipped), Primary Agent `model` and `effort`, the commit hash, and the push result.
