@@ -1,0 +1,38 @@
+# 6139 亞翔 (L&K Engineering): external research
+
+Method: the skill's research workflow `workflows/equity-research.js` (run wf_0d7536fe-77a, 2026-12-08): 5 search angles, 17 sources fetched, 69 claims, 38 after merge, 25 verified by 3-vote adversarial agents (21 confirmed, 4 refuted), 13 returned unvoted (none rated central). Followed by 5 manual web searches and 1 page read (udn 9865394) on 2026-12-08 for 3Q26 results, the October to November price drop, and CB / cash-capital-increase status. All revenue and EPS figures below were reconciled with FinMind (`data_6139.json`).
+
+## Verified facts (one per line: claim | source | date | URL)
+
+- 1-3Q26 consolidated revenue NT$786.24 億 (+52.3% YoY), gross margin 19.91% (+5.76 pp), net income NT$97.17 億 (+139.8%), EPS NT$41.25; nine-month profit already above all of 2025 (NT$71.45 億) | 經濟日報 | 2026-11-09 | https://money.udn.com/money/story/5607/9865394
+- Backlog (已訂未交) at end-June 2026 a record NT$4,400.73 億; by region ASEAN 76%, Taiwan 22%, China 2%; by industry semiconductor 81%, rail/road/airport public works 7%, MRT 6%, energy 2%, building 2%, land readjustment 1% | 經濟日報 | 2026-11-09 | https://money.udn.com/money/story/5607/9865394
+- 1H26 new orders NT$3,037.37 億, 98% semiconductor and 91% ASEAN | 經濟日報 | 2026-11-09 | https://money.udn.com/money/story/5607/9865394
+- Chairman 姚祖驤: Singapore turnkey contracts over the past four years could total up to about NT$6,000 億 cumulatively, more new projects possible, project volume to drive growth over the next three years | 經濟日報 | 2026-11-09 | https://money.udn.com/money/story/5607/9865394
+- At the July 2026 法說會 the chairman expected 2H26 to beat 1H26; President 蔣曉麟 said results should improve each year for the next three years | 聯合新聞網 | 2026-07-24 | https://udn.com/news/story/7252/9649361
+- Director 姚智薰: the top five customers are still expanding capacity and the cycle is not short-term (2-1 vote) | 工商時報 | 2026-07-27 | https://www.ctee.com.tw/news/20260727700491-430201
+- In June 2026 L&K won the facility turnkey (廠務統包) contract for Micron's new Singapore fab, with delivery running to 2029; the project-level size of about SGD 20bn is a press/analyst estimate, not L&K's booked contract value | 經濟日報 | 2026-06-10 | https://money.udn.com/money/story/5607/9558130
+- Management takes Singapore orders within its capacity (依能量接單) and is holding off on the US, citing manpower | 旺得富 | 2026-06-29 | https://wantrich.chinatimes.com/news/20260629900294-420101
+- October 2026 revenue NT$114.96 億 (+7.47% MoM, +62.59% YoY); Jan-Oct NT$900.97 億 (+53.41%); the company attributed October to projects entering their peak construction phase (工程進入施工高峰期) | 理財周刊 winvest | 2026-11-14 | https://winvest.tw/News/Detail/98842
+- Paid-in capital NT$23.56 億 (about 235.6 million shares at NT$10 par) as of mid-November 2026 | 理財周刊 winvest | 2026-11-14 | https://winvest.tw/News/Detail/98842
+- August 2026 revenue NT$110.19 億 (+41.7% YoY), second straight month above NT$100 億; Jan-Aug NT$679.04 億 (+63.4%) | 經濟日報 | 2026-09-11 | https://money.udn.com/money/story/5607/9747158
+- The 4th domestic unsecured CB (亞翔四, 61394) was called at 100% of par because less than 10% remained outstanding: notice window 2026-02-05 to 2026-03-06, OTC trading ended 2026-03-09, conversion deadline 2026-03-10, principal repaid 2026-03-13 | Yahoo股市 (MOPS repost) | 2025-12-17 | https://tw.stock.yahoo.com/news/%E4%BA%9E%E7%BF%94-%E5%85%AC%E5%91%8A%E4%BA%9E%E7%BF%94%E8%82%A1%E4%BB%BD%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8%E5%9C%8B%E5%85%A7%E7%AC%AC%E5%9B%9B%E6%AC%A1%E7%84%A1%E6%93%94%E4%BF%9D%E8%BD%89%E6%8F%9B%E5%85%AC%E5%8F%B8%E5%82%B5-%E7%B0%A1%E7%A8%B1-%E4%BA%9E%E7%BF%94%E5%9B%9B-%E4%BB%A3%E7%A2%BC-093700998.html
+- FY2025 cash dividend NT$23 per share (payout about 75%), ex-dividend 2026-09-02 | 富果研究 法說會摘要 | 2026-07-24 | https://blog.fugle.tw/post/earnings-call-6139-2026-07-24
+- Sell-side: 群益投顧 rates Strong Buy, target raised from 858 to 1,500, forecasts 2026 revenue NT$1,381.28 億 and EPS 65.54, 2027 revenue about NT$1,865 億 and EPS 88.16 (broker forecast, not company guidance; the 2026 revenue needs about NT$480 億 in Nov-Dec, roughly double the run-rate, so it looks too high) | 工商時報 | 2026-08-02 | https://www.ctee.com.tw/news/20260802700231-430201
+- Industry: peer 帆宣 (6196) reports a record backlog of NT$1,351 億 with order visibility at least to 2028; its 1-3Q26 gross margin 13.22%, EPS 18.52; it supports customer expansion in Taiwan, Arizona, Japan and Germany | 經濟日報 | 2026-11-09 | https://money.udn.com/money/story/5607/9865394
+- The company issued a clarification of this 經濟日報 B03 story on 2026-11-09 (17:09, per the Goodinfo announcement list); its text could not be read. It most likely concerns the line that 法人 see full-year profit above five times paid-in capital, which this report does not use; the reported 1-3Q26 figures match FinMind | Goodinfo announcement list (403, via search listing) | 2026-11-09 | (no readable URL)
+- Comparing the three facility contractors: 漢唐 focuses on high-end domestic fab construction, 帆宣 also does equipment contract manufacturing, 亞翔 has overseas turnkey experience (unvoted, single source, tangential) | 口袋學堂 | 2026-04-17 | https://www.pocket.tw/school/articles/7398/
+- Industry: the five big facility-engineering firms (漢唐, 亞翔, 帆宣, 洋基, 聖暉) hold a combined record backlog above NT$8,800 億 (unvoted, single source, supporting) | 104 職場力 | 2026-09-07 | https://blog.104.com.tw/?p=247551
+- Industry: labour shortage, not orders, is the main constraint on facility-engineering capacity (unvoted, single source, supporting; February 2026, outside the 6-month window) | 優分析 UAnalyze | 2026-02-17 | https://uanalyze.com.tw/articles/1794647874
+
+## Single-source / unvoted list
+
+No unvoted claim was rated `central`. Unverified items used in risks: the 2026-11-19 notice on disposing of part of subsidiary 榮工工程's common shares (Goodinfo announcement list via search; text unread; would lower the parent ratio if it cuts the stake, or book a disposal gain if control is lost) is labelled 單一來源 in `risks[3]`, and Bear uses a 75.0% parent ratio. Supporting claims used: the NT$8,800 億 five-firm backlog (104 職場力, 2026-09-07) and the labour-constraint quote (UAnalyze, 2026-02-17); both are labelled 單一來源 where used. Tangential claims (business description, public-works mix) are covered by the 經濟日報 backlog breakdown above.
+
+## Searched but not found, refuted, or conflicting
+
+- Refuted (0-3): a backlog multiple of "1.47x year-end 2025" (Fugle variant); "visibility beyond 2028" for 6139 and TSMC 2nm / CoWoS turnkey contracts (aiposthub blog, 2026-11-23); a revenue split of ASEAN 64% / Taiwan 28% / China 8% attributed to udn 9649361. None is used.
+- End-September 2026 backlog: not found; the latest figure is end-June.
+- Why the stock fell from 805 (2026-10-06) to 476 (2026-11-23): no company-specific cause found. Goodinfo lists a 2026-11-09 clarification of that day's 經濟日報 B03 story (the 9865394 article, which said 法人 see full-year EPS above five times par) and a 2026-11-19 notice on disposing of part of subsidiary 榮工工程's shares; neither text could be read (Goodinfo 403). The 2026-11-16 and 2026-12-07 market-wide sell-offs are background only.
+- Single-quarter 3Q26 gross margin from the press: not found; FinMind gives 19.53% (`data_6139.json`).
+- New CB or cash capital increase (現增) in 2026: none found in searches for 第五次無擔保轉換公司債 or 現金增資; FinMind `TaiwanStockConvertibleBondInfo` needs the Backer tier and was refused, and the Fubon capital-formation page returned 403. The conclusion rests on absence of evidence plus paid-in capital (NT$23.56 億) matching FinMind's 235.58 million shares.
+- Micron contract value booked by L&K: not disclosed; only the project-level SGD 20bn estimate exists.
