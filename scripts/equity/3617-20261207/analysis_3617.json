@@ -1,0 +1,265 @@
+{
+  "code": "3617",
+  "name_zh": "碩天",
+  "name_en": "CyberPower Systems",
+  "slug": "cyberpower",
+  "market": "twse",
+  "industry": "其他電子業",
+  "hero_line": "前三季 EPS 19.18 元、毛利率 58.84%，股價只剩 10.5 倍本益比；估值到了買進區，但價格跌破月線與季線，先等趨勢止跌。",
+  "tone": "工地看板式的直白：先寫動作與價位，再把每一個數字釘在它的來源上，判斷一律標示。",
+  "valuation_method": "PER",
+  "valuation_method_basis": "TTM EPS 22.05 元 > 0（data.financials.ttm_eps），碩天以自有品牌 CyberPower 設計、製造並銷售不斷電系統與電源管理設備，屬電子硬體，非金融或資產重型產業，故採目標價 = 未來四季 EPS × PER。各情境以 implied_shares 94,122,705 股、TTM 有效稅率 23.99%、母公司歸屬比 97.71% 計算（data.financials.core_baseline）。近 5 年 PER 區間 P10 10.59x、P25 11.73x、P50 13.50x、P75 15.37x、P90 21.37x，現值 10.54x 位於第 9.6 百分位；PBR 區間 P25 1.84x、P50 2.41x、P75 3.14x、P90 3.58x，現值 2.05x 位於第 35.6 百分位（data.valuation）。近兩年市場給的倍數低於 5 年中位數：週資料 PER 年中位數 2023 年 13.52x、2024 年 14.48x、2025 年 11.88x、2026 年 11.98x，2025 至 2026 合計中位數 11.94x；P90 21.37x 來自 2021 年虧損後的低獲利期，高於 P90 的 23 週全落在 2021-12 至 2022-11（data.valuation.PER.series）。所以 Base 倍數錨定近兩年中位數約 12x，不給到 5 年中位數 13.50x（分析師判斷）。未來四季稅前業外取 -1.0 億至 +1.0 億元（近 4 季業外合計 1.48 億元，data.financials.quarters）。",
+  "peers": [
+    {
+      "code": "6409",
+      "name": "旭隼 (Voltronic Power)",
+      "reason": "直接競爭者：On-Line 與 Off-Line UPS 合計約占 2Q26 營收七成，與碩天在不斷電系統同一產品線競爭；另有逆變器業務，毛利率結構較低。",
+      "basis": "data.peers（PER 28.26x、PBR 7.40x、殖利率 4.96%）；2Q26 On-Line UPS 占營收 40.1%、Off-Line UPS 27.6%，毛利率 25.28%（UAnalyze 2026-09-15，https://uanalyze.com.tw/articles/2853355385）；直接競爭定位屬分析師判斷；同業中位數 PER 23.05x 由旭隼拉高，不作為估值錨"
+    },
+    {
+      "code": "3628",
+      "name": "盈正 (Ablerex Electronics)",
+      "reason": "直接競爭者：不斷電系統占 2025 年營收 33.52%，大型工業 UPS 用於工廠、電信機房與 AI 資料中心，中小型 UPS 外銷美國與日本，與碩天的 UPS 產品線重疊；另有專案工程與太陽能轉換器業務，規模小於碩天。",
+      "basis": "data.peers（PER 17.83x、PBR 1.56x、殖利率 5.64%）；2025 年營收比重專案工程 42.86%、不斷電系統 33.52%（富邦證券個股基本資料 2026-12-07，https://fubon-ebrokerdj.fbs.com.tw/z/zc/zca/zca_3628.djhtm）；大型 UPS 應用於 AI 資料中心、中小型 UPS 外銷美國與日本（富果法說會摘要 2026-08-13，https://blog.fugle.tw/post/earnings-call-3628-2026-08-13，AI 生成摘要）；直接競爭定位屬分析師判斷"
+    },
+    {
+      "code": "3043",
+      "name": "科風 (Kenergy)",
+      "reason": "直接競爭者：台灣上市的不斷電系統製造商，與碩天同屬 UPS 產品；規模遠小於碩天，近四季 EPS 合計 -0.98 元，所以 FinMind 的 PER 欄位顯示 0，不具比較意義。",
+      "basis": "data.peers（PER 0.00x 表示近四季虧損、PBR 0.86x、殖利率 0.00%）；近四季 EPS 4Q25 -2.16、1Q26 0.05、2Q26 0.44、3Q26 0.69 元，合計 -0.98 元（FinMind TaiwanStockFinancialStatements 3043，2025-12-31 至 2026-09-30，research_3617.md）；同業中位數 PER 只用旭隼與盈正兩家；直接競爭定位屬分析師判斷"
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "Bull",
+      "label": "樂觀",
+      "eps": 30.75,
+      "multiple": 14.0,
+      "probability": 25,
+      "assumptions": "資料中心電源比重續升、菲律賓新廠於 2027 年初開出產能、歐美經銷商延續補貨，未來四季（4Q26 至 3Q27）營收 155.0 億元，較季度 TTM 128.36 億元成長 20.7%（10 至 11 月營收合計年增 34.5%，但 2025-10 年減 28.03% 是低基期；只看 11 月年增 18.8%、1 至 11 月年增 14.6%）。毛利率 58.5%（接近 3Q26 的 59.12%，3Q26 是否含關稅退款未揭露；1 至 3Q26 扣除 2Q26 退款約 56.6%；未另計新廠折舊），營業費用率 34.0%（TTM 36.7%），營業利益 37.98 億元、營益率 24.5%（2Q26、3Q26 為 27.63%、25.45%）；業外 +1.0 億元、稅率 23.99%、母公司歸屬 97.71%，淨利 28.95 億元，EPS 30.75 元。",
+      "basis": "3Q26 毛利率 59.12%、營益率 25.45%，1 至 3Q26 毛利率 58.84%，扣除 2Q26 推算退款 2.26 億元為 56.6%（data.financials.quarters）；2026-10、11 月營收合計 24.69 億元，較 2025 年同期 18.35 億元年增 34.5%，其中 2025-10 年減 28.03%，10 月年增 51.7% 部分來自低基期（data.revenue.series24；HiStock 月營收，research_3617.md）；新廠規劃為舊廠 2.5 至 3 倍、2026 年底至 2027 年初開出（MoneyDJ 2026-08-24，https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=c133234c-e54b-49c8-b8db-0d527e5983f8）。EPS 30.75 元較 core_baseline.ntm_eps 25.47 元高 20.7%，低於 3Q26 年化 32.24 元。倍數 14.0x 介於 PER P50 13.50x 與 P75 15.37x 之間，低於 P90 21.37x。隱含 PBR 3.82x 高於 PBR P90 3.58x，但低於 1.5 × P90（5.37x），對應前瞻 ROE 約 27%（30.75 ÷ BVPS 112.57，分析師判斷）。"
+    },
+    {
+      "name": "Base",
+      "label": "基準",
+      "eps": 24.17,
+      "multiple": 12.0,
+      "probability": 50,
+      "assumptions": "未來四季（4Q26 至 3Q27）營收 143.0 億元，較季度 TTM 128.36 億元成長 11.4%，逐季路徑：4Q26 約 35.5 億元（10、11 月已公告 24.69 億元，12 月約 10.8 億元，較 2025-12 的 9.31 億元年增約 16%）；1Q27 約 32.3 億元（1Q26 29.32 億元成長 10%）；2Q27 約 35.7 億元（2Q26 33.39 億元成長 7%）；3Q27 約 39.5 億元（3Q26 38.02 億元成長 4%，高基期）。毛利率 56.0%（約等於 2Q26 扣除關稅退款後的 56.12%，低於 1 至 3Q26 的 58.84%，假設關稅退款不再出現；未另計菲律賓新廠折舊，資本支出金額未取得），營業費用率 35.0%（TTM 36.7%），營業利益 30.03 億元、營益率 21.0%；業外 +0.6 億元、稅率 23.99%、母公司歸屬 97.71%，淨利 22.75 億元，EPS 24.17 元，較 TTM 22.05 元成長 9.6%。",
+      "basis": "2026 年 1 至 11 月營收 125.40 億元年增 14.6%（data.revenue）；1Q26 至 3Q26 單季營收 29.32、33.39、38.02 億元，TTM 營業費用 47.06 億元（data.financials.quarters）；2Q26 毛利率 62.89%、扣除美國關稅退款為 56.12%（UAnalyze 2026-10-14，https://uanalyze.com.tw/articles/1763857065）；第四季為傳統淡季、營收預期季減但年增雙位數（MoneyDJ 2026-10-28，https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=2c057df3-313a-4647-b156-93453f21e1a9，單一來源）；公司未公告財務預測（MoneyDJ 2026-11-09，https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=55147e44-6116-42c1-80b7-6fadb18bc8b5）。EPS 24.17 元較 core_baseline.ntm_eps 25.47 元低 5.1%，因核心基準的 TTM 營益率 20.62% 含 2Q26 一次性關稅退款（推算約 2.26 億元）。倍數 12.0x 介於 PER P25 11.73x 與 P50 13.50x 之間，等於 2025 至 2026 年週資料 PER 中位數 11.94x（2025 年 11.88x、2026 年 11.98x）；近一年 PER 介於 9.50x 至 17.14x、2026-03-13 低點 9.50x（data.valuation.PER.series，週資料），所以用近兩年市場實際給的倍數，不用 5 年中位數（分析師判斷）。隱含 PBR 2.58x 介於 PBR P25 與 P75 之間。敏感度：Base EPS 需低於約 22.1 元（幾乎等於 TTM 22.05 元）評等才會降為中立（分析師判斷）。"
+    },
+    {
+      "name": "Bear",
+      "label": "悲觀",
+      "eps": 14.5,
+      "multiple": 10.5,
+      "probability": 25,
+      "assumptions": "歐美經銷商 2026 年的補貨結束、美國需求轉弱，零組件漲價與 301 調查壓縮毛利，未來四季營收 125.0 億元，較季度 TTM 128.36 億元衰退 2.6%（仍高於 2025 全年 118.70 億元）。毛利率 53.5%（2025 全年 53.64%），營業費用 47.5 億元（與 TTM 47.06 億元持平），營業利益 19.38 億元、營益率 15.5%（2025 全年 16.15%）；匯率造成業外 -1.0 億元、稅率 23.99%、母公司歸屬 97.71%，淨利 13.65 億元，EPS 14.50 元，回到 2025 年 14.47 元的水準。",
+      "basis": "2025 年 4 季營收 118.70 億元、營業利益 19.17 億元、毛利率 53.64%（data.financials.quarters，1Q25 至 4Q25）；2Q25 單季業外 -3.97 億元、2025 全年業外合計 -1.03 億元，Bear 的四季業外 -1.0 億元取 2025 全年水準（data.financials.quarters）；零組件漲價、部分市場調漲售價尚未完全抵銷成本（Taipei Times 2026-08-22，https://www.taipeitimes.com/News/biz/archives/2026/08/22/2003862905）；同業旭隼 2Q26 毛利率因 PCB、被動元件與 PMIC 漲價降至 25.28%（UAnalyze 2026-09-15，https://uanalyze.com.tw/articles/2853355385）；美國關稅 12.5%、部分 301 調查結果未出（MoneyDJ 2026-08-24，https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=c133234c-e54b-49c8-b8db-0d527e5983f8）。倍數 10.5x 低於 PER P25 11.73x、接近 P10 10.59x 與現值 10.54x；近一年 PER 低點 9.50x（2026-03-13，data.valuation.PER.series）。隱含 PBR 1.35x 低於 PBR P10 1.38x，也低於 2026 年週資料低點 1.63x（data.valuation.PBR）。這是倍數不變、ROE 下降的結果：PER 維持在現值附近時，PBR 隨 ROE 等比下降，Bear EPS 14.50 元對每股淨值 112.57 元的 ROE 約 12.9%，TTM 為 19.6%（22.05 ÷ 112.57），2.05x × 12.9 ÷ 19.6 約 1.35x；淨值因保留盈餘累積而上升，同樣的獲利低谷會對應比過去更低的 PBR（分析師判斷）。"
+    }
+  ],
+  "moat": [
+    {
+      "title": "自有品牌與經銷代理通路",
+      "text": "碩天在歐美以自有品牌 CyberPower 銷售，經銷與代理約占營收七成、零售（Best Buy、Walmart、Home Depot、Costco）約一成五。品牌與通路讓它賣的是終端價格，不是代工價格：近 8 季毛利率 51.10% 至 62.89%，同業旭隼 2Q26 毛利率 25.28%。通路毛利率區間是法人估計，不是公司揭露（分析師判斷）。",
+      "basis": "MoneyDJ 2026-11-10，https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=b463b4a4-c8f7-4d15-957d-de40bf0e3a32（通路毛利率為法人估計，2-1 票）；UAnalyze 2026-09-15，https://uanalyze.com.tw/articles/2853355385；data.financials.quarters；護城河評估屬分析師判斷"
+    },
+    {
+      "title": "資料中心電源產品組合",
+      "text": "UPS、PDU 與環境監控等資料中心電源產品占營收 35% 至 40%，1H26 為 37%。客群是中小企業與企業 IT，不是超大型 AI 機房，與做大型機房電源的同業不同（分析師判斷）。",
+      "basis": "UAnalyze 2026-10-14，https://uanalyze.com.tw/articles/1763857065；MoneyDJ 2026-11-10，https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=b463b4a4-c8f7-4d15-957d-de40bf0e3a32；客群定位屬分析師判斷"
+    },
+    {
+      "title": "以菲律賓為主的產能配置",
+      "text": "約六成產能在菲律賓，其餘在中國、台灣與越南；菲律賓面對的美國額外調查項目較少，是擴產首選，新廠規劃為舊廠 2.5 至 3 倍。另一來源稱 30% 至 40% 產品在中國生產，兩者說法有衝突。",
+      "basis": "MoneyDJ 2026-08-24，https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=c133234c-e54b-49c8-b8db-0d527e5983f8；Taipei Times 2026-08-22，https://www.taipeitimes.com/News/biz/archives/2026/08/22/2003862905；產能比重衝突見 research_3617.md"
+    }
+  ],
+  "catalysts": [
+    {
+      "title": "12 月營收守住年增",
+      "timing": "2027-01-10 前（12 月營收公告）",
+      "direction": "正向",
+      "indicator": "TaiwanStockMonthRevenue 2026-12 營收 >= 10.7 億元（2025-12 為 9.31 億元的 1.15 倍），使 4Q26 營收約 35.4 億元以上",
+      "basis": "2026-10、11 月營收 13.29、11.39 億元，2025-12 營收 9.31 億元（data.revenue）；第四季為傳統淡季、營收預期季減但年增雙位數（MoneyDJ 2026-10-28，https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=2c057df3-313a-4647-b156-93453f21e1a9，單一來源）"
+    },
+    {
+      "title": "4Q26 財報確認毛利率",
+      "timing": "2027-03-31 前（4Q26 財報）",
+      "direction": "正向",
+      "indicator": "TaiwanStockFinancialStatements 4Q26 毛利率 >= 56.0% 且 EPS >= 5.5 元（4Q25 毛利率 51.62%、EPS 2.87 元）",
+      "basis": "4Q25 毛利率 51.62%、EPS 2.87 元，3Q26 毛利率 59.12%（data.financials.quarters）；2Q26 扣除關稅退款毛利率 56.12%（UAnalyze 2026-10-14，https://uanalyze.com.tw/articles/1763857065）"
+    },
+    {
+      "title": "菲律賓新廠開出產能",
+      "timing": "2026 年底至 2027 年初",
+      "direction": "正向",
+      "indicator": "公司重大訊息或法說會確認新廠量產；TaiwanStockMonthRevenue 2027-01 至 2027-03 營收年增 >= 10%",
+      "basis": "新廠規劃為舊廠 2.5 至 3 倍，預計 2026 年底至 2027 年初開出，舊廠持續生產（MoneyDJ 2026-08-24，https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=c133234c-e54b-49c8-b8db-0d527e5983f8，時點 2-1 票）；截至 2026-12-07 查無量產公告（research_3617.md）"
+    },
+    {
+      "title": "資料中心電源比重升破四成",
+      "timing": "下一次法說會（日期未公告，假設 2027 年上半年；上次為 2026-08-21）",
+      "direction": "正向",
+      "indicator": "法說會或公司資料揭露資料中心電源產品占營收 >= 40%（1H26 為 37%）",
+      "basis": "資料中心電源占 1H26 營收 37%（UAnalyze 2026-10-14，https://uanalyze.com.tw/articles/1763857065）；上次法說會 2026-08-21（HiStock 2026-12-07，https://histock.tw/stock/3617）"
+    }
+  ],
+  "risks": [
+    {
+      "title": "毛利率從高點回落",
+      "timing": "4Q26 至 2Q27 財報",
+      "direction": "負向",
+      "indicator": "TaiwanStockFinancialStatements 單季毛利率連續 2 季 < 55.0%",
+      "basis": "2Q26 毛利率 62.89% 含一次性美國關稅退款，扣除後 56.12%（UAnalyze 2026-10-14，https://uanalyze.com.tw/articles/1763857065）；3Q26 毛利率 59.12% 是否含退款未揭露（research_3617.md）；零組件漲價尚未完全轉嫁（Taipei Times 2026-08-22，https://www.taipeitimes.com/News/biz/archives/2026/08/22/2003862905）；Bear 情境以毛利率 53.5% 反映"
+    },
+    {
+      "title": "歐美通路補貨結束",
+      "timing": "2027-01-10 至 2027-04-10（12 月至 3 月營收公告）",
+      "direction": "負向",
+      "indicator": "TaiwanStockMonthRevenue 連續 2 個月年減",
+      "basis": "2026-11 營收月減 14.3%（data.revenue.last12）；2026-10 營收創新高，公司說明為美洲需求較 2025-10 增加，而 2025-10 本身年減 28.03%（HiStock 月營收，research_3617.md）；同業旭隼 2Q26 營收季增 32.1% 也來自 UPS 庫存回補（UAnalyze 2026-09-15，https://uanalyze.com.tw/articles/2853355385）；Bear 情境以營收衰退 2.6% 反映"
+    },
+    {
+      "title": "美國關稅與 301 調查",
+      "timing": "301 調查結果公布時（時點未定）",
+      "direction": "負向",
+      "indicator": "美國對菲律賓、越南或台灣產製 UPS 的適用稅率調高至 12.5% 以上，或 301 調查結果對上述產地加徵關稅；TaiwanStockFinancialStatements 單季毛利率 < 55.0%",
+      "basis": "目前自菲律賓、越南、台灣輸美稅率 12.5%，部分 301 調查結果未出（MoneyDJ 2026-08-24，https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=c133234c-e54b-49c8-b8db-0d527e5983f8，未經投票）；30% 至 40% 產品在中國生產的說法與六成產能在菲律賓衝突（Taipei Times 2026-08-22，https://www.taipeitimes.com/News/biz/archives/2026/08/22/2003862905）；Bear 情境以毛利率 53.5% 反映"
+    },
+    {
+      "title": "匯率造成業外損失",
+      "timing": "每季財報",
+      "direction": "負向",
+      "indicator": "TaiwanStockFinancialStatements 單季業外損益 < -1.0 億元",
+      "basis": "2Q25 業外 -3.97 億元，使 2Q25 EPS 只有 0.19 元（data.financials.quarters）；以美元計價的歐美營收占比高，業外受匯率影響屬分析師判斷；Bear 情境以業外 -1.0 億元反映"
+    },
+    {
+      "title": "大盤賣壓與跌破均線",
+      "timing": "未來 1 至 2 個月",
+      "direction": "負向",
+      "indicator": "TaiwanStockPrice 收盤跌破 W20 低點 223.5",
+      "basis": "2026-12-07 收盤 231 跌 6.48%，同日其他電子類股跌 5.19%、大盤三日跌 5.7%（HiStock 2026-12-07，https://histock.tw/stock/3617）；收盤低於 MA20 249.93 與 MA60 246.42，W20 低點 223.5（data.price.metrics）"
+    }
+  ],
+  "thesis_breakers": [
+    {
+      "condition": "營收動能轉為年減",
+      "threshold": "2026-12 營收 < 9.31 億元（低於 2025-12，轉為年減），2027-01-10 前公告",
+      "dataset": "TaiwanStockMonthRevenue"
+    },
+    {
+      "condition": "毛利率回到 2025 年水準",
+      "threshold": "4Q26 或 1Q27 單季毛利率 < 53.6%（2025 全年 53.64%）",
+      "dataset": "TaiwanStockFinancialStatements"
+    },
+    {
+      "condition": "4Q26 獲利低於 Bear 季度推算",
+      "threshold": "4Q26 單季 EPS < 4.8 元（10、11 月營收 24.69 億元加上 12 月持平 9.31 億元，以 Bear 毛利率 53.5%、季營業費用 11.9 億元、業外 -0.25 億元推算；Base 路徑約 6.0 元）",
+      "dataset": "TaiwanStockFinancialStatements"
+    }
+  ],
+  "dilution": {
+    "has_cb": false,
+    "has_spo": false,
+    "summary": "查無未轉換的可轉換公司債，也查無已公告、尚未發行的現金增資。股本 947,620 千元、已發行 94,762,049 股；money-link 股本異動表在 2026-03-20 有一筆現金增資欄 6,000 千元（60 萬股，約 0.63%），已完成並含在目前股本內。唯一的潛在稀釋是 2026 年員工認股權憑證：最多 4,000,000 股，約占已發行股份 4.22%，認股價不低於發行日收盤價，授予滿 2 年才可行使 50%，最早 2028 年才會稀釋（行使條件未經投票）；不論行使時點，4.22% 低於 5% 門檻。查核依據為彙整網站與新聞列表，未查詢 FinMind 可轉債資料集，也不是公開資訊觀測站的可轉債登記。",
+    "basis": "money-link 2026-12-08，https://ww2.money-link.com.tw/TWStock/StockBasic.aspx?SymId=3617（股本異動最近 5 筆）；HiStock 2026-12-07，https://histock.tw/stock/3617（已發行 94,762,049 股，近期重大訊息無可轉債或現增）；MoneyDJ 3617 新聞列表 2026-12-07，https://www.moneydj.com/kmdj/common/listnewarticles.aspx?a=TW.3617&svc=NW（19 則標題無可轉債或現增）；cnyes 2026-05-29，https://news.cnyes.com/news/id/6476090（員工認股權 4,000,000 股、4.22092%）"
+  },
+  "earnings_quality": {
+    "focus": "電子硬體：存貨循環與資本支出（DSI 近 8 季 174.9 至 236.1 天），加上一次性關稅退款與匯率造成的獲利雜訊",
+    "text": "碩天的獲利在 2026 年明顯跳升，但其中有兩個不能外推的部分。第一是 2Q26 的美國關稅退款：毛利率 62.89%，扣除退款為 56.12%，推算退款約 2.26 億元，約等於 1.8 元 EPS；3Q26 毛利率 59.12% 是否也含退款，公司未揭露。第二是匯率：2Q25 業外 -3.97 億元把當季 EPS 壓到 0.19 元，所以 2Q26 EPS 年增 3,579% 主要是低基期。扣掉這兩項，本業仍在改善：1 至 3Q26 營業利益率 23.50%，2025 全年為 16.15%。存貨面，3Q26 存貨 32.28 億元、DSI 189.0 天，落在近 8 季 174.9 至 236.1 天之間，2Q26 曾升到 236.1 天後回落，沒有持續累積。現金面，TTM 營業現金流 25.82 億元、淨利 21.24 億元，現金轉換率 1.22 倍；1Q26 單季營業現金流只有 1.77 億元，屬季節性。資本支出方面，菲律賓新廠的購置金額未寫入資料檔，新廠開出前折舊尚未進入損益，三個情境的毛利率都未另計新廠折舊（分析師判斷）。",
+    "basis": "data.financials（quarters、cash_conversion、ocf_quarterly）；UAnalyze 2026-10-14，https://uanalyze.com.tw/articles/1763857065；money-link 2026-12-08，https://ww2.money-link.com.tw/TWStock/StockBasic.aspx?SymId=3617（1 至 3Q26 營業利益率 23.50%）；退款金額為 (62.89% − 56.12%) × 2Q26 營收 33.39 億元的推算"
+  },
+  "external_facts": [
+    {
+      "text": "3Q26 營收 38.0 億元創單季新高（季增 13.83%、年增 13.34%），EPS 8.06 元；前三季 EPS 19.18 元（去年同期 11.61 元），累計毛利率 58.84%。",
+      "source": "MoneyDJ",
+      "date": "2026-11-06",
+      "url": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=80cf0317-23aa-4faa-9cb4-aafb025c20c3"
+    },
+    {
+      "text": "公司澄清經濟日報「全年毛利率逾 55%」為媒體自行預估，公司未公告財務預測。",
+      "source": "MoneyDJ",
+      "date": "2026-11-09",
+      "url": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=55147e44-6116-42c1-80b7-6fadb18bc8b5"
+    },
+    {
+      "text": "2Q26 毛利率 62.89%，扣除美國關稅退款為 56.12%；資料中心電源產品占 1H26 營收 37%。",
+      "source": "UAnalyze",
+      "date": "2026-10-14",
+      "url": "https://uanalyze.com.tw/articles/1763857065"
+    },
+    {
+      "text": "經銷與代理約占營收七成（法人估毛利率 50% 至 65%），零售約一成五；約六成產能在菲律賓，新廠為舊廠 2.5 至 3 倍；2027 年成長來自經銷代理通路。",
+      "source": "MoneyDJ",
+      "date": "2026-11-10",
+      "url": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=b463b4a4-c8f7-4d15-957d-de40bf0e3a32"
+    },
+    {
+      "text": "新廠預計 2026 年底至 2027 年初開出產能；自菲律賓、越南、台灣輸美稅率 12.5%，部分 301 調查結果未出。",
+      "source": "MoneyDJ",
+      "date": "2026-08-24",
+      "url": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=c133234c-e54b-49c8-b8db-0d527e5983f8"
+    },
+    {
+      "text": "零組件漲價，部分市場調漲售價仍未完全抵銷成本；另稱 30% 至 40% 產品在中國生產。",
+      "source": "Taipei Times",
+      "date": "2026-08-22",
+      "url": "https://www.taipeitimes.com/News/biz/archives/2026/08/22/2003862905"
+    },
+    {
+      "text": "法人預估第四季淡季營收季減、仍年增雙位數（單一來源）。",
+      "source": "MoneyDJ",
+      "date": "2026-10-28",
+      "url": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=2c057df3-313a-4647-b156-93453f21e1a9"
+    },
+    {
+      "text": "10 月營收 13.29 億元創歷史新高、年增 51.71%，公司歸因於美洲需求較去年同月增加；11 月 11.39 億元，月減 14.3%、年增 18.81%。",
+      "source": "HiStock",
+      "date": "2026-12-08",
+      "url": "https://histock.tw/stock/3617/%E6%AF%8F%E6%9C%88%E7%87%9F%E6%94%B6"
+    },
+    {
+      "text": "同業旭隼 2Q26 營收季增 32.1%、來自 UPS 庫存回補，毛利率 25.28%，2026 年兩度調漲 UPS 售價。",
+      "source": "UAnalyze",
+      "date": "2026-09-15",
+      "url": "https://uanalyze.com.tw/articles/2853355385"
+    },
+    {
+      "text": "2026-12-07 收盤 231 跌 6.48%，同日其他電子類股跌 5.19%；上次法說會 2026-08-21；已發行 94,762,049 股。",
+      "source": "HiStock",
+      "date": "2026-12-07",
+      "url": "https://histock.tw/stock/3617"
+    },
+    {
+      "text": "股本異動 2026-03-20 現金增資欄 6,000 千元、2026-08-13 減資 40 千元；2021 至 2025 年 EPS 為 -0.89、13.72、16.14、24.25、14.47 元。",
+      "source": "money-link",
+      "date": "2026-12-08",
+      "url": "https://ww2.money-link.com.tw/TWStock/StockBasic.aspx?SymId=3617"
+    },
+    {
+      "text": "2026 年員工認股權憑證最多 4,000,000 股，約占已發行股份 4.22%，授予滿 2 年後才可行使。",
+      "source": "cnyes",
+      "date": "2026-05-29",
+      "url": "https://news.cnyes.com/news/id/6476090"
+    },
+    {
+      "text": "2026-08-24 至 2026-12-07 的 19 則公司新聞標題中，沒有可轉債或現金增資。",
+      "source": "MoneyDJ",
+      "date": "2026-12-07",
+      "url": "https://www.moneydj.com/kmdj/common/listnewarticles.aspx?a=TW.3617&svc=NW"
+    }
+  ],
+  "verdicts": {
+    "dim1": "12-07 隨類股重挫 6.48% 收 231，跌破月線與季線；月線仍上揚，W20 有 6 天量縮、融資減少，浮額沉澱成立。",
+    "dim2": "外資 20 日買超 923 張、持股升 0.80 個百分點；投信賣超 391 張，融資減 13.7%，籌碼由外資承接。",
+    "dim3": "前三季 EPS 19.18 元、毛利率 58.84% 創高，11 月營收年增 18.8%；2Q26 含一次性關稅退款，DSI 189 天偏高。",
+    "dim4": "Base 以 12.0 倍、未來四季 EPS 24.17 元估 290，上漲空間 25.5%，評等買進；現值 10.54 倍在五年第 9.6 百分位。",
+    "dim5": "12 月營收與 4Q26 毛利率是最近兩個檢驗點；毛利率回落與通路補貨結束是主要風險。",
+    "dim6": "估值達買進，但收盤在月線與季線之下，拉回設定不成立；持有 R:R 只有 0.75，等站回均線再分批。"
+  },
+  "generation": {
+    "model": "claude-opus-5-5",
+    "effort": "xhigh"
+  }
+}
