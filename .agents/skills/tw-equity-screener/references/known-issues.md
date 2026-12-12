@@ -30,6 +30,7 @@ Planned order (set 2026-11-30):
 | D1 | validation | There is no measure of each group's forward contribution. | deadline | no (new tool) |
 | M25 | BUY proxy | The PER leg's 5-year P50 can overstate upside after an earnings step-up. | watch, decide 2027-01 | yes |
 | M26 | BUY proxy | The PBR P90 leg reads about twice the report's Base upside, except after an ROE step-up. | watch, decide 2027-01 | yes |
+| M27 | universe events | A listing-date change in the ISIN list shows as an exit plus a new key. | normal | no (event counts only) |
 
 ## Deferred with a deadline
 
@@ -45,6 +46,15 @@ Planned order (set 2026-11-30):
 - **Where:** nothing exists yet. Methodology section 10 says to review the persistence group after 26 weeks.
 - **Effect:** when that review falls due (about 2027-05), there will be no tool to run it.
 - **Fix:** add a script that measures each group's contribution to forward excess return, for example by the rank IC of each `g_<group>` column in `scores.csv` against forward returns. Report it with the forward stats.
+
+## Minor issues
+
+### M27. A listing-date change shows as an exit plus a new key
+
+- **Where:** `scripts/universe.py` `events()`. Securities are keyed `{code}@{listing_date}`, and only a code that changed market folds into one event (a listing or a transfer). `code_reuse` needs a delisting date before the new listing date.
+- **Seen:** 5321 美而快 in week 2026-w50. The TPEx ISIN list kept its ISIN (TW0005321004), name, market, and industry, but its 上市日 went from 1996/12/30 in the copy fetched on 2026-12-06 to 2026/12/11 in the copy fetched on 2026-12-13. `events.json` listed `5321@1996-12-30` as an exit and `5321@2026-12-11` as a new key, and `code_reuse` stayed empty. Why the date changed is unknown.
+- **Effect:** the page's 上市櫃異動 section counts one 新增掛牌 and one 下市櫃 too many, and lists the stock under both. Scores, lists, and forward stats do not change: the stock kept its 270-date history on the full track and was already `excluded_liquidity`. The w50 `review.json` `events_zh` explains it by hand.
+- **Fix:** in `events()`, fold a code that is on the same market both weeks, whose key changed with no delisting date between the two listing dates, into one new event kind (for example `relisted`, shown as 上市日變更) instead of an exit plus a new key. The previous week's `universe.csv` holds no ISIN, so match on code and market. The event adds and removes nothing, so the master-count invariant still holds. Add a test beside `test_rename_and_code_reuse` in `scripts/tests/test_universe.py`, and give the new kind a count and a row in `render.py` `sec_changes`.
 
 ## Watching
 
