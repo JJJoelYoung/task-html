@@ -1,0 +1,1642 @@
+{
+ "asof": "2026-12-11",
+ "week": "2026-w50",
+ "methodology_version": "1.5",
+ "upcoming": [
+  {
+   "code": "7583",
+   "name": "國際海洋",
+   "market": "tpex",
+   "applied": "2026-03-27",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "7801",
+   "name": "華芸科技",
+   "market": "tpex",
+   "applied": "2026-04-22",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "7763",
+   "name": "崇舜",
+   "market": "twse",
+   "applied": "2026-04-28",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "7840",
+   "name": "祥圃",
+   "market": "tpex",
+   "applied": "2026-05-11",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "7861",
+   "name": "貝爾威勒",
+   "market": "twse",
+   "applied": "2026-05-26",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "3595",
+   "name": "山太士",
+   "market": "tpex",
+   "applied": "2026-06-17",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "4565",
+   "name": "宏偉",
+   "market": "tpex",
+   "applied": "2026-06-26",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "7706",
+   "name": "宏碁創達",
+   "market": "tpex",
+   "applied": "2026-06-30",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "7881",
+   "name": "科明",
+   "market": "tpex",
+   "applied": "2026-06-30",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "4537",
+   "name": "旭東",
+   "market": "twse",
+   "applied": "2026-07-09",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "8058",
+   "name": "耐特",
+   "market": "twse",
+   "applied": "2026-07-20",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "7843",
+   "name": "英柏得",
+   "market": "twse",
+   "applied": "2026-07-24",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "7883",
+   "name": "饗賓",
+   "market": "twse",
+   "applied": "2026-07-27",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "7562",
+   "name": "博來科技",
+   "market": "tpex",
+   "applied": "2026-07-27",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "7669",
+   "name": "碩正科技",
+   "market": "tpex",
+   "applied": "2026-07-27",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "7868",
+   "name": "聖育",
+   "market": "tpex",
+   "applied": "2026-07-30",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "7872",
+   "name": "登豐",
+   "market": "tpex",
+   "applied": "2026-07-30",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "6599",
+   "name": "普達系統",
+   "market": "tpex",
+   "applied": "2026-07-31",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "7762",
+   "name": "吉晟生",
+   "market": "tpex",
+   "applied": "2026-08-24",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "7901",
+   "name": "大大寬頻",
+   "market": "twse",
+   "applied": "2026-08-27",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "7789",
+   "name": "開展",
+   "market": "tpex",
+   "applied": "2026-08-31",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "8345",
+   "name": "超秦",
+   "market": "twse",
+   "applied": "2026-09-02",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "7729",
+   "name": "仲恩生醫",
+   "market": "twse",
+   "applied": "2026-09-02",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "7427",
+   "name": "華上生醫",
+   "market": "tpex",
+   "applied": "2026-09-15",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "7893",
+   "name": "睿信",
+   "market": "tpex",
+   "applied": "2026-09-15",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "7895",
+   "name": "元進莊",
+   "market": "tpex",
+   "applied": "2026-09-22",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "7918",
+   "name": "創鉅材料",
+   "market": "tpex",
+   "applied": "2026-09-24",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "7815",
+   "name": "新特",
+   "market": "tpex",
+   "applied": "2026-09-29",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "5262",
+   "name": "立達",
+   "market": "tpex",
+   "applied": "2026-10-01",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "7909",
+   "name": "鈺祥",
+   "market": "twse",
+   "applied": "2026-10-06",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "7837",
+   "name": "啟新生",
+   "market": "tpex",
+   "applied": "2026-10-06",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "7849",
+   "name": "旭誼",
+   "market": "tpex",
+   "applied": "2026-10-22",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "7879",
+   "name": "益材科技",
+   "market": "tpex",
+   "applied": "2026-10-22",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "7912",
+   "name": "新聿科",
+   "market": "tpex",
+   "applied": "2026-10-27",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "6848",
+   "name": "拉法醫",
+   "market": "tpex",
+   "applied": "2026-10-28",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "7915",
+   "name": "廌家科技",
+   "market": "tpex",
+   "applied": "2026-10-28",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "7863",
+   "name": "中科物流",
+   "market": "tpex",
+   "applied": "2026-10-29",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "7853",
+   "name": "政美應用",
+   "market": "twse",
+   "applied": "2026-11-24",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "7785",
+   "name": "北祥科服",
+   "market": "tpex",
+   "applied": "2026-11-25",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "8999",
+   "name": "台灣積層",
+   "market": "tpex",
+   "applied": "2026-11-25",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "6857",
+   "name": "宏碁智醫",
+   "market": "tpex",
+   "applied": "2026-12-04",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "2940",
+   "name": "歐都納",
+   "market": "tpex",
+   "applied": "2026-12-11",
+   "listing_date": null,
+   "price": null
+  },
+  {
+   "code": "7735",
+   "name": "台智雲",
+   "market": "tpex",
+   "applied": "2026-12-11",
+   "listing_date": null,
+   "price": null
+  }
+ ],
+ "recent": [
+  {
+   "code": "6986",
+   "name": "和迅",
+   "market": "tpex",
+   "listing_date": "2026-06-26",
+   "history_days": 115,
+   "days_to_full": 5,
+   "first_five": null
+  },
+  {
+   "code": "7814",
+   "name": "海昌生技",
+   "market": "tpex",
+   "listing_date": "2026-07-16",
+   "history_days": 102,
+   "days_to_full": 18,
+   "first_five": null
+  },
+  {
+   "code": "6947",
+   "name": "台鎔科技",
+   "market": "twse",
+   "listing_date": "2026-07-23",
+   "history_days": 97,
+   "days_to_full": 23,
+   "first_five": null
+  },
+  {
+   "code": "7835",
+   "name": "永悅健康-創",
+   "market": "twse",
+   "listing_date": "2026-07-24",
+   "history_days": 96,
+   "days_to_full": 24,
+   "first_five": null
+  },
+  {
+   "code": "7689",
+   "name": "大鵬科CLMX",
+   "market": "twse",
+   "listing_date": "2026-07-28",
+   "history_days": 94,
+   "days_to_full": 26,
+   "first_five": null
+  },
+  {
+   "code": "2237",
+   "name": "華德動能-創",
+   "market": "twse",
+   "listing_date": "2026-08-10",
+   "history_days": 85,
+   "days_to_full": 35,
+   "first_five": null
+  },
+  {
+   "code": "7855",
+   "name": "和運租車",
+   "market": "twse",
+   "listing_date": "2026-08-11",
+   "history_days": 84,
+   "days_to_full": 36,
+   "first_five": null
+  },
+  {
+   "code": "7825",
+   "name": "和亞智慧",
+   "market": "tpex",
+   "listing_date": "2026-09-10",
+   "history_days": 62,
+   "days_to_full": 58,
+   "first_five": null
+  },
+  {
+   "code": "2938",
+   "name": "床的世界",
+   "market": "tpex",
+   "listing_date": "2026-09-16",
+   "history_days": 58,
+   "days_to_full": 62,
+   "first_five": null
+  },
+  {
+   "code": "7812",
+   "name": "稜研科技*-創",
+   "market": "twse",
+   "listing_date": "2026-09-22",
+   "history_days": 54,
+   "days_to_full": 66,
+   "first_five": null
+  },
+  {
+   "code": "7856",
+   "name": "漢測",
+   "market": "tpex",
+   "listing_date": "2026-09-22",
+   "history_days": 54,
+   "days_to_full": 66,
+   "first_five": null
+  },
+  {
+   "code": "6604",
+   "name": "儒億",
+   "market": "tpex",
+   "listing_date": "2026-10-06",
+   "history_days": 46,
+   "days_to_full": 74,
+   "first_five": null
+  },
+  {
+   "code": "7806",
+   "name": "精華生醫",
+   "market": "tpex",
+   "listing_date": "2026-10-15",
+   "history_days": 40,
+   "days_to_full": 80,
+   "first_five": null
+  },
+  {
+   "code": "6467",
+   "name": "泰合",
+   "market": "twse",
+   "listing_date": "2026-10-20",
+   "history_days": 37,
+   "days_to_full": 83,
+   "first_five": null
+  },
+  {
+   "code": "2249",
+   "name": "湧盛",
+   "market": "tpex",
+   "listing_date": "2026-10-22",
+   "history_days": 35,
+   "days_to_full": 85,
+   "first_five": null
+  },
+  {
+   "code": "6898",
+   "name": "程曦資訊",
+   "market": "tpex",
+   "listing_date": "2026-10-23",
+   "history_days": 34,
+   "days_to_full": 86,
+   "first_five": null
+  },
+  {
+   "code": "6938",
+   "name": "藍新資訊",
+   "market": "tpex",
+   "listing_date": "2026-10-23",
+   "history_days": 34,
+   "days_to_full": 86,
+   "first_five": null
+  },
+  {
+   "code": "7710",
+   "name": "東擎科技",
+   "market": "twse",
+   "listing_date": "2026-10-27",
+   "history_days": 34,
+   "days_to_full": 86,
+   "first_five": null
+  },
+  {
+   "code": "6825",
+   "name": "和暢科技",
+   "market": "tpex",
+   "listing_date": "2026-10-30",
+   "history_days": 31,
+   "days_to_full": 89,
+   "first_five": null
+  },
+  {
+   "code": "7867",
+   "name": "特力屋",
+   "market": "twse",
+   "listing_date": "2026-10-30",
+   "history_days": 31,
+   "days_to_full": 89,
+   "first_five": {
+    "first": "2026-10-30",
+    "fifth": "2026-11-05",
+    "price": 44.06
+   }
+  },
+  {
+   "code": "7848",
+   "name": "騏億鑫",
+   "market": "tpex",
+   "listing_date": "2026-11-16",
+   "history_days": 20,
+   "days_to_full": 100,
+   "first_five": null
+  },
+  {
+   "code": "7869",
+   "name": "宏于電機",
+   "market": "tpex",
+   "listing_date": "2026-11-26",
+   "history_days": 12,
+   "days_to_full": 108,
+   "first_five": null
+  },
+  {
+   "code": "7889",
+   "name": "騰勢",
+   "market": "tpex",
+   "listing_date": "2026-12-01",
+   "history_days": 9,
+   "days_to_full": 111,
+   "first_five": {
+    "first": "2026-12-01",
+    "fifth": "2026-12-07",
+    "price": 47.19
+   }
+  }
+ ],
+ "emerging": [
+  {
+   "code": "6912",
+   "name": "益鈞環科*",
+   "industry": "綠能環保",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 1903.6499999999999,
+   "last3_yoy": [
+    2928.6,
+    1721.6,
+    40450.0
+   ],
+   "avg": 6.96,
+   "last": 7.13,
+   "volume": 48014.0,
+   "applying_status": ""
+  },
+  {
+   "code": "7427",
+   "name": "華上生醫",
+   "industry": "生技醫療業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 915.25,
+   "last3_yoy": [
+    885.3,
+    934.9,
+    980.6
+   ],
+   "avg": 47.53,
+   "last": 47.25,
+   "volume": 131811.0,
+   "applying_status": "E"
+  },
+  {
+   "code": "6473",
+   "name": "美賣*",
+   "industry": "數位雲端",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 488.79999999999995,
+   "last3_yoy": [
+    623.0,
+    411.2,
+    1353.2
+   ],
+   "avg": 6.95,
+   "last": 6.67,
+   "volume": 448986.0,
+   "applying_status": ""
+  },
+  {
+   "code": "7796",
+   "name": "擷發科",
+   "industry": "半導體業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 418.54999999999995,
+   "last3_yoy": [
+    137.1,
+    610.9,
+    1493.3
+   ],
+   "avg": 51.82,
+   "last": 52.2,
+   "volume": 118261.0,
+   "applying_status": ""
+  },
+  {
+   "code": "7758",
+   "name": "睿騰能源",
+   "industry": "電子零組件業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 378.75,
+   "last3_yoy": [
+    312.4,
+    452.6,
+    152.4
+   ],
+   "avg": 0.0,
+   "last": 0.0,
+   "volume": 0.0,
+   "applying_status": ""
+  },
+  {
+   "code": "1271",
+   "name": "晨暉生技",
+   "industry": "生技醫療業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 360.1,
+   "last3_yoy": [
+    453.1,
+    363.4,
+    271.5
+   ],
+   "avg": 58.77,
+   "last": 59.7,
+   "volume": 62224.0,
+   "applying_status": ""
+  },
+  {
+   "code": "6864",
+   "name": "元樟生技",
+   "industry": "生技醫療業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 353.5,
+   "last3_yoy": [
+    299.2,
+    1207.7,
+    1257.5
+   ],
+   "avg": 35.72,
+   "last": 35.1,
+   "volume": 61142.0,
+   "applying_status": ""
+  },
+  {
+   "code": "4573",
+   "name": "高明鐵",
+   "industry": "電機機械",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 333.7,
+   "last3_yoy": [
+    336.7,
+    409.6,
+    330.7
+   ],
+   "avg": 336.37,
+   "last": 355.0,
+   "volume": 724591.0,
+   "applying_status": ""
+  },
+  {
+   "code": "7702",
+   "name": "前端風電",
+   "industry": "綠能環保",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 305.0,
+   "last3_yoy": [
+    2196.9,
+    157.3,
+    452.7
+   ],
+   "avg": 0.0,
+   "last": 0.0,
+   "volume": 0.0,
+   "applying_status": ""
+  },
+  {
+   "code": "7849",
+   "name": "旭誼",
+   "industry": "其他電子業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 233.8,
+   "last3_yoy": [
+    233.8,
+    328.2,
+    565.9
+   ],
+   "avg": 172.41,
+   "last": 173.0,
+   "volume": 3763.0,
+   "applying_status": "B"
+  },
+  {
+   "code": "6849",
+   "name": "奇鼎科技",
+   "industry": "其他電子業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 187.25,
+   "last3_yoy": [
+    170.5,
+    184.9,
+    135.2
+   ],
+   "avg": 109.92,
+   "last": 112.0,
+   "volume": 64548.0,
+   "applying_status": ""
+  },
+  {
+   "code": "6673",
+   "name": "和詮",
+   "industry": "光電業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 186.60000000000002,
+   "last3_yoy": [
+    187.9,
+    327.3,
+    61.4
+   ],
+   "avg": 10.14,
+   "last": 10.25,
+   "volume": 175672.0,
+   "applying_status": ""
+  },
+  {
+   "code": "6927",
+   "name": "聯合聚晶",
+   "industry": "半導體業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 185.3,
+   "last3_yoy": [
+    130.6,
+    515.1,
+    490.1
+   ],
+   "avg": 50.1,
+   "last": 49.5,
+   "volume": 47898.0,
+   "applying_status": ""
+  },
+  {
+   "code": "7853",
+   "name": "政美應用",
+   "industry": "半導體業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 177.5,
+   "last3_yoy": [
+    2744.1,
+    5168.1,
+    177.5
+   ],
+   "avg": 298.01,
+   "last": 295.5,
+   "volume": 201538.0,
+   "applying_status": "a"
+  },
+  {
+   "code": "7843",
+   "name": "英柏得",
+   "industry": "半導體業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 156.8,
+   "last3_yoy": [
+    222.4,
+    38.2,
+    51.9
+   ],
+   "avg": 45.89,
+   "last": 45.75,
+   "volume": 100942.0,
+   "applying_status": "e"
+  },
+  {
+   "code": "6428",
+   "name": "淘米",
+   "industry": "文化創意業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 154.25,
+   "last3_yoy": [
+    409.9,
+    132.4,
+    176.1
+   ],
+   "avg": 23.11,
+   "last": 23.3,
+   "volume": 3092.0,
+   "applying_status": ""
+  },
+  {
+   "code": "6930",
+   "name": "盛新",
+   "industry": "半導體業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 140.75,
+   "last3_yoy": [
+    87.4,
+    271.8,
+    27.8
+   ],
+   "avg": 27.44,
+   "last": 26.95,
+   "volume": 89694.0,
+   "applying_status": ""
+  },
+  {
+   "code": "6810",
+   "name": "新穎生醫",
+   "industry": "生技醫療業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 120.55,
+   "last3_yoy": [
+    174.4,
+    104.9,
+    136.2
+   ],
+   "avg": 18.02,
+   "last": 18.05,
+   "volume": 127041.0,
+   "applying_status": ""
+  },
+  {
+   "code": "7530",
+   "name": "鋒魁科技",
+   "industry": "半導體業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 118.5,
+   "last3_yoy": [
+    146.5,
+    50.6,
+    41.0
+   ],
+   "avg": 18.52,
+   "last": 18.75,
+   "volume": 698941.0,
+   "applying_status": ""
+  },
+  {
+   "code": "6990",
+   "name": "華鉬",
+   "industry": "綠能環保",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 112.05000000000001,
+   "last3_yoy": [
+    75.7,
+    20.2,
+    154.1
+   ],
+   "avg": 71.41,
+   "last": 73.8,
+   "volume": 181310.0,
+   "applying_status": ""
+  },
+  {
+   "code": "7752",
+   "name": "世紀樺欣",
+   "industry": "綠能環保",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 105.4,
+   "last3_yoy": [
+    130.5,
+    104.4,
+    178.8
+   ],
+   "avg": 16.92,
+   "last": 17.0,
+   "volume": 322315.0,
+   "applying_status": ""
+  },
+  {
+   "code": "7785",
+   "name": "北祥科服",
+   "industry": "數位雲端",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 100.0,
+   "last3_yoy": [
+    104.3,
+    66.5,
+    98.7
+   ],
+   "avg": 27.74,
+   "last": 27.35,
+   "volume": 62029.0,
+   "applying_status": "A"
+  },
+  {
+   "code": "7771",
+   "name": "綠基",
+   "industry": "光電業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 90.69999999999999,
+   "last3_yoy": [
+    131.6,
+    1.6,
+    95.6
+   ],
+   "avg": 39.9,
+   "last": 41.0,
+   "volume": 8004.0,
+   "applying_status": ""
+  },
+  {
+   "code": "6820",
+   "name": "連訊",
+   "industry": "通信網路業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 84.3,
+   "last3_yoy": [
+    78.0,
+    90.6,
+    73.7
+   ],
+   "avg": 173.12,
+   "last": 174.0,
+   "volume": 80396.0,
+   "applying_status": ""
+  },
+  {
+   "code": "6920",
+   "name": "恆勁科技",
+   "industry": "半導體業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 79.7,
+   "last3_yoy": [
+    77.0,
+    82.4,
+    106.9
+   ],
+   "avg": 57.82,
+   "last": 57.6,
+   "volume": 564822.0,
+   "applying_status": ""
+  },
+  {
+   "code": "3473",
+   "name": "智通聯網",
+   "industry": "通信網路業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 75.4,
+   "last3_yoy": [
+    29939.4,
+    588.2,
+    75.4
+   ],
+   "avg": 67.0,
+   "last": 69.8,
+   "volume": 1001.0,
+   "applying_status": ""
+  },
+  {
+   "code": "5262",
+   "name": "立達",
+   "industry": "半導體業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 74.5,
+   "last3_yoy": [
+    74.3,
+    69.8,
+    74.7
+   ],
+   "avg": 40.39,
+   "last": 40.5,
+   "volume": 103215.0,
+   "applying_status": "B"
+  },
+  {
+   "code": "6980",
+   "name": "鐳洋科技",
+   "industry": "通信網路業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 70.8,
+   "last3_yoy": [
+    29.6,
+    65.8,
+    72.8
+   ],
+   "avg": 98.52,
+   "last": 98.4,
+   "volume": 78045.0,
+   "applying_status": ""
+  },
+  {
+   "code": "4565",
+   "name": "宏偉",
+   "industry": "電機機械",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 69.19999999999999,
+   "last3_yoy": [
+    78.7,
+    174.0,
+    71.6
+   ],
+   "avg": 87.84,
+   "last": 86.8,
+   "volume": 122385.0,
+   "applying_status": "E"
+  },
+  {
+   "code": "6868",
+   "name": "采威國際",
+   "industry": "資訊服務業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 65.95,
+   "last3_yoy": [
+    87.7,
+    104.2,
+    122.9
+   ],
+   "avg": 24.7,
+   "last": 24.5,
+   "volume": 26100.0,
+   "applying_status": ""
+  },
+  {
+   "code": "4548",
+   "name": "名超",
+   "industry": "半導體業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 65.75,
+   "last3_yoy": [
+    66.7,
+    64.8,
+    98.7
+   ],
+   "avg": 73.89,
+   "last": 74.7,
+   "volume": 39182.0,
+   "applying_status": ""
+  },
+  {
+   "code": "6564",
+   "name": "安特羅",
+   "industry": "生技醫療業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 62.5,
+   "last3_yoy": [
+    32.7,
+    44.4,
+    80.6
+   ],
+   "avg": 14.47,
+   "last": 14.85,
+   "volume": 27353.0,
+   "applying_status": ""
+  },
+  {
+   "code": "8119",
+   "name": "公信",
+   "industry": "電腦及週邊設備業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 61.099999999999994,
+   "last3_yoy": [
+    67.6,
+    54.6,
+    49.6
+   ],
+   "avg": 8.98,
+   "last": 9.1,
+   "volume": 13260.0,
+   "applying_status": ""
+  },
+  {
+   "code": "6816",
+   "name": "捷智商訊",
+   "industry": "資訊服務業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 60.2,
+   "last3_yoy": [
+    50.0,
+    75.9,
+    70.4
+   ],
+   "avg": 37.3,
+   "last": 36.35,
+   "volume": 43036.0,
+   "applying_status": ""
+  },
+  {
+   "code": "6977",
+   "name": "聯純",
+   "industry": "綠能環保",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 57.4,
+   "last3_yoy": [
+    78.6,
+    186.3,
+    113.4
+   ],
+   "avg": 161.17,
+   "last": 165.0,
+   "volume": 112214.0,
+   "applying_status": ""
+  },
+  {
+   "code": "7726",
+   "name": "暄達",
+   "industry": "生技醫療業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 55.099999999999994,
+   "last3_yoy": [
+    15.8,
+    67.1,
+    14.5
+   ],
+   "avg": 32.0,
+   "last": 32.0,
+   "volume": 10.0,
+   "applying_status": ""
+  },
+  {
+   "code": "6826",
+   "name": "和淞",
+   "industry": "其他電子業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 54.25,
+   "last3_yoy": [
+    26.3,
+    127.6,
+    157.0
+   ],
+   "avg": 315.25,
+   "last": 314.0,
+   "volume": 173410.0,
+   "applying_status": ""
+  },
+  {
+   "code": "3117",
+   "name": "年程",
+   "industry": "電子零組件業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 53.0,
+   "last3_yoy": [
+    63.7,
+    39.1,
+    54.8
+   ],
+   "avg": null,
+   "last": null,
+   "volume": null,
+   "applying_status": ""
+  },
+  {
+   "code": "8098",
+   "name": "慶康科技",
+   "industry": "半導體業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 50.650000000000006,
+   "last3_yoy": [
+    38.6,
+    108.2,
+    29.1
+   ],
+   "avg": 297.21,
+   "last": 303.0,
+   "volume": 31000.0,
+   "applying_status": ""
+  },
+  {
+   "code": "7861",
+   "name": "貝爾威勒",
+   "industry": "電子零組件業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 50.25,
+   "last3_yoy": [
+    34.9,
+    65.6,
+    28.0
+   ],
+   "avg": 499.26,
+   "last": 504.0,
+   "volume": 198488.0,
+   "applying_status": "c"
+  },
+  {
+   "code": "3595",
+   "name": "山太士",
+   "industry": "光電業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 45.9,
+   "last3_yoy": [
+    31.1,
+    55.0,
+    162.2
+   ],
+   "avg": 491.62,
+   "last": 488.0,
+   "volume": 290149.0,
+   "applying_status": "E"
+  },
+  {
+   "code": "5246",
+   "name": "勵威",
+   "industry": "半導體業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 40.35,
+   "last3_yoy": [
+    94.6,
+    70.8,
+    5.0
+   ],
+   "avg": 85.43,
+   "last": 85.5,
+   "volume": 296533.0,
+   "applying_status": ""
+  },
+  {
+   "code": "2256",
+   "name": "歐特明",
+   "industry": "其他電子業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 39.7,
+   "last3_yoy": [
+    33.9,
+    26.8,
+    43.3
+   ],
+   "avg": 49.49,
+   "last": 48.8,
+   "volume": 335714.0,
+   "applying_status": ""
+  },
+  {
+   "code": "2255",
+   "name": "凱銳光電",
+   "industry": "其他電子業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 38.35,
+   "last3_yoy": [
+    60.2,
+    15.2,
+    33.6
+   ],
+   "avg": 10.8,
+   "last": 11.3,
+   "volume": 2020.0,
+   "applying_status": ""
+  },
+  {
+   "code": "6847",
+   "name": "普瑞博",
+   "industry": "生技醫療業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 38.0,
+   "last3_yoy": [
+    99.4,
+    634.9,
+    48.2
+   ],
+   "avg": 55.93,
+   "last": 58.2,
+   "volume": 21370.0,
+   "applying_status": ""
+  },
+  {
+   "code": "2942",
+   "name": "京站",
+   "industry": "居家生活",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 37.5,
+   "last3_yoy": [
+    41.2,
+    26.2,
+    18.0
+   ],
+   "avg": 34.27,
+   "last": 34.2,
+   "volume": 6051.0,
+   "applying_status": ""
+  },
+  {
+   "code": "7419",
+   "name": "達勝",
+   "industry": "電子零組件業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 36.9,
+   "last3_yoy": [
+    79.2,
+    47.0,
+    23.3
+   ],
+   "avg": 28.84,
+   "last": 29.0,
+   "volume": 68152.0,
+   "applying_status": ""
+  },
+  {
+   "code": "7781",
+   "name": "昕力資*",
+   "industry": "數位雲端",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 36.2,
+   "last3_yoy": [
+    51.5,
+    50.4,
+    36.9
+   ],
+   "avg": 17.5,
+   "last": 17.4,
+   "volume": 579431.0,
+   "applying_status": ""
+  },
+  {
+   "code": "7578",
+   "name": "利百景",
+   "industry": "其他業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 36.099999999999994,
+   "last3_yoy": [
+    14.6,
+    38.9,
+    166.0
+   ],
+   "avg": 25.17,
+   "last": 25.2,
+   "volume": 62217.0,
+   "applying_status": ""
+  },
+  {
+   "code": "4559",
+   "name": "久裕興",
+   "industry": "運動休閒",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 35.6,
+   "last3_yoy": [
+    24.3,
+    36.7,
+    53.6
+   ],
+   "avg": 7.01,
+   "last": 7.23,
+   "volume": 22405.0,
+   "applying_status": ""
+  },
+  {
+   "code": "4570",
+   "name": "傑生",
+   "industry": "電機機械",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 33.099999999999994,
+   "last3_yoy": [
+    6.6,
+    47.6,
+    20.2
+   ],
+   "avg": 69.69,
+   "last": 70.5,
+   "volume": 7000.0,
+   "applying_status": ""
+  },
+  {
+   "code": "8058",
+   "name": "耐特",
+   "industry": "其他電子業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 32.85,
+   "last3_yoy": [
+    45.2,
+    23.8,
+    41.9
+   ],
+   "avg": 69.32,
+   "last": 69.9,
+   "volume": 91650.0,
+   "applying_status": "e"
+  },
+  {
+   "code": "4544",
+   "name": "春日",
+   "industry": "電機機械",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 31.35,
+   "last3_yoy": [
+    82.1,
+    35.0,
+    27.7
+   ],
+   "avg": 0.0,
+   "last": 0.0,
+   "volume": 0.0,
+   "applying_status": ""
+  },
+  {
+   "code": "5254",
+   "name": "欣訊科技",
+   "industry": "電子零組件業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 30.55,
+   "last3_yoy": [
+    10.6,
+    54.8,
+    24.0
+   ],
+   "avg": 38.04,
+   "last": 38.45,
+   "volume": 55694.0,
+   "applying_status": ""
+  },
+  {
+   "code": "6878",
+   "name": "歐付寶",
+   "industry": "金融保險業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 29.8,
+   "last3_yoy": [
+    18.1,
+    34.6,
+    21.6
+   ],
+   "avg": 15.36,
+   "last": 15.0,
+   "volume": 19900.0,
+   "applying_status": ""
+  },
+  {
+   "code": "6750",
+   "name": "泰創工程",
+   "industry": "其他電子業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 29.0,
+   "last3_yoy": [
+    35.5,
+    22.5,
+    49.3
+   ],
+   "avg": 51.38,
+   "last": 52.2,
+   "volume": 41258.0,
+   "applying_status": ""
+  },
+  {
+   "code": "6832",
+   "name": "金鼎科",
+   "industry": "其他業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 28.05,
+   "last3_yoy": [
+    20.2,
+    30.1,
+    32.1
+   ],
+   "avg": 55.73,
+   "last": 56.0,
+   "volume": 16575.0,
+   "applying_status": ""
+  },
+  {
+   "code": "6984",
+   "name": "ACPAY",
+   "industry": "數位雲端",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 23.9,
+   "last3_yoy": [
+    35.2,
+    44.5,
+    44.1
+   ],
+   "avg": 12.56,
+   "last": 12.5,
+   "volume": 9260.0,
+   "applying_status": ""
+  },
+  {
+   "code": "7706",
+   "name": "宏碁創達",
+   "industry": "其他業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 23.549999999999997,
+   "last3_yoy": [
+    20.7,
+    19.6,
+    45.8
+   ],
+   "avg": 31.65,
+   "last": 31.65,
+   "volume": 50.0,
+   "applying_status": "A"
+  },
+  {
+   "code": "3603",
+   "name": "建祥國際",
+   "industry": "電子通路業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 23.3,
+   "last3_yoy": [
+    13.7,
+    75.4,
+    26.1
+   ],
+   "avg": 5.0,
+   "last": 5.0,
+   "volume": 29000.0,
+   "applying_status": ""
+  },
+  {
+   "code": "7798",
+   "name": "將捷",
+   "industry": "建材營造業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 22.799999999999997,
+   "last3_yoy": [
+    10.7,
+    34.9,
+    177.7
+   ],
+   "avg": 14.6,
+   "last": 14.95,
+   "volume": 22640.0,
+   "applying_status": ""
+  },
+  {
+   "code": "7455",
+   "name": "樺緯物聯",
+   "industry": "電腦及週邊設備業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 22.700000000000003,
+   "last3_yoy": [
+    13.4,
+    109.7,
+    88.9
+   ],
+   "avg": 0.0,
+   "last": 0.0,
+   "volume": 0.0,
+   "applying_status": ""
+  },
+  {
+   "code": "6493",
+   "name": "雷虎生",
+   "industry": "生技醫療業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 22.55,
+   "last3_yoy": [
+    42.4,
+    82.5,
+    24.0
+   ],
+   "avg": 24.66,
+   "last": 23.9,
+   "volume": 37797.0,
+   "applying_status": ""
+  },
+  {
+   "code": "5863",
+   "name": "瑞興銀",
+   "industry": "金融保險業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 22.5,
+   "last3_yoy": [
+    28.0,
+    19.8,
+    7.7
+   ],
+   "avg": 10.83,
+   "last": 11.05,
+   "volume": 68627.0,
+   "applying_status": ""
+  },
+  {
+   "code": "7854",
+   "name": "佐茂",
+   "industry": "電腦及週邊設備業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 21.4,
+   "last3_yoy": [
+    21.4,
+    16.5,
+    10.8
+   ],
+   "avg": 51.45,
+   "last": 52.4,
+   "volume": 8185.0,
+   "applying_status": ""
+  },
+  {
+   "code": "7789",
+   "name": "開展",
+   "industry": "觀光餐旅",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 20.25,
+   "last3_yoy": [
+    27.4,
+    22.8,
+    18.7
+   ],
+   "avg": 39.75,
+   "last": 39.75,
+   "volume": 1000.0,
+   "applying_status": ""
+  },
+  {
+   "code": "4765",
+   "name": "磐采",
+   "industry": "化學工業",
+   "latest_period": "2026-11",
+   "rev_yoy_med6": 20.15,
+   "last3_yoy": [
+    38.2,
+    17.7,
+    40.1
+   ],
+   "avg": 10.1,
+   "last": 10.05,
+   "volume": 19010.0,
+   "applying_status": ""
+  }
+ ]
+}

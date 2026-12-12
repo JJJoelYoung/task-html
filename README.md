@@ -35,7 +35,7 @@ task-html/
 
 | Category | Deliverable | Live Link | Local Path |
 | :--- | :--- | :--- | :--- |
-| **Equity Screen** | [台股每週選股 2026-W49](https://jjjoelyoung.github.io/task-html/reports/screens/tw-screen-2026-w49.html) | [View Online](https://jjjoelyoung.github.io/task-html/reports/screens/tw-screen-2026-w49.html) | [`reports/screens/tw-screen-2026-w49.html`](./reports/screens/tw-screen-2026-w49.html) |
+| **Equity Screen** | [台股每週選股 2026-W50](https://jjjoelyoung.github.io/task-html/reports/screens/tw-screen-2026-w50.html) | [View Online](https://jjjoelyoung.github.io/task-html/reports/screens/tw-screen-2026-w50.html) | [`reports/screens/tw-screen-2026-w50.html`](./reports/screens/tw-screen-2026-w50.html) |
 | **Equity Research** | [6139 亞翔 (L&K Engineering) 投資決策報告](https://jjjoelyoung.github.io/task-html/reports/equity/6139-lk-engineering-20261207.html) | [View Online](https://jjjoelyoung.github.io/task-html/reports/equity/6139-lk-engineering-20261207.html) | [`reports/equity/6139-lk-engineering-20261207.html`](./reports/equity/6139-lk-engineering-20261207.html) |
 | **Equity Research** | [3617 碩天 (CyberPower Systems) 投資決策報告](https://jjjoelyoung.github.io/task-html/reports/equity/3617-cyberpower-20261207.html) | [View Online](https://jjjoelyoung.github.io/task-html/reports/equity/3617-cyberpower-20261207.html) | [`reports/equity/3617-cyberpower-20261207.html`](./reports/equity/3617-cyberpower-20261207.html) |
 | **Equity Research** | [3570 大塚 (Otsuka Information Technology) 投資決策報告](https://jjjoelyoung.github.io/task-html/reports/equity/3570-otsuka-20261204.html) | [View Online](https://jjjoelyoung.github.io/task-html/reports/equity/3570-otsuka-20261204.html) | [`reports/equity/3570-otsuka-20261204.html`](./reports/equity/3570-otsuka-20261204.html) |
