@@ -1,0 +1,259 @@
+{
+ "code": "3293",
+ "name_zh": "鈊象",
+ "name_en": "International Games System Co., Ltd. (IGS)",
+ "slug": "igs",
+ "market": "tpex",
+ "industry": "文化創意業（線上遊戲授權、遊戲 APP 與商用遊戲機台）",
+ "hero_line": "營收年增兩成、營益率連三季走升，但月營收從 7 月起停在 22 億元上下；Base 只差一步到買進線。",
+ "tone": "社區公告欄式的平實：先講動作與價位，再列數字，判斷一律標示。",
+ "valuation_method": "PER",
+ "valuation_method_basis": "TTM EPS 45.84 元 > 0（data.financials.ttm_eps），鈊象以線上遊戲授權為主（營收占比 2026 年 1 至 8 月約 74%，6 月單月 76%），屬輕資產軟體業，非金融或資產重型產業，故採目標價 = 未來四季（4Q26 至 3Q27）EPS × PER。股數以 implied_shares 281,859,149 股計算，與已發行 281,801,560 股相符，2025 至 2026 年無可轉債或現增（富邦 e 點通，https://fubon-ebrokerdj.fbs.com.tw/z/zc/zcb/zcb_3293.djhtm）。近 5 年 PER 區間 P10 10.37x、P25 13.47x、P50 17.61x、P75 21.78x、P90 25.73x，現值 17.12x 位於第 47.7 百分位；PBR 現值 11.86x 位於第 53.2 百分位（data.valuation）。PBR 高達 11.86x 反映約 93% 的配息率壓低帳面淨值（BVPS 66.20 元，TTM ROE 約 69%），故 PBR 只作交叉檢核。2022-07-28 至 2022-10-31 的 PER 週資料約 4.9x 至 5.8x，只有前後週的一半，疑為資料源異常（分析師判斷）；它壓低所有百分位：以週資料剔除這 14 週重算，P25 約升 0.6x、P50 約升 0.4x 到約 18.0x，Base 17.6x 仍在 P25 至 P75 之間，Bear 13.4x 離 P25 更遠。前瞻情境的稅率沿用 TTM 有效稅率 17.76%（data.financials.core_baseline），業外以近 4 季合計 6.86 億元為參考。",
+ "peers": [
+  {
+   "code": "3687",
+   "name": "歐買尬 (Ogaga)",
+   "reason": "以老虎機、捕魚機等博弈類手機遊戲為主力，與鈊象的博弈類線上遊戲與 APP 產品線正面競爭。",
+   "basis": "data.peers（PER 31.92x、PBR 0.79x、殖利率 4.83%）；產品重疊與直接競爭定位屬分析師判斷"
+  },
+  {
+   "code": "3546",
+   "name": "宇峻奧汀 (UserJoy)",
+   "reason": "台灣自製遊戲開發商，以手機與線上遊戲營運為主；與鈊象的重疊只在台灣遊戲 APP（台灣約占鈊象營收 16% 至 18%），不在博弈內容授權。",
+   "basis": "data.peers（PER 10.43x、PBR 2.52x、殖利率 3.65%）；台灣營收占比見工商時報 2026-03-06，https://www.ctee.com.tw/news/20260306700230-430502。台股沒有找到與鈊象同規模、以博弈內容 B2B 授權為主的上市櫃公司，故以業務最接近的遊戲開發與營運商補足三家，同業中位數的參考價值因此有限（分析師判斷）"
+  },
+  {
+   "code": "6180",
+   "name": "遊戲橘子 (Gamania)",
+   "reason": "台灣大型線上遊戲營運商，與鈊象的明星 3 缺 1 等 APP 競逐台灣玩家的線上遊戲支出；同樣只與台灣 APP 業務重疊。",
+   "basis": "data.peers（PER 0.00 表示 TTM 虧損，PBR 1.63x、殖利率 2.64%）；台灣營收占比見工商時報 2026-03-06，https://www.ctee.com.tw/news/20260306700230-430502；台股缺乏同規模博弈內容授權商，以業務最接近者補足，屬分析師判斷"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "Bull",
+   "label": "樂觀",
+   "eps": 54.54,
+   "multiple": 21.0,
+   "probability": 25,
+   "assumptions": "美國、英國與非洲（betPawa）授權放量，12 月起月營收每月成長約 1.4%（約為 2026 年 1 至 7 月每月 1.9% 的七成），未來四季（4Q26 至 3Q27）營收 288.0 億元，較 TTM 251.18 億元成長 14.7%。授權占比續升，營業利益率 62.5%（高於 3Q26 的 61.65%），營業利益 180.0 億元；業外 7 億元、稅率 17.8%，淨利 153.7 億元，EPS 54.54 元。",
+   "basis": "2026 年 1 月營收 19.88 億元到 7 月 22.29 億元（data.revenue.last12），約每月成長 1.9%；3Q26 營益率 61.65%（data.financials.quarters）；美國營收占比由 2025 年 10% 升到 2026 年 1 至 2 月 13%（工商時報 2026-03-06，https://www.ctee.com.tw/news/20260306700230-430502）、1 至 8 月 14%（Fugle 2026-09-23，https://blog.fugle.tw/post/earnings-call-3293-2026-09-23）；英國 UKGC B2B 執照與 betPawa 合作（工商時報 2026-03-06）。EPS 54.54 元較 core_baseline.ntm_eps 55.30 元低 1.4%。倍數 21.0x 介於 P50 17.61x 與 P75 21.78x 之間，低於 P90 25.73x；2026 年週資料最高 20.38x。隱含 PBR 17.30x 介於 PBR P75 15.41x 與 P90 19.75x 之間。"
+  },
+  {
+   "name": "Base",
+   "label": "基本",
+   "eps": 50.85,
+   "multiple": 17.6,
+   "probability": 50,
+   "assumptions": "管理層希望第 4 季月營收守在約 22 億元，10、11 月已是 22.28 億、22.46 億元；假設 12 月約 22.55 億元、2027 年起每月成長約 0.5%（分析師判斷，唯一依據是管理層所說授權續成長），未來四季營收 276.0 億元，較 TTM 251.18 億元成長 9.9%。年增率會隨基期墊高而放慢：2026 年 7 月以後的月營收已在 22 億元以上，2027 年下半年年增約剩個位數。營業利益率 61.0%（TTM 59.81% 與 3Q26 61.65% 之間），營業利益 168.4 億元；業外 6 億元、稅率 17.8%，淨利 143.3 億元，EPS 50.85 元。",
+   "basis": "2026-07 至 11 月營收 22.29、22.68、22.50、22.28、22.46 億元（data.revenue.last12）；第 4 季月營收目標約 22 億元、授權續成長、APP 與機台小幅衰退（Fugle 2026-09-23，https://blog.fugle.tw/post/earnings-call-3293-2026-09-23，單一來源）。EPS 50.85 元較 TTM 45.84 元成長 10.9%，與 3Q26 EPS 12.46 元年化 49.84 元相近；較 core_baseline.ntm_eps 55.30 元低 8.0%，因 core_baseline 以 6 個月 YoY 中位數 22.6% 外推，但月營收自 7 月起持平，這個成長率已大多反映在 TTM 裡（分析師判斷）。若月營收持平在 22.46 億元，未來四季營收約 269.3 億元、EPS 約 49.7 元、目標約 874（+11.3%），評等仍為中立。倍數 17.6x 貼近 5 年 PER P50 17.61x，落在 P25 至 P75 之間；2026 年週資料中位數 18.54x、區間 16.24x 至 20.38x。隱含 PBR 13.52x 介於 PBR P50 11.44x 與 P75 15.41x 之間。"
+  },
+  {
+   "name": "Bear",
+   "label": "悲觀",
+   "eps": 44.39,
+   "multiple": 13.4,
+   "probability": 25,
+   "assumptions": "美國多州限制線上抽獎型博弈、菲律賓與印尼加強監管，12 月起月營收由 22.46 億元滑落，其後 10 個月平均約 20.9 億元，未來四季營收 254.0 億元，只比 TTM 成長 1.1%。營業利益率回到 58.5%（接近 1Q26 的 58.29%），營業利益 148.6 億元；業外 4 億元（匯損抵銷部分利息收入）、稅率 18.0%，淨利 125.1 億元，EPS 44.39 元，較 TTM 下滑 3.2%。",
+   "basis": "美國州級限制線上抽獎型博弈，紐約法規及於遊戲內容供應商（Venable 2026-05-22，https://www.venable.com/insights/publications/2026/05/states-escalate-crackdown-on-sweepstakes-casinos，單一來源，未點名鈊象，關聯屬分析師判斷）；東南亞約占營收 54%，面臨菲律賓、印尼監管壓力（優分析 2026-10-15，https://uanalyze.com.tw/articles/4787057157，單一來源）；7、8 月匯兌影響稅前約正負 0.9 億元（Fugle 2026-09-23，https://blog.fugle.tw/post/earnings-call-3293-2026-09-23）；1Q26 營益率 58.29%（data.financials.quarters）。倍數 13.4x 低於 P25 13.47x、高於 P10 10.37x。隱含 PBR 8.99x 介於 PBR P25 7.22x 與 P50 11.44x 之間。"
+  }
+ ],
+ "moat": [
+  {
+   "title": "授權模式與 98% 毛利率",
+   "text": "授權營收占比由 2023 年 43% 升到 2026 年 6 月 76%，毛利率由 2024 年約 96% 升到 97.6% 至 97.8%，3Q26 營益率 61.65%。授權給 B2B 平台的分潤不需要產能，營收增加時費用率下降；公司也說毛利率再大幅提升的空間有限。",
+   "basis": "data.financials.quarters（gross_margin_pct、operating_margin_pct）；優分析 2026-10-15，https://uanalyze.com.tw/articles/4787057157；Fugle 2026-03-25，https://blog.fugle.tw/post/earnings-call-3293-2026-03-25（單一來源）；護城河評估屬分析師判斷"
+  },
+  {
+   "title": "多國博弈執照與遊戲庫",
+   "text": "B2B 品牌 TaDa Gaming 持有英國、馬爾他、羅馬尼亞與葡萄牙執照，公司 2026 年 3 月表示已取得南非執照並與 betPawa 合作。執照與合規紀錄是新進者難以短期複製的門檻；它同時把公司綁在各國監管的變化上。",
+   "basis": "工商時報 2026-03-06，https://www.ctee.com.tw/news/20260306700230-430502；護城河評估屬分析師判斷"
+  },
+  {
+   "title": "現金流與零稀釋",
+   "text": "TTM 營業現金流 136.55 億元、淨利 129.18 億元，現金轉換 1.06 倍；2025 年度配發現金股利 36 元、配息率約 93%，股本自 2024 年配股後未再變動，沒有可轉債或現增。",
+   "basis": "data.financials.cash_conversion；旺得富 2026-03-25，https://wantrich.chinatimes.com/news/20260325900535-420101；富邦 e 點通，https://fubon-ebrokerdj.fbs.com.tw/z/zc/zcb/zcb_3293.djhtm"
+  }
+ ],
+ "catalysts": [
+  {
+   "title": "12 月營收與第 4 季新高",
+   "timing": "2027-01-10 前（12 月營收公告）",
+   "direction": "正向",
+   "indicator": "TaiwanStockMonthRevenue 2026-12 營收 >= 22.73 億元，使 4Q26 營收超過 3Q26 的 67.47 億元",
+   "basis": "10、11 月營收 22.28、22.46 億元，3Q26 營收 67.47 億元（data.revenue.last12、data.financials.quarters）；12 月營收需 67.47 - 22.28 - 22.46 ≈ 22.73 億元才能創單季新高（由同一資料推算）"
+  },
+  {
+   "title": "2026 年報與配息",
+   "timing": "2027-03（董事會通過 4Q26 財報與股利）",
+   "direction": "正向",
+   "indicator": "TaiwanStockFinancialStatements 4Q26 EPS >= 12.4 元；TaiwanStockDividend 現金股利 >= 40 元（約 2026 年 EPS 的 85%）",
+   "basis": "1 至 3Q26 EPS 35.23 元（data.financials.quarters）；2025 年度現金股利 36 元、配息率約 93%（旺得富 2026-03-25，https://wantrich.chinatimes.com/news/20260325900535-420101）；門檻屬分析師判斷"
+  },
+  {
+   "title": "海外授權放量",
+   "timing": "2027-03 法說會",
+   "direction": "正向",
+   "indicator": "法說會揭露美國營收占比 > 14%，或非洲、歐洲營收單獨揭露；同期 TaiwanStockMonthRevenue 年增 >= 10%",
+   "basis": "美國占比 2025 年 10%、2026 年 1 至 2 月 13%，英國 UKGC 執照、南非執照與 betPawa 合作（工商時報 2026-03-06，https://www.ctee.com.tw/news/20260306700230-430502）；1 至 8 月 14%（Fugle 2026-09-23，https://blog.fugle.tw/post/earnings-call-3293-2026-09-23）"
+  },
+  {
+   "title": "營益率續升",
+   "timing": "2027-03（4Q26 財報）",
+   "direction": "正向",
+   "indicator": "TaiwanStockFinancialStatements 4Q26 營益率 >= 61.65%（3Q26 水準）",
+   "basis": "營益率 1Q26 58.29%、2Q26 59.79%、3Q26 61.65%（data.financials.quarters）；授權占比續升屬分析師判斷"
+  }
+ ],
+ "risks": [
+  {
+   "title": "美國線上抽獎型博弈受限",
+   "timing": "2027 年各州議會會期",
+   "direction": "負向",
+   "indicator": "法說會揭露的美國營收占比由 14% 回落；TaiwanStockMonthRevenue 月減 > 5%",
+   "basis": "2025 年 5 州、2026 年 5 月前再 4 州立法限制，紐約法規及於遊戲內容供應商，另有 5 州待審（Venable 2026-05-22，https://www.venable.com/insights/publications/2026/05/states-escalate-crackdown-on-sweepstakes-casinos，單一來源，未點名鈊象，關聯屬分析師判斷）；美國占比 2026 年 1 至 8 月 14%（Fugle 2026-09-23，https://blog.fugle.tw/post/earnings-call-3293-2026-09-23）。已反映在 Bear 情境的營收滑落。"
+  },
+  {
+   "title": "東南亞監管趨嚴",
+   "timing": "2027 年上半年",
+   "direction": "負向",
+   "indicator": "TaiwanStockMonthRevenue 連續兩個月年增 < +5%",
+   "basis": "東南亞約占營收 54%，菲律賓與印尼加強監管（優分析 2026-10-15，https://uanalyze.com.tw/articles/4787057157，單一來源）。已反映在 Bear 情境。"
+  },
+  {
+   "title": "高基期使成長放慢",
+   "timing": "2027-02 至 2027-09 營收公告",
+   "direction": "負向",
+   "indicator": "TaiwanStockMonthRevenue 2027 年 7 月起年增 < 0%（Base 路徑約 +3.5% 至 +4.8%）",
+   "basis": "2026-07 至 11 月營收 22.29 至 22.68 億元、月增 -1.0% 至 +2.9%（data.revenue.last12）；Base 已假設 2027 年下半年年增降到個位數，門檻設在 Base 路徑之下，觸發即偏向 Bear（分析師判斷）"
+  },
+  {
+   "title": "匯率波動",
+   "timing": "每季財報",
+   "direction": "負向",
+   "indicator": "TaiwanStockFinancialStatements 單季業外損益 < 0（近 4 季為 +1.10 至 +2.49 億元）",
+   "basis": "7 月匯兌利益約 0.83 億元、8 月匯損約 0.91 億元（Fugle 2026-09-23，https://blog.fugle.tw/post/earnings-call-3293-2026-09-23，單一來源）；2Q25 EPS 8.68 元為全年低點，歸因於匯率（工商時報 2026-03-09，https://www.ctee.com.tw/news/20260309700205-430502）；近 4 季業外 2.49、2.00、1.10、1.26 億元（data.financials.quarters）。Bear 業外取 4 億元。"
+  },
+  {
+   "title": "APP 與機台持續衰退",
+   "timing": "2027 年",
+   "direction": "負向",
+   "indicator": "法說會揭露 APP 與機台合計占比續降，且授權年增 < 20%",
+   "basis": "1H26 APP 衰退 5%、機台衰退 27%（優分析 2026-10-15，https://uanalyze.com.tw/articles/4787057157，單一來源）；公司重新評估中國機台布局、美國獲客成本上升（Fugle 2026-09-23，https://blog.fugle.tw/post/earnings-call-3293-2026-09-23，單一來源）。APP 與機台約占營收 24% 至 26%，Bear 的營收路徑（未來四季只成長 1.1%）已涵蓋兩者加速衰退（分析師判斷）"
+  }
+ ],
+ "thesis_breakers": [
+  {
+   "condition": "12 月營收跌破管理層目標",
+   "threshold": "2026-12 營收 < 21.0 億元（低於 11 月 22.46 億元 6.5%，也低於第 4 季約 22 億元的目標），2027-01-10 前公告",
+   "dataset": "TaiwanStockMonthRevenue"
+  },
+  {
+   "condition": "2027 年上半年成長失速",
+   "threshold": "2027-01 至 2027-06 任兩個連續月份年增 < +5%",
+   "dataset": "TaiwanStockMonthRevenue"
+  },
+  {
+   "condition": "4Q26 營益率跌破 Bear 假設",
+   "threshold": "4Q26 單季營益率 < 58.0%（Bear 假設 58.5%，1Q26 為 58.29%）",
+   "dataset": "TaiwanStockFinancialStatements"
+  }
+ ],
+ "dilution": {
+  "has_cb": false,
+  "has_spo": false,
+  "summary": "已發行股數 281,801,560 股（實收資本 28.18 億元），自 2024 年無償配股後未再變動；2025 至 2026 年查無可轉換公司債，也沒有現金增資案。資本公積欄自 2020 年起持平，與近年無可轉債轉換一致。",
+  "basis": "富邦 e 點通股本形成表，https://fubon-ebrokerdj.fbs.com.tw/z/zc/zcb/zcb_3293.djhtm；nStock 公司資料，https://www.nstock.tw/%E9%88%8A%E8%B1%A1%E5%81%9A%E4%BB%80%E9%BA%BC.html；FinMind TaiwanStockShareholding（NumberOfSharesIssued）與 TaiwanStockDividend（現增股數 0）。FinMind 可轉債資料集需較高方案，故可轉債不存在係由股數未變與新聞搜尋推得。"
+ },
+ "earnings_quality": {
+  "focus": "線上遊戲授權：營收認列（B2B 平台分潤）、現金轉換、匯兌損益與費用率；存貨只有機台零件，DSI 參考價值低",
+  "text": "鈊象的營收九成以上不需要存貨：3Q26 存貨 2.02 億元、營業成本 1.62 億元，DSI 108.7 天看起來偏高，只是因為成本極小（分析師判斷）。值得注意的是存貨由 1Q26 的 1.47 億元升到 2Q26 1.85 億、3Q26 2.02 億元（增 37%），DSI 由 97.0 天升到 108.7 天，同期機台業務 1H26 衰退 27%（單一來源）；在萎縮的機台業務裡累積存貨有跌價風險，但相對 TTM 淨利 129.18 億元很小（分析師判斷）。真正要看的是現金：TTM 營業現金流 136.55 億元，是淨利 129.18 億元的 1.06 倍，授權分潤有實際收現。營業現金流每年第 3 季偏低（3Q23 2.45 億、3Q24 6.00 億、3Q25 5.91 億、3Q26 8.11 億元），四年同一形態，可能與年度所得稅及員工酬勞發放時點有關（分析師判斷，資料未拆分）。業外以利息與匯兌為主，近 4 季 1.10 至 2.49 億元，2Q25 曾因匯損轉為 -6.36 億元，是 EPS 最大的波動來源。",
+  "basis": "data.financials.quarters（dsi_days、non_operating、inventory、cogs）、data.financials.cash_conversion、data.financials.ocf_quarterly；匯兌影響見 Fugle 2026-09-23，https://blog.fugle.tw/post/earnings-call-3293-2026-09-23；機台衰退見優分析 2026-10-15，https://uanalyze.com.tw/articles/4787057157（單一來源）"
+ },
+ "external_facts": [
+  {
+   "text": "2025 年營收 220.33 億元、EPS 38.51 元，現金股利 36 元，配息率約 93.5%；營收結構授權 68%、APP 29%、機台 3%",
+   "source": "旺得富（中時）",
+   "date": "2026-03-25",
+   "url": "https://wantrich.chinatimes.com/news/20260325900535-420101"
+  },
+  {
+   "text": "3Q26 營收 67.47 億元創單季新高，EPS 12.46 元，年增 25.9%",
+   "source": "nStock",
+   "date": "2026-11-09",
+   "url": "https://www.nstock.tw/news/article_m?id=560307"
+  },
+  {
+   "text": "11 月營收 22.46 億元、年增 20.43%；1 至 11 月 238.98 億元、年增 19.01%",
+   "source": "理財周刊",
+   "date": "2026-12-05",
+   "url": "https://winvest.tw/News/Detail/99458"
+  },
+  {
+   "text": "法說會：授權續成長、APP 與機台小幅衰退，希望第 4 季月營收維持約 22 億元；1 至 8 月美國占比 14%、授權占比 74%；7、8 月匯兌影響稅前約正負 0.9 億元（單一來源）",
+   "source": "Fugle",
+   "date": "2026-09-23",
+   "url": "https://blog.fugle.tw/post/earnings-call-3293-2026-09-23"
+  },
+  {
+   "text": "2025 年毛利率 98%，公司表示再大幅提升空間有限（單一來源）",
+   "source": "Fugle",
+   "date": "2026-03-25",
+   "url": "https://blog.fugle.tw/post/earnings-call-3293-2026-03-25"
+  },
+  {
+   "text": "授權占比由 2023 年 43% 升到 2026 年 6 月 76%；1H26 APP 衰退 5%、機台衰退 27%，東南亞約占 54% 並面臨監管（後兩項單一來源）",
+   "source": "優分析",
+   "date": "2026-10-15",
+   "url": "https://uanalyze.com.tw/articles/4787057157"
+  },
+  {
+   "text": "美國營收占比 2025 年 10%、2026 年 1 至 2 月 13%；TaDa Gaming 持英國、馬爾他、羅馬尼亞、葡萄牙執照，3 月表示已取得南非執照",
+   "source": "工商時報",
+   "date": "2026-03-06",
+   "url": "https://www.ctee.com.tw/news/20260306700230-430502"
+  },
+  {
+   "text": "4Q25 營收 56.92 億元、年增 12.44%；2Q25 EPS 8.68 元為全年低點，歸因匯率",
+   "source": "工商時報",
+   "date": "2026-03-09",
+   "url": "https://www.ctee.com.tw/news/20260309700205-430502"
+  },
+  {
+   "text": "股本 28.18 億元自 2024 年配股後未變，無現增",
+   "source": "富邦 e 點通",
+   "date": "2026-12-13",
+   "url": "https://fubon-ebrokerdj.fbs.com.tw/z/zc/zcb/zcb_3293.djhtm"
+  },
+  {
+   "text": "公司股本與 2025 年財務摘要",
+   "source": "nStock",
+   "date": "2026-12-13",
+   "url": "https://www.nstock.tw/%E9%88%8A%E8%B1%A1%E5%81%9A%E4%BB%80%E9%BA%BC.html"
+  },
+  {
+   "text": "美國多州立法限制線上抽獎型博弈，紐約法規及於遊戲內容供應商；文中未點名鈊象（單一來源）",
+   "source": "Venable",
+   "date": "2026-05-22",
+   "url": "https://www.venable.com/insights/publications/2026/05/states-escalate-crackdown-on-sweepstakes-casinos"
+  }
+ ],
+ "verdicts": {
+  "dim1": "12-11 收跌 4.0% 跌回月線下，但仍站在上揚的季線之上；三線糾結 1.98%，方向還沒選。",
+  "dim2": "外資 20 日買超 3,978 張、持股升到 38.01%，融資減 11.8%；籌碼在法人手上。",
+  "dim3": "營收年增兩成、營益率連三季走升到 61.65%、現金轉換 1.06 倍；但月營收從 7 月起持平在 22 億元上下。",
+  "dim4": "Base 以 17.6 倍乘未來四季 EPS 50.85 元，目標 895，上漲 14.0%，差一步到買進線，評等中立。",
+  "dim5": "12 月營收與 3 月的年報、配息是最近的檢驗；美國與東南亞的監管是主要風險。",
+  "dim6": "收盤跌到進場區下方，拉回設定暫停；帶量站上 843 才啟動突破，持有 R:R 只有 0.58。"
+ },
+ "notes": {
+  "peer_median": "同業 PER 中位數 21.18x 只含歐買尬與宇峻（遊戲橘子虧損不計）；三家中只有歐買尬做博弈類遊戲，中位數僅供參考，Base 17.6x 低於它",
+  "per_years": "2023 至 2026 年中位數 14.50x、20.67x、24.10x、18.54x；Base 17.6x 低於 2026 年中位數。2022-07-28 至 2022-10-31 週資料約 5x，疑為資料異常",
+  "swing": "收盤 785 在進場區 795 至 810 之下，拉回設定未啟動，要先站回 795。突破設定要帶量（> 3,090 張）站上 843 才啟動，停損 801，R:R 2.29；T1 與突破觸發同為 60 日高點 843。",
+  "hold": "持有 R:R 0.58：Base 895 高於收盤 110 元，Bear 595 低於收盤 190 元，下檔大於上檔。合理買進價 778 比收盤低 0.9%，評等中立，動作觀望。2025 年度現金股利 36 元（殖利率 4.59%）不計入目標價的上漲空間。"
+ },
+ "generation": {
+  "model": "claude-opus-5-5",
+  "effort": "high"
+ }
+}
